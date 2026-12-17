@@ -647,13 +647,14 @@ window.addEventListener('error',function(e){
 {
 /* ───────── Firebase 설정: 콘솔 → 프로젝트 설정 → 내 앱 → firebaseConfig 값을 그대로 넣는다 ───────── */
 const FIREBASE_CONFIG={
-  apiKey:'',
-  authDomain:'',
-  databaseURL:'',
-  projectId:'',
-  storageBucket:'',
-  messagingSenderId:'',
-  appId:''
+  apiKey:'AIzaSyDs07OyYgruA5qxkKCz3HwBRoIR7R8jpW4',
+  authDomain:'gaon-kiosk.firebaseapp.com',
+  // 콘솔 → Realtime Database 화면 맨 위 주소와 같은지 확인 (싱가포르 위치 기준)
+  databaseURL:'https://gaon-kiosk-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId:'gaon-kiosk',
+  storageBucket:'gaon-kiosk.firebasestorage.app',
+  messagingSenderId:'81252881672',
+  appId:'1:81252881672:web:02adabc9fc07da6e0f48bd'
 };
 // Firebase JS SDK 버전 고정 (2026-12-14 릴리스 13.5.1)
 const FB_SDK='https://www.gstatic.com/firebasejs/13.5.1/';
