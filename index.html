@@ -637,6 +637,13 @@ html{scroll-behavior:smooth}
 .trk b{display:block;font-size:19px}.trk span{font-size:15px;color:var(--mute)}
 .trkp h1{font-size:28px;margin:6px 0 8px;line-height:1.25;word-break:keep-all}.trkp h1.ok{color:#1c6b3d}
 .trkp .bs-step{margin-bottom:8px;padding:12px 16px}
+/* 계산대 글자 겹침 방지: 좁으면 줄을 바꾼다 */
+.pay .acts .btn.ok{flex:1 1 200px;white-space:normal;height:auto;padding:10px 18px;line-height:1.3;text-align:center}
+.pay .acts .btn.line{flex:0 0 auto}
+.live .acts .btn{white-space:normal;height:auto;min-height:36px;padding:7px 14px;line-height:1.3;text-align:center;max-width:100%}
+.kind{white-space:nowrap;display:inline-block}
+.s-body{padding-bottom:96px}
+.s{word-break:keep-all;overflow-wrap:anywhere}
 #fbwarn{position:fixed;top:var(--dh,0px);left:0;right:0;z-index:57;text-align:center}
 </style>
 <div id="demobar"></div>
@@ -1529,7 +1536,7 @@ function liveCard(id){
   let body='';
   if(k.kind==='cafe'&&k.lines?.length)body=k.lines.map(l=>`${menuOf(l.menu).name} ${l.qty}`).join(', ');
   if(k.kind==='flower'&&k.fopt)body=foptOf(k.fopt).name;
-  return `<div class="card ${k.screen==='wait'?'hl':''}"><div class="meta"><span class="dot on"></span>${lab}${k.kind?` · <span class="kind ${k.kind}">${k.kind==='cafe'?'카페':'꽃'}</span>`:''}</div><div class="scr">${SCR[k.screen]||k.screen}</div><div>${esc(body)}</div>${k.screen!=='start'?`<div class="acts"><button class="btn line sm" data-act="c-khome" data-to="${id}">${k.screen==='wait'?'주문 취소하고 처음 화면으로':'처음 화면으로'}</button></div>`:''}</div>`;
+  return `<div class="card ${k.screen==='wait'?'hl':''}"><div class="meta"><span class="dot on"></span>${lab}${k.kind?` · <span class="kind ${k.kind}">${k.kind==='cafe'?'카페':'꽃'}</span>`:''}</div><div class="scr">${SCR[k.screen]||k.screen}</div><div>${esc(body)}</div>${k.screen!=='start'?`<div class="acts"><button class="btn line sm" data-act="c-khome" data-to="${id}"><span>${k.screen==='wait'?'주문 취소하고 처음 화면으로':'처음 화면으로'}</span></button></div>`:''}</div>`;
 }
 function renderCounter(){
   const st=S.settings,pend=S.orders.filter(o=>o.status==='pending'||o.status==='paying');
@@ -1548,7 +1555,7 @@ function renderCounter(){
           <div class="hd" style="margin:12px 0 0"><span class="amt">${o.total?won(o.total):'가격 미정'}</span></div>
           ${o.kind==='cafe'&&o.cname?`<div class="meta" style="margin-top:6px">부를 이름 · ${esc(o.cname)}</div>`:''}
           ${C.rej===o.id?`<div class="rej"><div class="sec">거절 이유 (손님 화면에 떠요)</div><div class="acts" style="margin-top:4px">${REJ.map(w=>`<button class="btn line sm" data-act="c-reject" data-id="${o.id}" data-w="${w}">${w}</button>`).join('')}<button class="btn sm" style="background:var(--ink)" data-act="c-rejx">닫기</button></div></div>`:
-          `<div class="acts"><button class="btn ok" data-act="c-pay" data-id="${o.id}" ${o.status==='paying'?'disabled':''}>${isDeliver(o)?'현금 받음 · <b>배달 접수</b> (번호표 없음)':`현금 받음 · <b>${o.kind==='cafe'?S.seq.cafe+1:101+S.seq.flower}번</b> 번호표 건네기`}</button><button class="btn line" data-act="c-rej" data-id="${o.id}" ${o.status==='paying'?'disabled':''}>주문 거절</button></div>`}
+          `<div class="acts"><button class="btn ok" data-act="c-pay" data-id="${o.id}" ${o.status==='paying'?'disabled':''}><span>${isDeliver(o)?'현금 받음 · <b>배달 접수</b> (번호표 없음)':`현금 받음 · <b>${o.kind==='cafe'?S.seq.cafe+1:101+S.seq.flower}번</b> 번호표 건네기`}</span></button><button class="btn line" data-act="c-rej" data-id="${o.id}" ${o.status==='paying'?'disabled':''}>주문 거절</button></div>`}
         </div>`).join(''):'<div class="empty">결제를 기다리는 주문이 없어요</div>'}</div></div>
     </div>`;
   }
