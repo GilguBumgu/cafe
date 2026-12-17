@@ -265,6 +265,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
 
   await test('마감 뒤에만 기록 지우기 · 비밀번호 확인 → 서버에서 방 삭제, 다른 기기 안내', async () => {
     await click(C.page, '[data-act=c-tab][data-k=sales]');
+    const tokens = (await orders()).map(o => o.track).filter(Boolean);
     if (await C.page.locator('[data-act=c-wipe]').count()) throw new Error('마감 전에 버튼이 보임');
     await click(C.page, '[data-act=c-closeask]'); await click(C.page, '[data-act=c-close]');
     await C.page.locator('[data-act=c-wipe]').waitFor({ timeout: 5000 });
@@ -279,7 +280,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     const left = await H.db(`rooms/${room}`);
     const keys = left ? Object.keys(left) : [];
     if (keys.some(k => k !== 'devices')) throw new Error('남은 데이터: ' + keys.join(','));
-    if (await H.db('track')) throw new Error('배달 알림 사본이 남음');
+    for (const t of tokens) if (await H.db('track/' + t)) throw new Error('이 방의 배달 알림 사본이 남음');
   });
 
   await test('미리보기(#demo)가 예전처럼 동작 (Firebase 안 씀)', async () => {
