@@ -51,7 +51,11 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await click(k, `[data-act=k-fway][data-v=${way}]`);
     await click(k, '[data-act=k-next][data-from=fopt]');
     if (way === 'deliver') {
-      await k.fill('#sid', sid); await k.fill('#rname', name);
+      // sid: '1203' = 1학년 2반 3번, '12' = 1학년 2반 (번호 모름)
+      await click(k, `[data-act=k-sg][data-v="${sid[0]}"]`);
+      await click(k, `[data-act=k-sc][data-v="${sid[1]}"]`);
+      if (sid.length > 2) await k.fill('#sn', String(+sid.slice(2)));
+      await k.fill('#rname', name);
       await click(k, '#whoNext');
       await click(k, '[data-act=k-anon][data-v="1"]');
       await click(k, '#fromNext');
@@ -147,7 +151,8 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     const G = await H.device(browser, 'guest-phone', H.BASE + '?track=' + p.track + '&emu=1', { viewport: { width: 390, height: 800 } });
     await G.page.waitForFunction(() => document.body.innerText.includes('안전하게 배달해 드릴게요'), null, { timeout: 10000 });
     await click(K2, '[data-act=k-home]');
-    dOff = await flowerOrder(K1, 'kiosk-1', { way: 'deliver', sid: '1207', name: '정민준' });
+    dOff = await flowerOrder(K1, 'kiosk-1', { way: 'deliver', sid: '12', name: '정민준' });   // 번호 없이
+    { const v = await order(dOff.id); if (v.flower.grade !== 1 || v.flower.cls !== 2 || v.flower.sid) throw new Error('번호 없는 주문 저장 이상 ' + JSON.stringify(v.flower)); }
     await pay(dOff.id);
     await click(K1, '[data-act=k-home]');
     const F = D['flower-1'].page;
@@ -156,6 +161,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await until(async () => (await order(o.id)).status === 'going' && (await order(dOff.id)).status === 'going', 5000, '배달 시작');
     await G.page.waitForFunction(() => document.body.innerText.includes('배달하러 가고 있어요'), null, { timeout: 6000 });
     await F.waitForSelector('.rt-map', { timeout: 4000 });
+    await F.waitForFunction(() => document.body.innerText.includes('1학년 2반 정민준') && document.body.innerText.includes('1203 이하늘'), null, { timeout: 4000 });
     await F.locator(`[data-act=f-done][data-ids*="${o.id}"]`).click({ timeout: 4000 });
     await until(async () => (await order(o.id)).status === 'done', 5000, '전달 완료');
     await G.page.waitForFunction(() => document.body.innerText.includes('꽃이 전해졌어요') && document.title.includes('전달 완료'), null, { timeout: 6000 });

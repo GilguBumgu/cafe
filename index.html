@@ -644,6 +644,9 @@ html{scroll-behavior:smooth}
 .kind{white-space:nowrap;display:inline-block}
 .s-body{padding-bottom:96px}
 .s{word-break:keep-all;overflow-wrap:anywhere}
+/* 받는 학생: 반 버튼 */
+.toggle.cls{flex-wrap:wrap}.toggle.cls button{flex:1 0 calc(25% - 8px)}
+.opt-tag{font-size:13px;font-weight:600;color:var(--blue);margin-left:6px}
 #fbwarn{position:fixed;top:var(--dh,0px);left:0;right:0;z-index:57;text-align:center}
 </style>
 <div id="demobar"></div>
@@ -1252,17 +1255,20 @@ ACT.join=d=>{const r=($('#roomIn').value||'').toUpperCase().trim();if(!/^[A-Z0-9
 function go(room,role){const u=new URL(location.href);u.search='';u.searchParams.set('room',room);u.searchParams.set('role',role);keepFlags(u);location.href=u.toString()}
 
 /* ═════════ 2. 손님 키오스크 ═════════ */
-const K={screen:'start',kind:null,cart:{},fopt:null,fqty:1,fway:null,rejWhy:'',to:'student',tname:'',sid:'',rname:'',letter:'',from:'',anon:null,cname:'',orderId:null,rejected:null,touch:Date.now(),doneAt:0};
-function kReset(){Object.assign(K,{screen:'start',kind:null,cart:{},fopt:null,fqty:1,fway:null,rejWhy:'',to:'student',tname:'',sid:'',rname:'',letter:'',from:'',anon:null,cname:'',orderId:null,rejected:null,doneAt:0});render()}
+const K={screen:'start',kind:null,cart:{},fopt:null,fqty:1,fway:null,rejWhy:'',to:'student',tname:'',sid:'',sg:null,sc:null,sn:'',rname:'',letter:'',from:'',anon:null,cname:'',orderId:null,rejected:null,touch:Date.now(),doneAt:0};
+function kReset(){Object.assign(K,{screen:'start',kind:null,cart:{},fopt:null,fqty:1,fway:null,rejWhy:'',to:'student',tname:'',sid:'',sg:null,sc:null,sn:'',rname:'',letter:'',from:'',anon:null,cname:'',orderId:null,rejected:null,doneAt:0});render()}
 function kGo(s){K.screen=s;render()}
 function flowerLeft(){if(!S)return 0;return S.settings.flowerStock-S.orders.filter(o=>o.kind==='flower'&&o.status!=='cancel').reduce((a,o)=>a+(o.flower.qty||1),0)}
 function cartLines(){return Object.entries(K.cart).filter(([,q])=>q>0).map(([menu,qty])=>({menu,qty}))}
 function myOrder(){return S&&K.orderId?S.orders.find(o=>o.id===K.orderId):null}
+// 받는 학생: 학년·반은 고르고, 번호는 알면 적는다(선택)
+const CLASSES=[1,2,3,4,5,6,7,8];
 function sidInfo(){
-  const s=K.sid;if(!/^\d{4,5}$/.test(s))return null;
-  const g=+s[0],c=+s[1],n=+s.slice(2);
-  return {g,c,n,ok:(S?.settings.grades||[1,2]).includes(g)&&c>=1&&c<=8&&n>=1};
+  const g=K.sg,c=K.sc;if(!g||!c)return null;
+  const n=K.sn?+K.sn:0;
+  return {g,c,n,ok:(S?.settings.grades||[1,2]).includes(g)&&c>=1&&c<=8&&(!K.sn||(n>=1&&n<=40))};
 }
+const sidOf=i=>i&&i.n?`${i.g}${i.c}${String(i.n).padStart(2,'0')}`:'';
 function presence(){
   if(!ROLE.startsWith('kiosk'))return;
   const data={screen:K.screen,kind:K.kind,lines:cartLines(),fopt:K.fopt,orderId:K.orderId};
@@ -1342,8 +1348,10 @@ function renderKiosk(){
       <div class="form">
         <div class="field"><label>받는 사람</label><div class="toggle"><button class="${!t?'on':''}" data-act="k-to" data-v="student">학생</button><button class="${t?'on':''}" data-act="k-to" data-v="teacher">선생님</button></div></div>
         ${t?`<div class="field"><label for="tname">선생님 성함</label><input class="inp" id="tname" data-in="tname" maxlength="6" placeholder="예) 김민수" value="${esc(K.tname)}"></div><div id="whoHint"><span class="zone">담당 학생이 선생님을 찾아 직접 전해 드려요</span></div>`
-        :`<div class="row2">
-          <div class="field"><label for="sid">학번</label><input class="inp" id="sid" data-in="sid" inputmode="numeric" maxlength="5" placeholder="예) 2204" value="${esc(K.sid)}"></div>
+        :`<div class="field"><label>학년</label><div class="toggle">${(st.grades||[1,2]).map(g=>`<button class="${K.sg===g?'on':''}" data-act="k-sg" data-v="${g}">${g}학년</button>`).join('')}</div></div>
+        <div class="field"><label>반</label><div class="toggle cls">${CLASSES.map(c=>`<button class="${K.sc===c?'on':''}" data-act="k-sc" data-v="${c}">${c}반</button>`).join('')}</div></div>
+        <div class="row2">
+          <div class="field"><label for="sn">번호 <span class="opt-tag">선택 · 알면 적어 주세요</span></label><input class="inp" id="sn" data-in="sn" inputmode="numeric" maxlength="2" placeholder="예) 7" value="${esc(K.sn)}"></div>
           <div class="field"><label for="rname">이름</label><input class="inp" id="rname" data-in="rname" maxlength="6" placeholder="이름" value="${esc(K.rname)}"></div>
         </div><div id="sidHint">${sidHint(info)}</div>`}
       </div>`,
@@ -1374,7 +1382,7 @@ function renderKiosk(){
         <div class="sum">
           <div class="ln"><span>꽃</span><span>${f.name} ${K.fqty}송이</span></div>
           <div class="ln"><span>받는 방법</span><span>${dl?'대신 전해 주기':'직접 가져가기'}</span></div>
-          ${dl?`<div class="ln"><span>받는 사람</span><span>${t?esc(K.tname)+' 선생님':esc(K.sid)+' '+esc(K.rname)+(info?' · '+info.g+'학년 '+info.c+'반':'')}</span></div>
+          ${dl?`<div class="ln"><span>받는 사람</span><span>${t?esc(K.tname)+' 선생님':(info?info.g+'학년 '+info.c+'반'+(info.n?' '+info.n+'번':'')+' ':'')+esc(K.rname)}</span></div>
           <div class="ln"><span>보내는 사람</span><span>${K.anon?'익명 (비밀 보장)':esc(K.from)}</span></div>`:''}
           <div class="ln tot"><span>금액</span><span>${price?won(price*K.fqty):'가격 미정'}</span></div>
         </div>
@@ -1445,10 +1453,10 @@ function nameCheck(v){
   return{ok:true};
 }
 function sidHint(info){
-  if(!K.sid)return '';
-  if(!info)return '<span class="hint">학번 4자리를 넣어 주세요</span>';
-  if(!info.ok)return `<span class="hint err">${(S.settings.grades||[1,2]).join('·')}학년만 배달할 수 있어요</span>`;
-  return `<span class="zone">${info.g}학년 ${info.c}반 ${info.n}번 · ${info.g}학년 구역으로 배달</span>`;
+  if(!K.sg&&!K.sc)return '<span class="hint">받는 사람의 학년과 반을 골라 주세요</span>';
+  if(!info)return `<span class="hint">${K.sg?'반':'학년'}을 골라 주세요</span>`;
+  if(!info.ok)return `<span class="hint err">${K.sn?'번호를 다시 확인해 주세요 (모르면 비워 두세요)':(S.settings.grades||[1,2]).join('·')+'학년만 배달할 수 있어요'}</span>`;
+  return `<span class="zone">${info.g}학년 ${info.c}반${info.n?' '+info.n+'번':''} · ${info.g}학년 구역으로 배달</span>${info.n?'':'<span class="hint" style="display:block;margin-top:6px">번호를 알면 같은 이름이 있어도 정확히 찾아 드려요</span>'}`;
 }
 ACT['k-kind']=d=>{K.kind=d.kind;kGo(d.kind==='cafe'?'menu':'fopt')};
 ACT['k-home']=()=>{if(K.screen==='wait'&&K.orderId)send({type:'cancel',id:K.orderId});kReset()};
@@ -1461,7 +1469,9 @@ ACT['k-fway']=d=>{K.fway=d.v;render()};
 ACT['k-next']=d=>{const st=fSteps();kGo(st[st.indexOf(d.from)+1]||'confirm')};
 ACT['k-prev']=d=>{const st=fSteps(),i=st.indexOf(d.from);kGo(i>0?st[i-1]:'fopt')};
 ACT['k-anon']=d=>{K.anon=d.v==='1';if(K.anon)K.from='';render()};
-ACT['in:sid']=el=>{el.value=el.value.replace(/\D/g,'');K.sid=el.value;$('#sidHint').innerHTML=sidHint(sidInfo());whoBtn()};
+ACT['in:sn']=el=>{el.value=el.value.replace(/\D/g,'').replace(/^0+/,'');K.sn=el.value;$('#sidHint').innerHTML=sidHint(sidInfo());whoBtn()};
+ACT['k-sg']=d=>{K.sg=+d.v;render()};
+ACT['k-sc']=d=>{K.sc=+d.v;render()};
 ACT['in:rname']=el=>{K.rname=el.value;whoBtn()};
 ACT['in:letter']=el=>{K.letter=el.value;$('#lcnt').textContent=K.letter.length+' / '+LETTER_MAX;$('#letNext').disabled=!K.letter.trim()};
 ACT['in:from']=el=>{K.from=el.value;const c=nameCheck(el.value);$('#fromHint').innerHTML=el.value&&!c.ok?`<span class="hint err">${c.msg}</span>`:'';$('#fromNext').disabled=!fromOk()};
@@ -1473,7 +1483,7 @@ ACT['k-order']=()=>{
   const st=S.settings,id=uid();let order;
   if(K.kind==='cafe'){if(!nameCheck(K.cname).ok)return;const lines=cartLines().map(l=>({...l,done:false}));order={id,kind:'cafe',items:lines,total:totalOf(lines,st.prices),cname:K.cname.trim()}}
   else{const dl=K.fway==='deliver',t=dl&&K.to==='teacher',i=dl&&!t?sidInfo():null;
-    order={id,kind:'flower',items:[],total:(st.prices[K.fopt]||0)*K.fqty,flower:{opt:K.fopt,qty:K.fqty,way:K.fway,to:t?'teacher':'student',sid:i?K.sid:'',name:!dl?'':t?K.tname.trim():K.rname.trim(),grade:i?i.g:0,cls:i?i.c:0,anon:dl?K.anon!==false:true,from:dl&&K.anon===false?K.from.trim():''}};if(dl)order.track=trackToken()}
+    order={id,kind:'flower',items:[],total:(st.prices[K.fopt]||0)*K.fqty,flower:{opt:K.fopt,qty:K.fqty,way:K.fway,to:t?'teacher':'student',sid:sidOf(i),name:!dl?'':t?K.tname.trim():K.rname.trim(),grade:i?i.g:0,cls:i?i.c:0,anon:dl?K.anon!==false:true,from:dl&&K.anon===false?K.from.trim():''}};if(dl)order.track=trackToken()}
   K.orderId=id;K.screen='wait';send({type:'place',order});render();
   if(DEMO)setTimeout(()=>toast('주문이 계산대로 넘어갔어요'),300);
 };
@@ -1522,7 +1532,7 @@ function itemsHTML(o,bar){
   return `<div class="items">${o.items.map(l=>{const m=menuOf(l.menu),mine=bar&&BARS[bar].menus.includes(l.menu);
     return `<div class="it ${mine?'mine':''} ${l.done?'done':''}" style="--c:${m.color}">${IMG[l.menu]?`<img src="${IMG[l.menu]}" alt="">`:'<span class="sw"></span>'}<span class="nm">${m.name}</span><span class="q">×${l.qty}</span>${o.status==='making'?`<span class="st">${l.done?'완료':'만드는 중'}</span>`:''}</div>`}).join('')}</div>`;
 }
-function who(f){return f.to==='teacher'?esc(f.name)+' 선생님':esc(f.sid)+' '+esc(f.name)}
+function who(f){return f.to==='teacher'?esc(f.name)+' 선생님':f.sid?esc(f.sid)+' '+esc(f.name):`${f.grade}학년 ${f.cls}반 ${esc(f.name)}`}
 function flowerLine(o){const f=o.flower;return `${f.opt==='f2'?'장미 + <span class="hl-pen">손편지</span>':foptOf(f.opt).name} ${f.qty||1}송이 · ${f.way==='pickup'?'직접 가져가기':'전해 주기 → '+who(f)}`}
 function inGrade(o,g){const f=o.flower;if(f.way==='pickup')return true;if(!g)return true;if(f.to==='teacher')return g===1;return f.grade===g}
 const REJ=['품절된 메뉴가 있어요','남은 꽃이 모자라요','현금이 부족해요','다시 주문해 주세요'];
@@ -1730,7 +1740,7 @@ function renderFlower(){
   const pk=all.filter(o=>o.flower.way==='pickup');
   const pPrep=pk.filter(o=>o.status==='prep').sort((a,b)=>a.no-b.no),pReady=pk.filter(o=>o.status==='ready').sort((a,b)=>a.readyAt-b.readyAt);
   const mine=all.filter(o=>o.flower.way!=='pickup'&&inGrade(o,F.grade));
-  const groups=list=>{const m=new Map();list.forEach(o=>{const f=o.flower,k=f.to==='teacher'?'T'+f.name:'S'+f.sid+f.name;if(!m.has(k))m.set(k,[]);m.get(k).push(o)});return [...m.values()].sort((a,b)=>Math.min(...a.map(o=>o.round))-Math.min(...b.map(o=>o.round))||a[0].no-b[0].no)};
+  const groups=list=>{const m=new Map();list.forEach(o=>{const f=o.flower,k=f.to==='teacher'?'T'+f.name:'S'+f.grade+'-'+f.cls+'-'+(f.sid||'')+f.name;if(!m.has(k))m.set(k,[]);m.get(k).push(o)});return [...m.values()].sort((a,b)=>Math.min(...a.map(o=>o.round))-Math.min(...b.map(o=>o.round))||a[0].no-b[0].no)};
   const prepL=mine.filter(o=>o.status==='prep'),goingL=mine.filter(o=>o.status==='going'),doneL=mine.filter(o=>o.status==='done');
   F.sel.forEach(id=>{if(!prepL.some(o=>o.id===id))F.sel.delete(id)});
   const place=f=>f.to==='teacher'?'위치 미정 · 담임이면 학년실':`${f.grade}학년 ${f.cls}반`;
