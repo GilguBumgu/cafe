@@ -630,6 +630,13 @@ html{scroll-behavior:smooth}
 .bd.show.mini h2{font-size:14px!important;margin-bottom:6px!important}
 .bd.show.mini .bd-nums{gap:4px 10px}
 .bd.show.mini .bd-prep .bd-nums span{font-size:18px}.bd.show.mini .bd-ready .bd-nums span{font-size:26px}
+/* 배달 알림 QR · 알림 화면 */
+.trk{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;text-align:left;background:var(--paper);border-radius:18px;padding:16px 20px;max-width:520px}
+.trk .qr{width:120px;height:120px;background:#fff;border-radius:10px;padding:6px;display:grid;place-items:center}
+.trk .qr svg{width:108px;height:108px}
+.trk b{display:block;font-size:19px}.trk span{font-size:15px;color:var(--mute)}
+.trkp h1{font-size:28px;margin:6px 0 8px;line-height:1.25;word-break:keep-all}.trkp h1.ok{color:#1c6b3d}
+.trkp .bs-step{margin-bottom:8px;padding:12px 16px}
 #fbwarn{position:fixed;top:var(--dh,0px);left:0;right:0;z-index:57;text-align:center}
 </style>
 <div id="demobar"></div>
@@ -680,14 +687,14 @@ const ROLES=[
   {id:'counter', label:'계산대'},
   {id:'kiosk-1', label:'손님 키오스크 1'},
   {id:'kiosk-2', label:'손님 키오스크 2'},
-  {id:'bar-1',   label:'제조 1 · 아이스티·아망추'},
-  {id:'bar-2',   label:'제조 2 · 아이스 초코'},
-  {id:'bar-3',   label:'제조 3 · 청포도 에이드'},
+  {id:'bar-1',   label:'아이스티·아망추 제조'},
+  {id:'bar-2',   label:'아이스 초코 제조'},
+  {id:'bar-3',   label:'청포도 에이드 제조'},
   {id:'flower-1',label:'꽃 · 1학년 구역'},
   {id:'flower-2',label:'꽃 · 2학년 구역'},
   {id:'board',   label:'전광판 (빔프로젝터)'}
 ];
-const LETTER_MAX=60, IDLE_MS=10000, IDLE_WARN=5000, DONE_MS=5000;
+const LETTER_MAX=60, IDLE_MS=10000, IDLE_WARN=5000, DONE_MS=5000, DELIVER_DONE_MS=30000;
 const STATUS={
   cafe:  {pending:'결제 대기',paying:'결제 대기',making:'제조 중',ready:'호출 대기',done:'수령 완료',cancel:'취소'},
   flower:{pending:'결제 대기',paying:'결제 대기',prep:'준비 중',ready:'수령 대기',going:'배달 중',done:'완료',cancel:'취소'}
@@ -699,7 +706,7 @@ const DEFAULT_STATE=()=>({
   schema:7,
   settings:{prices:{tea:0,mango:0,choco:0,ade:0,cookie1:0,cookie2:0,f1:0,f2:0},soldout:{},flowerStock:70,rounds:['10:50','11:50','12:50','13:50'],grades:[1,2],pin:'0000',
     shift:{start:'10:00',slot:60,count:4},map:{booth:3,boothRoom:'2',g1:2,g2:3},closed:false},
-  seq:{cafe:0,flower:0},
+  seq:{cafe:0,flower:0,deliver:0},
   orders:[],
   msgs:[],
   kiosks:{}
@@ -710,6 +717,7 @@ const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>n>0?n.toLocaleString('ko-KR')+'원':'가격 미정';
+const trackToken=()=>{const a=new Uint8Array(15);crypto.getRandomValues(a);return Array.from(a,b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hhmm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 const menuOf=id=>MENU.find(m=>m.id===id);
@@ -718,6 +726,10 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 let toastT;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 function totalOf(lines,prices){let sum=0,unknown=false;for(const l of lines){const p=prices[l.menu]||0;if(!p)unknown=true;sum+=p*l.qty}return unknown?0:sum}
+// 번호 묶음: 카페 1~, 직접 가져가는 꽃 101~ (번호표), 배달 꽃 301~ (번호표 없음 · 직원용)
+const SEQ_BASE={cafe:0,flower:100,deliver:300};
+const seqKey=o=>o.kind==='cafe'?'cafe':(o.flower&&o.flower.way!=='pickup')?'deliver':'flower';
+const isDeliver=o=>!!o&&seqKey(o)==='deliver';
 function orderLabel(o){return o.no?o.no+'번':'(번호 전)'}
 function roundIndexFor(rounds,now=new Date()){const t=hhmm(now);const i=rounds.findIndex(r=>r>=t);return i<0?rounds.length-1:i}
 
@@ -729,6 +741,8 @@ let DEMO=false;
 const FORCE_LOCAL=Q.has('local');
 const EMU=Q.has('emu');// ?emu=1 이면 Firebase 에뮬레이터에 붙는다 (시험용)
 const keepFlags=u=>{if(FORCE_LOCAL)u.searchParams.set('local','1');if(EMU)u.searchParams.set('emu',Q.get('emu')||'1')};
+const TRACK=(Q.get('track')||'').replace(/[^a-z0-9]/g,'');// 손님 폰의 배달 알림 화면
+const trackLink=t=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('track',t);if(EMU)u.searchParams.set('emu',Q.get('emu')||'1');return u.toString()};
 const linkFor=(role)=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('room',ROOM);u.searchParams.set('role',role);keepFlags(u);return u.toString()};
 
 /* ───────── 상태 (계산대가 원본을 가진다) ───────── */
@@ -794,8 +808,9 @@ function apply(a,from){
     case 'msg':{if(!a.text||!String(a.text).trim())return;S.msgs=(S.msgs||[]).concat({id:a.aid||uid(),from,to:a.to||'all',text:String(a.text).slice(0,80),at:Date.now()}).slice(-80);break}
     case 'pay':{
       const o=find(a.id);if(!o||o.status!=='pending')return;
-      if(!swap(a.id,x=>reduceOrder(x,a,{...ctx,no:(o.kind==='flower'?100:0)+S.seq[o.kind]+1})))return;
-      S.seq[o.kind]++;
+      const sk=seqKey(o);
+      if(!swap(a.id,x=>reduceOrder(x,a,{...ctx,no:SEQ_BASE[sk]+(S.seq[sk]||0)+1})))return;
+      S.seq[sk]=(S.seq[sk]||0)+1;
       break}
     case 'deliverStart':{let ch=0;for(const id of a.ids)if(swap(id,o=>reduceOrder(o,{type:'deliverStart',id},ctx)))ch++;if(!ch)return;break}
     case 'settings':{Object.assign(S.settings,a.patch);break}
@@ -924,8 +939,7 @@ function fbChanged(){
 }
 function fbOrdersToS(){FS.orders=Object.values(FB.orders).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)||(a.id<b.id?-1:1))}
 
-async function startFirebase(){
-  Net.mode='firebase';Net.open=false;
+async function fbInit(){
   const cfg=EMU?{apiKey:'demo-key',authDomain:'demo-gaon-kiosk.firebaseapp.com',projectId:'demo-gaon-kiosk',databaseURL:'https://demo-gaon-kiosk-default-rtdb.firebaseio.com'}:FIREBASE_CONFIG;
   if(!cfg.apiKey||!cfg.databaseURL)return fatal('Firebase 설정(FIREBASE_CONFIG)이 비어 있어요. index.html 맨 위에 Firebase 콘솔의 firebaseConfig 값을 넣어 주세요.');
   let A,Au,D;
@@ -933,10 +947,15 @@ async function startFirebase(){
   catch(e){console.warn(e);return fatal('인터넷 연결 모듈(Firebase)을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.')}
   FB.api=D;
   D.forceWebSockets();// 휴대폰·노트북 모두 웹소켓으로만 (롱폴링 대체 끔)
-  const fapp=A.initializeApp(cfg),auth=Au.getAuth(fapp),db=D.getDatabase(fapp);FB.db=db;FB.P='rooms/'+ROOM+'/';
+  const fapp=A.initializeApp(cfg),auth=Au.getAuth(fapp),db=D.getDatabase(fapp);FB.db=db;FB.P='rooms/'+ROOM+'/';// 알림 화면(TRACK)에서는 방에 들어가지 않는다
   if(EMU){const h=(Q.get('emu')&&Q.get('emu')!=='1')?Q.get('emu'):'127.0.0.1';Au.connectAuthEmulator(auth,'http://'+h+':9099',{disableWarnings:true});D.connectDatabaseEmulator(db,h,9000)}
   try{await Au.signInAnonymously(auth)}
   catch(e){console.warn(e);return fatal('Firebase 익명 로그인을 못 했어요. 인터넷 연결과 Firebase 콘솔의 익명 로그인 설정을 확인해 주세요.')}
+  return D;
+}
+async function startFirebase(){
+  Net.mode='firebase';Net.open=false;
+  const D=await fbInit();if(!D)return;const db=FB.db;
   const {ref,onValue,onChildAdded,onChildChanged,onChildRemoved,query,limitToLast,runTransaction,update,get,onDisconnect,serverTimestamp}=D;
 
   // 계산대: 방이 없으면 만들고, 있으면 그대로 이어 쓴다
@@ -944,7 +963,7 @@ async function startFirebase(){
     try{
       const mr=await runTransaction(fbRef('meta'),c=>c?undefined:{createdAt:Date.now(),schema:7,resetAt:0});
       const sg=await get(fbRef('settings'));
-      if(mr.committed||!sg.exists())await update(ref(db,'rooms/'+ROOM),{settings:clean(DEFAULT_STATE().settings),seq:{cafe:0,flower:0},stockUsed:0});
+      if(mr.committed||!sg.exists())await update(ref(db,'rooms/'+ROOM),{settings:clean(DEFAULT_STATE().settings),seq:{cafe:0,flower:0,deliver:0},stockUsed:0});
     }catch(e){fbFail(e);return fatal('방을 만들지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.')}
   }
 
@@ -952,7 +971,7 @@ async function startFirebase(){
   const err=e=>fbFail(e);
   onValue(ref(db,'.info/serverTimeOffset'),s=>{FB.offset=s.val()||0});
   onValue(fbRef('settings'),s=>{if(s.exists())FS.settings=normSettings(s.val());fbChanged()},err);// 방이 지워지는 순간에도 화면이 깨지지 않게 이전 설정을 둔다
-  onValue(fbRef('seq'),s=>{const v=s.val()||{};FS.seq={cafe:v.cafe||0,flower:v.flower||0};fbChanged()},err);
+  onValue(fbRef('seq'),s=>{const v=s.val()||{};FS.seq={cafe:v.cafe||0,flower:v.flower||0,deliver:v.deliver||0};fbChanged()},err);
   onValue(fbRef('stockUsed'),s=>{FS.stockUsed=s.val()||0},err);
   onValue(fbRef('meta'),s=>{
     if(s.exists()){FB.hadMeta=true;FS.resetAt=s.val().resetAt||0;fbChanged()}
@@ -998,6 +1017,41 @@ function fbEnded(){
   app.innerHTML=`<div class="setup"><div class="box"><h1>이 방의 기록이 지워졌어요</h1><p>계산대에서 축제 기록을 모두 지웠어요. 다시 쓰려면 새 방 코드로 연결해 주세요.</p><a class="btn" href="${esc(location.pathname)}">처음 화면으로</a></div></div>`;
 }
 
+
+/* ═════════ 손님 폰: 배달 완료 알림 화면 (?track=토큰) ═════════ */
+const TR={v:undefined,loaded:false,prev:null};
+async function startTrack(){
+  document.title='꽃 배달 알림 · 꽃이 가는 카페';
+  render();
+  const D=await fbInit();if(!D)return;
+  D.onValue(D.ref(FB.db,'track/'+TRACK),s=>{
+    const v=s.val();const was=TR.loaded?(TR.v&&TR.v.status):null;
+    TR.v=v;TR.loaded=true;
+    if(v&&v.status==='done'&&was&&was!=='done')trackAlarm();
+    render();
+  },e=>{fbFail(e);TR.loaded=true;TR.v=null;render()});
+}
+function trackAlarm(){
+  document.title='전달 완료! · 꽃이 가는 카페';
+  try{chime();setTimeout(chime,700)}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([300,150,300,150,500])}catch(e){}
+  try{if(window.Notification&&Notification.permission==='granted')new Notification('꽃이 전해졌어요',{body:'보내 주신 꽃을 안전하게 전해 드렸어요. 고마워요!'})}catch(e){}
+}
+function renderTrack(){
+  const v=TR.v,st=v&&v.status;
+  const steps=[['pending','결제 확인'],['prep','배달 준비'],['going','배달 중'],['done','전달 완료']];
+  const at=Math.max(0,steps.findIndex(x=>x[0]===st));
+  const head=!TR.loaded?'불러오는 중이에요':!v?'배달 기록을 찾을 수 없어요':st==='cancel'?'주문이 취소됐어요':st==='done'?'꽃이 전해졌어요!':st==='going'?'지금 배달하러 가고 있어요':st==='prep'?(v.time?esc(v.time)+' 쉬는 시간까지<br>':'')+'안전하게 배달해 드릴게요!':'결제를 기다리고 있어요';
+  const sub=!TR.loaded?'':!v?'축제가 끝나 기록이 지워졌거나, 링크가 잘못됐을 수 있어요.':st==='cancel'?'궁금한 점은 부스 직원에게 물어봐 주세요.':st==='done'?'보내 주셔서 고마워요. 보낸 사람은 끝까지 비밀이에요.':'이 화면을 열어 두면 전해지는 순간 소리와 진동으로 알려 드려요.';
+  const canN=window.Notification&&Notification.permission==='default';
+  app.innerHTML=`<div class="setup"><div class="box trkp">
+    <div><p>꽃이 가는 카페 · 배달 알림</p><h1 class="${st==='done'?'ok':''}">${head}</h1><p>${sub}</p></div>
+    ${v&&st!=='cancel'?`<div>${steps.map(([k,l],i)=>`<div class="bs-step ${i<=at?'ok':''}"><span class="bn">${i<at||st==='done'?'✓':i+1}</span><div><b>${l}</b></div></div>`).join('')}</div>`:''}
+    ${v&&st!=='done'&&st!=='cancel'?`<div class="acts">${canN?'<button class="btn" data-act="t-noti">알림 허용하기</button>':''}<button class="btn line" data-act="t-share">카톡에 링크 저장하기</button></div>
+    <p class="hint">화면을 닫았다면 저장한 링크를 다시 열어 확인할 수 있어요. 아이폰은 이 화면을 열어 두었을 때만 소리로 알려 드려요.</p>`:''}
+  </div></div>`;
+}
+
 /* ───── 동작 보내기 (Firebase) ───── */
 function fbCtx(extra){return {settings:S.settings,from:ROLE,now:Date.now(),...extra}}
 // 주문 하나 트랜잭션. 로컬에 값이 아직 없으면(null) 서버 값으로 다시 돈다
@@ -1006,8 +1060,12 @@ function fbOrderTx(id,a,extra){
     if(cur===null)return null;
     const n=reduceOrder(normOrder(cur),a,fbCtx(extra));
     return n?clean(n):undefined;
-  }));
+  })).then(r=>{const v=r.committed&&r.snapshot.val();if(v&&v.track)syncTrack(v);return r});
 }
+// 손님 폰 알림 화면이 보는 사본: 상태와 회차만 (받는 사람·보낸 사람 정보는 넣지 않음)
+function trackDoc(o){return {status:o.status,round:o.round!=null?+o.round:null,time:o.round!=null&&S&&S.settings.rounds[o.round]||null,at:FB.api.serverTimestamp()}}
+function syncTrack(o){if(!o.track||!FB.api)return;FB.api.set(FB.api.ref(FB.db,'track/'+o.track),clean(trackDoc(o))).catch(e=>fbFail(e))}
+const trackNulls=()=>{const u={};Object.values(FB.orders).forEach(o=>{if(o.track)u['track/'+o.track]=null});return u};
 function kReject(id,why){K.rejected={id,why};render()}
 async function fbPlace(order){
   const D=FB.api,st=S.settings;
@@ -1021,6 +1079,7 @@ async function fbPlace(order){
     if(!r.committed)return kReject(order.id,'남은 꽃이 모자라요');
     try{await track(D.set(fbRef('orders/'+order.id),rec))}
     catch(e){fbFail(e);track(D.runTransaction(fbRef('stockUsed'),u=>Math.max(0,(u||0)-q))).catch(fbFail);return kReject(order.id,'다시 주문해 주세요')}
+    if(order.track)syncTrack({...order,status:'pending'});
   }else{
     if(order.items.some(l=>st.soldout[l.menu]))return kReject(order.id,'품절된 메뉴가 있어요');
     try{await track(D.set(fbRef('orders/'+order.id),rec))}catch(e){fbFail(e);return kReject(order.id,'다시 주문해 주세요')}
@@ -1040,11 +1099,11 @@ async function fbPay(id){
   try{lock=await fbOrderTx(id,{type:'payLock',id})}catch(e){fbFail(e,'결제 처리 중 문제가 생겼어요. 다시 눌러 주세요');return}
   const v=lock.committed&&lock.snapshot.val();
   if(!v||v.status!=='paying'||v.payBy!==ROLE)return;// 이미 누른 주문
-  let n=null;const kind=v.kind;
+  let n=null;const kind=seqKey(normOrder(v));
   try{
     const r=await track(D.runTransaction(fbRef('seq/'+kind),c=>(c||0)+1));
     if(!r.committed)throw new Error('seq');
-    n=r.snapshot.val();const no=(kind==='flower'?100:0)+n;
+    n=r.snapshot.val();const no=SEQ_BASE[kind]+n;
     const fin=await fbOrderTx(id,{type:'pay',id},{no});
     const fv=fin.committed&&fin.snapshot.val();
     if(!fv||fv.no!==no)throw new Error('pay');
@@ -1071,12 +1130,12 @@ function fbRestore(st){
   (st.msgs||[]).forEach(m=>{if(m&&m.id)msgs[m.id]={from:m.from,to:m.to||'all',text:String(m.text||'').slice(0,80),at:m.at||Date.now()}});
   const used=(st.orders||[]).filter(o=>o&&o.kind==='flower'&&o.status!=='cancel').reduce((a,o)=>a+((o.flower&&o.flower.qty)||1),0);
   const seq=st.seq||{cafe:0,flower:0};
-  return track(FB.api.update(FB.api.ref(FB.db,'rooms/'+ROOM),{settings:clean(normSettings(st.settings)),seq:{cafe:seq.cafe||0,flower:seq.flower||0},orders,msgs,stockUsed:used})).catch(e=>fbFail(e,'되돌리지 못했어요'));
+  return track(FB.api.update(FB.api.ref(FB.db,'rooms/'+ROOM),{settings:clean(normSettings(st.settings)),seq:{cafe:seq.cafe||0,flower:seq.flower||0,deliver:seq.deliver||0},orders,msgs,stockUsed:used})).catch(e=>fbFail(e,'되돌리지 못했어요'));
 }
 async function fbWipe(){
   const D=FB.api;FB.wiping=true;FB.ended=true;
   app.innerHTML=`<div class="setup"><div class="box"><h1>기록을 지우는 중이에요</h1><p>잠시만 기다려 주세요.</p></div></div>`;
-  try{await D.onDisconnect(fbRef('devices/'+ROLE)).cancel();await track(D.remove(D.ref(FB.db,'rooms/'+ROOM)))}
+  try{await D.onDisconnect(fbRef('devices/'+ROLE)).cancel();await track(D.update(D.ref(FB.db),{...trackNulls(),['rooms/'+ROOM]:null}))}
   catch(e){FB.wiping=false;FB.ended=false;render();fbFail(e,'기록을 지우지 못했어요. 연결을 확인해 주세요');return}
   [KEY,KEY+'-view',BKKEY(),'gaon-last-room'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   FB.ended=true;S=null;try{D.goOffline(FB.db)}catch(e){}
@@ -1094,7 +1153,7 @@ function fbSend(a){
     case 'settings':return fbSettings(a.patch);
     case 'msg':{if(!a.text||!String(a.text).trim())return;return track(D.push(fbRef('msgs'),{from:ROLE,to:a.to||'all',text:String(a.text).slice(0,80),at:D.serverTimestamp()})).catch(e=>fbFail(e,'메시지를 보내지 못했어요'))}
     case 'presence':return D.set(fbRef('presence/'+ROLE),clean({...a.data,ts:D.serverTimestamp()})).catch(e=>fbFail(e));
-    case 'reset':return track(D.update(D.ref(FB.db,'rooms/'+ROOM),{orders:null,msgs:null,presence:null,seq:{cafe:0,flower:0},stockUsed:0,'meta/resetAt':D.serverTimestamp()})).catch(e=>fbFail(e,'초기화하지 못했어요'));
+    case 'reset':{const R0='rooms/'+ROOM+'/';return track(D.update(D.ref(FB.db),{...trackNulls(),[R0+'orders']:null,[R0+'msgs']:null,[R0+'presence']:null,[R0+'seq']:{cafe:0,flower:0,deliver:0},[R0+'stockUsed']:0,[R0+'meta/resetAt']:D.serverTimestamp()})).catch(e=>fbFail(e,'초기화하지 못했어요'))}
     case 'wipe':return fbWipe();
     default:return fbOrderTx(a.id,a).catch(e=>fbFail(e,'처리하지 못했어요. 다시 눌러 주세요'));
   }
@@ -1127,7 +1186,7 @@ function demoBar(){
   const pend=S.orders.filter(o=>o.status==='pending').length;
   const barLeft=n=>S.orders.filter(o=>o.status==='making').reduce((a,o)=>a+o.items.filter(l=>BARS[n].menus.includes(l.menu)&&!l.done).reduce((x,l)=>x+l.qty,0),0);
   const fl=g=>S.orders.filter(o=>o.kind==='flower'&&o.status==='prep'&&inGrade(o,g)).length;
-  const tabs=[['kiosk-1','손님 키오스크',0],['counter','계산대',pend],['bar-1','제조 1',barLeft(1)],['bar-2','제조 2',barLeft(2)],['bar-3','제조 3',barLeft(3)],['flower-1','꽃 1',fl(1)],['flower-2','꽃 2',fl(2)],['board','전광판',0]];
+  const tabs=[['kiosk-1','손님 키오스크',0],['counter','계산대',pend],['bar-1','아이스티 제조',barLeft(1)],['bar-2','초코 제조',barLeft(2)],['bar-3','에이드 제조',barLeft(3)],['flower-1','꽃 1',fl(1)],['flower-2','꽃 2',fl(2)],['board','전광판',0]];
   b.innerHTML=`<span class="lb">미리보기</span>${tabs.map(([r,l,n])=>`<button class="${ROLE===r?'on':''}" data-act="d-role" data-r="${r}">${l}${n?`<span class="n">${n}</span>`:''}</button>`).join('')}<span class="sp"></span><button class="lk" data-act="d-sample">샘플 주문 넣기</button><button class="lk" data-act="d-reset">처음부터</button>`;
 }
 ACT['d-role']=d=>{ROLE=d.r;if(d.r==='board')BVIEW='setup';H.q='';H.st='all';MSG.open=false;MSG.pop=null;VPANEL=false;F.grade=null;F.sel.clear();K.touch=Date.now();window.scrollTo(0,0);render()};
@@ -1330,6 +1389,19 @@ function renderKiosk(){
       </div></div>
       <div class="k-bot"><span class="sp"></span><button class="btn big" data-act="k-home">처음으로</button></div></div>`;
   }
+  else if(K.screen==='done'&&isDeliver(o)){
+    const f2=o.flower.opt==='f2',url=o.track&&FB.on?trackLink(o.track):'';
+    app.innerHTML=`<div class="k"><div class="k-top"><b>주문 완료</b><span class="tag" id="net"></span></div>
+      <div class="k-main center"><div class="pay-box">
+        <div class="done-kind">${o.round!=null?(+o.round+1)+'회차 쉬는 시간':'쉬는 시간'}</div>
+        <div class="say">${o.round!=null?esc(S.settings.rounds[o.round])+' 쉬는 시간까지<br>':''}안전하게 배달해 드릴게요!</div>
+        ${f2?'<div class="guide big">← 직원의 안내를 받아 <b>왼쪽 책상에서 편지를 작성해 주세요</b></div>':''}
+        ${url?`<div class="trk"><div class="qr">${qrSVG(url)}</div><div><b>배달 완료 알림 받기</b><span>내 휴대폰 카메라로 찍어 두면 꽃이 전해지는 순간 알려 드려요. 보낸 사람은 그대로 비밀이에요.</span></div></div>`
+          :DEMO?'<p class="hint">실제로 쓸 때는 여기에 배달 완료 알림을 받는 QR이 떠요.</p>':''}
+        <p class="hint">번호표는 따로 없어요 · 30초 뒤 처음 화면으로 돌아가요</p>
+      </div></div>
+      <div class="k-bot"><span class="sp"></span><button class="btn big" data-act="k-home">처음으로</button></div></div>`;
+  }
   else if(K.screen==='done'){
     const cafe=o?.kind==='cafe',pick=!cafe&&o?.flower.way==='pickup',f2=!cafe&&o?.flower.opt==='f2';
     app.innerHTML=`<div class="k"><div class="k-top"><b>주문 완료</b><span class="tag" id="net"></span></div>
@@ -1388,7 +1460,7 @@ ACT['k-order']=()=>{
   const st=S.settings,id=uid();let order;
   if(K.kind==='cafe'){if(!nameCheck(K.cname).ok)return;const lines=cartLines().map(l=>({...l,done:false}));order={id,kind:'cafe',items:lines,total:totalOf(lines,st.prices),cname:K.cname.trim()}}
   else{const dl=K.fway==='deliver',t=dl&&K.to==='teacher',i=dl&&!t?sidInfo():null;
-    order={id,kind:'flower',items:[],total:(st.prices[K.fopt]||0)*K.fqty,flower:{opt:K.fopt,qty:K.fqty,way:K.fway,to:t?'teacher':'student',sid:i?K.sid:'',name:!dl?'':t?K.tname.trim():K.rname.trim(),grade:i?i.g:0,cls:i?i.c:0,anon:dl?K.anon!==false:true,from:dl&&K.anon===false?K.from.trim():''}}}
+    order={id,kind:'flower',items:[],total:(st.prices[K.fopt]||0)*K.fqty,flower:{opt:K.fopt,qty:K.fqty,way:K.fway,to:t?'teacher':'student',sid:i?K.sid:'',name:!dl?'':t?K.tname.trim():K.rname.trim(),grade:i?i.g:0,cls:i?i.c:0,anon:dl?K.anon!==false:true,from:dl&&K.anon===false?K.from.trim():''}};if(dl)order.track=trackToken()}
   K.orderId=id;K.screen='wait';send({type:'place',order});render();
   if(DEMO)setTimeout(()=>toast('주문이 계산대로 넘어갔어요'),300);
 };
@@ -1404,7 +1476,7 @@ function idleBox(n){
 setInterval(()=>{
   if(!ROLE.startsWith('kiosk')){idleBox(0);return}
   if(S)presence();
-  if((K.screen==='done'||K.screen==='rejected')&&Date.now()-K.doneAt>DONE_MS){idleBox(0);return kReset()}
+  if((K.screen==='done'||K.screen==='rejected')&&Date.now()-K.doneAt>(K.screen==='done'&&isDeliver(myOrder())?DELIVER_DONE_MS:DONE_MS)){idleBox(0);return kReset()}
   const idle=Date.now()-K.touch;
   if(!['start','wait','done','rejected'].includes(K.screen)&&idle>IDLE_MS){
     const left=Math.ceil((IDLE_MS+IDLE_WARN-idle)/1000);
@@ -1455,7 +1527,7 @@ function renderCounter(){
   const tabs=[['pay','결제',pend.length],['orders','전체 주문'],['devices','기기 연결'],['settings','설정'],['sales','정산'],['tickets','번호표']];
   let body='';
   if(C.tab==='pay'){
-    const issued=S.orders.filter(o=>o.no&&o.status!=='cancel').sort((a,b)=>b.paidAt-a.paidAt).slice(0,8);
+    const issued=S.orders.filter(o=>o.no&&o.status!=='cancel'&&!isDeliver(o)).sort((a,b)=>b.paidAt-a.paidAt).slice(0,8);
     body=`<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
       <div class="col" style="grid-column:1/-1">${nextTicketHTML()}</div>
       <div class="col"><h2>손님 키오스크 실시간</h2><div class="live">${liveCard('kiosk-1')}${liveCard('kiosk-2')}</div>
@@ -1467,7 +1539,7 @@ function renderCounter(){
           <div class="hd" style="margin:12px 0 0"><span class="amt">${o.total?won(o.total):'가격 미정'}</span></div>
           ${o.kind==='cafe'&&o.cname?`<div class="meta" style="margin-top:6px">부를 이름 · ${esc(o.cname)}</div>`:''}
           ${C.rej===o.id?`<div class="rej"><div class="sec">거절 이유 (손님 화면에 떠요)</div><div class="acts" style="margin-top:4px">${REJ.map(w=>`<button class="btn line sm" data-act="c-reject" data-id="${o.id}" data-w="${w}">${w}</button>`).join('')}<button class="btn sm" style="background:var(--ink)" data-act="c-rejx">닫기</button></div></div>`:
-          `<div class="acts"><button class="btn ok" data-act="c-pay" data-id="${o.id}" ${o.status==='paying'?'disabled':''}>현금 받음 · <b>${o.kind==='cafe'?S.seq.cafe+1:101+S.seq.flower}번</b> 번호표 건네기</button><button class="btn line" data-act="c-rej" data-id="${o.id}" ${o.status==='paying'?'disabled':''}>주문 거절</button></div>`}
+          `<div class="acts"><button class="btn ok" data-act="c-pay" data-id="${o.id}" ${o.status==='paying'?'disabled':''}>${isDeliver(o)?'현금 받음 · <b>배달 접수</b> (번호표 없음)':`현금 받음 · <b>${o.kind==='cafe'?S.seq.cafe+1:101+S.seq.flower}번</b> 번호표 건네기`}</button><button class="btn line" data-act="c-rej" data-id="${o.id}" ${o.status==='paying'?'disabled':''}>주문 거절</button></div>`}
         </div>`).join(''):'<div class="empty">결제를 기다리는 주문이 없어요</div>'}</div></div>
     </div>`;
   }
@@ -1572,7 +1644,7 @@ ACT['c-copy']=()=>{navigator.clipboard?.writeText(salesText('\t')).then(()=>toas
 function qrSVG(text){if(typeof qrcode==='undefined')return '<span class="meta">QR 준비 중</span>';try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:3,margin:0,scalable:true})}catch(e){return '<span class="meta">QR 없음</span>'}}
 ACT['c-tab']=d=>{C.tab=d.k;render()};
 ACT['c-filter']=d=>{C.filter=d.k;render()};
-ACT['c-pay']=d=>{CALC.total=0;CALC.recv=0;const done=()=>{const o=S.orders.find(x=>x.id===d.id);if(o&&o.no){C.handed={no:o.no,kind:o.kind,at:Date.now()};clearTimeout(C.ht);C.ht=setTimeout(()=>{C.handed=null;render()},9000);render()}};
+ACT['c-pay']=d=>{CALC.total=0;CALC.recv=0;const done=()=>{const o=S.orders.find(x=>x.id===d.id);if(o&&o.no&&isDeliver(o)){toast('배달을 접수했어요 · 번호표는 건네지 않아요');return}if(o&&o.no){C.handed={no:o.no,kind:o.kind,at:Date.now()};clearTimeout(C.ht);C.ht=setTimeout(()=>{C.handed=null;render()},9000);render()}};
   const p=send({type:'pay',id:d.id});if(p&&p.then)p.then(r=>{if(r)done()});else done()};
 function nextTicketHTML(){
   const h=C.handed;
@@ -1621,8 +1693,8 @@ function renderBar(){
       ${has?`<div class="acts">${myDone?`<button class="btn line sm" data-act="b-done" data-id="${o.id}" data-v="0">완료 취소</button>`:`<button class="btn cafe" style="flex:1;min-height:56px;font-size:19px" data-act="b-done" data-id="${o.id}" data-v="1">${B.name} 완료</button>`}</div>`:''}
     </div>`};
   const soldBtns=B.menus.map(id=>{const m=menuOf(id),so=!!S.settings.soldout[id];return `<button class="btn sm ${so?'':'line'}" ${so?'style="background:#c9341c"':''} data-act="c-sold" data-id="${id}">${m.name} ${so?'품절 중 · 해제':'재료 소진 · 품절'}</button>`}).join('');
-  if((VIEW[ROLE]||'work')==='hist'){app.innerHTML=`${msgHTML()}<div class="s">${staffTop('제조 '+bar,B.name,viewToggle())}<div class="s-body">${historyHTML('cafe')}</div></div>`;return netBadge()}
-  app.innerHTML=`${msgHTML()}<div class="s">${staffTop('제조 '+bar,B.name,`${viewToggle()}<span class="badge">남은 ${mineLeft}잔</span>${soldBtns}`)}
+  if((VIEW[ROLE]||'work')==='hist'){app.innerHTML=`${msgHTML()}<div class="s">${staffTop(B.name+' 제조','',viewToggle())}<div class="s-body">${historyHTML('cafe')}</div></div>`;return netBadge()}
+  app.innerHTML=`${msgHTML()}<div class="s">${staffTop(B.name+' 제조','',`${viewToggle()}<span class="badge">남은 ${mineLeft}잔</span>${soldBtns}`)}
     <div class="s-body"><div class="cols" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
       <div class="col"><h2>만드는 중 <span class="c">${making.length}건 · 내 메뉴가 든 주문은 굵은 테두리</span></h2><div class="stack" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${making.map(card).join('')||'<div class="empty">들어온 주문이 없어요</div>'}</div></div>
       <div class="col"><h2>호출 대기 <span class="c">${ready.length}건</span></h2><div class="stack">${ready.map(o=>`<div class="card" data-k="r${o.id}"><div class="hd"><span class="no">${o.no}</span><span class="meta">${o.cname?esc(o.cname):''}</span></div>${itemsHTML(o)}<div class="acts"><button class="btn sm" data-act="b-pick" data-id="${o.id}">수령 완료</button><button class="btn line sm" data-act="recall" data-id="${o.id}">다시 호출${o.calls?` (${o.calls+1}번째)`:''}</button></div></div>`).join('')||'<div class="empty">없어요</div>'}</div></div>
@@ -1810,7 +1882,7 @@ ACT['in:hq']=el=>{H.q=el.value;clearTimeout(H.t);H.t=setTimeout(()=>{const pos=e
 
 /* ═════════ 직원끼리 메시지 ═════════ */
 const STAFF=['counter','bar-1','bar-2','bar-3','flower-1','flower-2'];
-const SHORT={board:'전광판','kiosk-1':'키오스크 1','kiosk-2':'키오스크 2',counter:'계산대','bar-1':'제조 1','bar-2':'제조 2','bar-3':'제조 3','flower-1':'꽃 1','flower-2':'꽃 2',all:'모두'};
+const SHORT={board:'전광판','kiosk-1':'키오스크 1','kiosk-2':'키오스크 2',counter:'계산대','bar-1':'아이스티 제조','bar-2':'초코 제조','bar-3':'에이드 제조','flower-1':'꽃 1','flower-2':'꽃 2',all:'모두'};
 const QUICK=['얼음이 부족해요','컵·빨대 가져다주세요','잠깐 와 주세요','주문 확인해 주세요','꽃 포장 도와주세요','조금만 기다려 주세요','확인했어요'];
 const MSG={open:false,to:'all',draft:'',popped:new Set(),pop:null};
 const readKey=r=>'gaon-read-'+(DEMO?'demo-':ROOM)+r;
@@ -2005,6 +2077,7 @@ function render(){renderInner();if(S)checkMsgsAfter();postRender()}
 function checkMsgsAfter(){const had=MSG.pop;checkMsgs();if(MSG.pop&&MSG.pop!==had&&STAFF.includes(ROLE)){renderInner()}}
 function renderInner(){
   if(FB.ended)return;
+  if(TRACK)return renderTrack();
   // 직원 화면에서 입력 중이면 다시 그리지 않고, 입력이 끝나면 그린다
   const ae=document.activeElement;
   if(!ROLE.startsWith('kiosk')&&ae&&app.contains(ae)&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT')){dirty=true;return}
@@ -2031,13 +2104,16 @@ if(ROOM&&ROLES.some(r=>r.id===ROLE)){
     else{S=store.get(KEY+'-view');if(S&&S.orders&&S.orders.length)STASH={s:S,sent:false}}
     startLocal();
   }
-  if(IS_HOST)loadLib(LIB.qr).then(()=>render()).catch(()=>{});
+  if(IS_HOST||ROLE.startsWith('kiosk'))loadLib(LIB.qr).then(()=>render()).catch(()=>{});
   if(BACKUP_ROLE())setTimeout(()=>snapshot(true),1500);
   if(!IS_HOST)Net.open=false;
   setInterval(()=>{if((IS_HOST&&(C.tab==='pay'||C.tab==='devices'))||ROLE==='board')render();netBadge()},5000);
 }
 let framed=false;try{framed=window.self!==window.top}catch(e){framed=true}
-if(!ROOM&&(location.hash==='#demo'||framed))enterDemo();else render();
+ACT['t-noti']=()=>{try{Notification.requestPermission().then(()=>render())}catch(e){}};
+ACT['t-share']=()=>{const url=location.href;if(navigator.share)navigator.share({title:'꽃 배달 알림',text:'꽃이 가는 카페 배달 확인 링크',url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>toast('링크를 복사했어요. 카톡 나와의 채팅에 붙여 넣어 두세요'),()=>toast('주소창의 링크를 길게 눌러 복사해 주세요'))};
+if(TRACK)startTrack();
+else if(!ROOM&&(location.hash==='#demo'||framed))enterDemo();else render();
 app.dataset.ok='1';
 }
 </script>

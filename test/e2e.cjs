@@ -132,19 +132,41 @@ const text = (p, sel) => p.locator(sel).first().textContent();
   });
 
   let dOff;
-  await test('꽃 대신 전해 주기 → 회차 → 배달 시작 → 경로 표시 → 전달 완료', async () => {
+  await test('꽃 대신 전해 주기 → 번호표 없이 안내 + 알림 QR → 배달 시작 → 경로 → 전달 완료 → 손님 폰 알림', async () => {
+    const flowerSeq0 = await H.db(`rooms/${room}/seq/flower`);
     const o = await flowerOrder(K2, 'kiosk-2', { way: 'deliver', sid: '1203', name: '이하늘' });
     const p = await pay(o.id);
-    if (p.no !== 102 || typeof p.round !== 'number') throw new Error(`번호 ${p.no} 회차 ${p.round}`);
+    if (p.no !== 301 || typeof p.round !== 'number') throw new Error(`번호 ${p.no} 회차 ${p.round}`);
+    if ((await H.db(`rooms/${room}/seq/flower`)) !== flowerSeq0) throw new Error('배달 주문이 꽃 번호표 묶음을 씀');
+    // 키오스크: 큰 번호 대신 '안전하게 배달해 드릴게요' + QR
+    await K2.waitForFunction(() => document.body.innerText.includes('안전하게 배달해 드릴게요') && !document.querySelector('.done-no') && document.querySelector('.trk .qr svg'), null, { timeout: 6000 });
+    if (!p.track) throw new Error('알림 토큰 없음');
+    const tr = await H.db('track/' + p.track);
+    if (!tr || tr.status !== 'prep' || JSON.stringify(tr).includes('1203') || JSON.stringify(tr).includes('이하늘')) throw new Error('알림 사본 이상 ' + JSON.stringify(tr));
+    // 손님 폰 (QR 링크)
+    const G = await H.device(browser, 'guest-phone', H.BASE + '?track=' + p.track + '&emu=1', { viewport: { width: 390, height: 800 } });
+    await G.page.waitForFunction(() => document.body.innerText.includes('안전하게 배달해 드릴게요'), null, { timeout: 10000 });
+    await click(K2, '[data-act=k-home]');
     dOff = await flowerOrder(K1, 'kiosk-1', { way: 'deliver', sid: '1207', name: '정민준' });
     await pay(dOff.id);
+    await click(K1, '[data-act=k-home]');
     const F = D['flower-1'].page;
     for (const id of [o.id, dOff.id]) await F.locator(`[data-act=f-gsel][data-ids*="${id}"]`).click({ timeout: 6000 });
     await click(F, '[data-act=f-go]');
     await until(async () => (await order(o.id)).status === 'going' && (await order(dOff.id)).status === 'going', 5000, '배달 시작');
+    await G.page.waitForFunction(() => document.body.innerText.includes('배달하러 가고 있어요'), null, { timeout: 6000 });
     await F.waitForSelector('.rt-map', { timeout: 4000 });
     await F.locator(`[data-act=f-done][data-ids*="${o.id}"]`).click({ timeout: 4000 });
     await until(async () => (await order(o.id)).status === 'done', 5000, '전달 완료');
+    await G.page.waitForFunction(() => document.body.innerText.includes('꽃이 전해졌어요') && document.title.includes('전달 완료'), null, { timeout: 6000 });
+    await G.ctx.close();
+  });
+
+  await test('제조 화면 이름이 음료 이름으로 표시', async () => {
+    for (const [r, t] of [['bar-1', '아이스티·아망추 제조'], ['bar-2', '아이스 초코 제조'], ['bar-3', '청포도 에이드 제조']]) {
+      const h = await text(D[r].page, '.s-top h1');
+      if (h.trim() !== t) throw new Error(`${r}: ${h}`);
+    }
   });
 
   await test('배달 폰 오프라인 → 전달 완료 → (15초 경고 줄) → 온라인 → 반영', async () => {
@@ -244,6 +266,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     const left = await H.db(`rooms/${room}`);
     const keys = left ? Object.keys(left) : [];
     if (keys.some(k => k !== 'devices')) throw new Error('남은 데이터: ' + keys.join(','));
+    if (await H.db('track')) throw new Error('배달 알림 사본이 남음');
   });
 
   await test('미리보기(#demo)가 예전처럼 동작 (Firebase 안 씀)', async () => {

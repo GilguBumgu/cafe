@@ -9,20 +9,45 @@
         "orders": {
           "$id": {
             ".validate": "newData.hasChildren(['id', 'kind', 'status', 'createdAt']) || !newData.exists()",
-            "kind": { ".validate": "newData.val() === 'cafe' || newData.val() === 'flower'" },
-            "cname": { ".validate": "newData.isString() && newData.val().length <= 6" }
+            "kind": {
+              ".validate": "newData.val() === 'cafe' || newData.val() === 'flower'"
+            },
+            "cname": {
+              ".validate": "newData.isString() && newData.val().length <= 6"
+            }
           }
         },
         "seq": {
-          "cafe": { ".validate": "newData.isNumber() && newData.val() >= 0" },
-          "flower": { ".validate": "newData.isNumber() && newData.val() >= 0" }
+          "cafe": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "flower": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "deliver": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          }
         },
-        "stockUsed": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "stockUsed": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
         "msgs": {
           "$id": {
             ".validate": "newData.hasChildren(['from', 'to', 'text', 'at']) || !newData.exists()",
-            "text": { ".validate": "newData.isString() && newData.val().length <= 80" }
+            "text": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            }
           }
+        }
+      }
+    },
+    "track": {
+      "$t": {
+        ".read": "auth != null && $t.matches(/^[a-z0-9]{15,40}$/)",
+        ".write": "auth != null && $t.matches(/^[a-z0-9]{15,40}$/)",
+        ".validate": "newData.hasChildren(['status']) || !newData.exists()",
+        "status": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
         }
       }
     }
