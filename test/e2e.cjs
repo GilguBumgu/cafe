@@ -163,7 +163,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
   });
 
   await test('제조 화면 이름이 음료 이름으로 표시', async () => {
-    for (const [r, t] of [['bar-1', '아이스티·아망추 제조'], ['bar-2', '아이스 초코 제조'], ['bar-3', '청포도 에이드 제조']]) {
+    for (const [r, t] of [['bar-1', '아이스티·아망추 제조'], ['bar-2', '초코라떼 제조'], ['bar-3', '청포도 에이드 제조']]) {
       const h = await text(D[r].page, '.s-top h1');
       if (h.trim() !== t) throw new Error(`${r}: ${h}`);
     }
@@ -240,6 +240,19 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await click(K1, '[data-act=k-home]');
   });
 
+  await test('계산대 → 손님 키오스크 처음 화면으로 (메뉴 화면 · 결제 대기는 주문 취소)', async () => {
+    await click(K1, '[data-act=k-kind][data-kind=cafe]');
+    await click(K1, '[data-act=k-add][data-id=choco]');
+    await C.page.locator('[data-act=c-khome][data-to=kiosk-1]').click({ timeout: 8000 });
+    await K1.waitForSelector('[data-act=k-kind][data-kind=cafe]', { timeout: 6000 });
+    const o = await cafeOrder(K1, 'kiosk-1', ['choco']);
+    await C.page.waitForFunction(() => [...document.querySelectorAll('[data-act=c-khome][data-to=kiosk-1]')].some(b => b.textContent.includes('주문 취소')), null, { timeout: 8000 });
+    await click(C.page, '[data-act=c-khome][data-to=kiosk-1]');
+    await K1.waitForSelector('[data-act=k-kind][data-kind=cafe]', { timeout: 6000 });
+    await until(async () => (await order(o.id)).status === 'cancel', 6000, '결제 대기 주문 취소');
+    if (await K2.locator('[data-act=k-kind]').count() === 0 && (await K2.locator('.k-main').count()) === 0) throw new Error('키오스크 2 화면 이상');
+  });
+
   await test('초기화(비밀번호) → 주문·메시지·번호·재고 비움, 설정은 남음', async () => {
     await click(C.page, '[data-act=c-tab][data-k=settings]');
     await C.page.fill('#pin', '0000'); await click(C.page, '[data-act=c-reset]');
@@ -279,6 +292,12 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await click(d.page, '[data-act=d-role][data-r=counter]');
     await click(d.page, '[data-act=c-pay]');
     await d.page.waitForSelector('.hand', { timeout: 3000 });
+    await click(d.page, '[data-act=d-role][data-r=kiosk-1]');
+    await click(d.page, '[data-act=k-kind][data-kind=cafe]');
+    await click(d.page, '[data-act=d-role][data-r=counter]');
+    await click(d.page, '[data-act=c-khome][data-to=kiosk-1]');
+    await click(d.page, '[data-act=d-role][data-r=kiosk-1]');
+    await d.page.waitForSelector('[data-act=k-kind][data-kind=cafe]', { timeout: 3000 });
     if (fbReq.length) throw new Error('미리보기에서 Firebase를 불렀음');
     await d.ctx.close();
   });
