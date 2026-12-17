@@ -1,0 +1,30 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && $room.matches(/^[A-Z0-9]{6}$/)",
+        ".write": "auth != null && $room.matches(/^[A-Z0-9]{6}$/)",
+        "orders": {
+          "$id": {
+            ".validate": "newData.hasChildren(['id', 'kind', 'status', 'createdAt']) || !newData.exists()",
+            "kind": { ".validate": "newData.val() === 'cafe' || newData.val() === 'flower'" },
+            "cname": { ".validate": "newData.isString() && newData.val().length <= 6" }
+          }
+        },
+        "seq": {
+          "cafe": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "flower": { ".validate": "newData.isNumber() && newData.val() >= 0" }
+        },
+        "stockUsed": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "msgs": {
+          "$id": {
+            ".validate": "newData.hasChildren(['from', 'to', 'text', 'at']) || !newData.exists()",
+            "text": { ".validate": "newData.isString() && newData.val().length <= 80" }
+          }
+        }
+      }
+    }
+  }
+}
