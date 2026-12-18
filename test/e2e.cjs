@@ -384,6 +384,40 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await d.ctx.close();
   });
 
+  await test('12/19 수정: 현재 시각 · 배달 지도 확대 · 음성 "일번 고객님 (쉼)" · 누끼 사진 · 저작권 표시', async () => {
+    const d = await H.device(browser, 'v1219', null);
+    const p = d.page;
+    await p.addInitScript(() => { window.__said = []; try { speechSynthesis.speak = u => { if (u.text) window.__said.push(u.text); }; speechSynthesis.cancel = () => {}; } catch (e) {} });
+    const tap = sel => p.evaluate(q => { const e = [...document.querySelectorAll(q)].find(x => x.offsetWidth); if (!e) throw new Error('없음 ' + q); e.click(); }, sel).then(() => p.waitForTimeout(350));
+    await p.goto(H.BASE + '?tour=d1#demo'); await p.waitForSelector('#tour .tg-t');
+    // 시계: 위 막대에 HH:MM 이 있고 1초 뒤 바뀜
+    const clk = () => p.evaluate(() => document.querySelector('[data-clock]')?.textContent || '');
+    const c1 = await clk(); if (!/^\d\d:\d\d:\d\d$/.test(c1)) throw new Error('시계 없음: ' + c1);
+    await p.waitForTimeout(1200); if ((await clk()) === c1) throw new Error('시계가 멈춰 있음');
+    // 지도 확대
+    await tap('#tour [data-act=tour-n]'); await tap('#tour [data-act=tour-n]'); await tap('[data-act=f-selround]');
+    await tap('#tour [data-act=tour-x]');
+    await tap('.rt-map[data-act=map-zoom]');
+    await p.waitForSelector('#mapz .mz-in svg', { timeout: 3000 });
+    await p.click('#mapz [data-z="1"]');
+    const tf = await p.evaluate(() => document.querySelector('#mapz .mz-in').style.transform);
+    if (!/scale\(1\.6/.test(tf)) throw new Error('확대 안 됨: ' + tf);
+    await p.click('#mapz [data-z=x]');
+    if (await p.$('#mapz')) throw new Error('지도 창이 안 닫힘');
+    // 저작권 · 사진
+    const html = await p.content();
+    if (!/© 2026 박범수/.test(await p.textContent('footer.cr'))) throw new Error('저작권 표시 없음');
+    if (html.includes('data:image/jpeg')) throw new Error('흰 배경 jpeg 사진이 남아 있음');
+    // 음성: 숫자를 한글로, 문장마다 끊어서
+    await p.goto(H.BASE + '#demo'); await p.waitForSelector('#demobar button');
+    await click(p, '[data-act=d-role][data-r=board]');
+    await click(p, '[data-act=b-test]');
+    await p.waitForFunction(() => window.__said.length >= 2, null, { timeout: 3000 });
+    const said = await p.evaluate(() => window.__said);
+    if (said[0] !== '십이번 고객님' || said[1] !== '주문하신 음료가 나왔어요') throw new Error('음성 문장: ' + JSON.stringify(said));
+    await d.ctx.close();
+  });
+
   await test('안내서(guide.html) 이름 찾기 → 역할 표시 · 가이드 체험 끝까지 (키오스크·계산·음료·꽃·배달)', async () => {
     const d = await H.device(browser, 'guide', null);
     const p = d.page;
@@ -393,7 +427,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     if (!(await look('박범수')).includes('계산')) throw new Error('박범수 → 계산이 아님');
     const yj = await look('김 윤주'); if (!yj.includes('미소지기') || !yj.includes('1학년 배달')) throw new Error('김윤주 역할 틀림: ' + yj);
     if (!(await look('없는사람')).includes('못 찾았어요')) throw new Error('없는 이름 안내 없음');
-    if ((await p.content()).includes('박범수')) throw new Error('명단 이름이 페이지에 그대로 있음');
+    if ((await p.content()).includes('정시윤')) throw new Error('명단 이름이 페이지에 그대로 있음'); // 박범수는 저작권 표시에 일부러 들어가므로 다른 이름으로 확인
     const t = await p.getAttribute('a.btn.pri[href*="tour=counter"]', 'href'); if (!t) throw new Error('계산 체험 링크 없음');
     const tap = sel => p.evaluate(q => { const e = [...document.querySelectorAll(q)].find(x => x.offsetWidth); if (!e) throw new Error('없음 ' + q); e.click(); }, sel).then(() => p.waitForTimeout(350));
     const step = () => p.evaluate(() => document.querySelector('#tour .tg-n').textContent);

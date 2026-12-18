@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-g7fVyyUd0SvJMmIB0wc25mqhY8NdiCboletYE+WouAU='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-7CPMarloDZ5TqyW69IheJU2vxkm6zAOTo35HUeMqG1c='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -175,6 +175,7 @@ footer{padding:40px 0 70px;color:var(--mute);font-size:14px;border-top:1px solid
   .find .go{padding:0 16px}
 }
 @media (max-width:420px){.tt{grid-template-columns:1fr}.flow{grid-template-columns:1fr}}
+footer .cr{margin:8px 0 0;font-size:12px;opacity:.7}
 </style>
 </head>
 <body>
@@ -298,7 +299,7 @@ footer{padding:40px 0 70px;color:var(--mute);font-size:14px;border-top:1px solid
     <dt>결제를 잘못 눌렀어요</dt><dd>위쪽 <span class="k">전체 주문</span> 탭에서 그 주문을 찾아 취소해요.</dd>
     <dt>음료 자리에서 연락이 와요</dt><dd>왼쪽 아래 <span class="k">메시지</span>에 숫자가 떠요. 눌러서 확인하고 답장해요.</dd>
   </dl></div>
-  <div class="cta rv"><a class="btn pri" href="index.html?tour=counter#demo">계산대 실제로 해 보기</a><a class="btn sec" href="#board">전광판 켜는 법</a></div>
+  <div class="cta rv"><a class="btn pri" href="index.html?tour=counter#demo">계산대 실제로 해 보기</a></div>
 </div></section>
 
 <section id="bar" class="role"><div class="wrap">
@@ -367,7 +368,7 @@ footer{padding:40px 0 70px;color:var(--mute);font-size:14px;border-top:1px solid
   </div>
   <ol class="steps rv">
     <li><div><b>회차 꽃을 골라요</b><span>꽃 화면에서 <span class="k">○회차 모두 선택</span>. 파란 칸이 다음 배달 회차예요.</span></div></li>
-    <li><div><b>경로를 보고 꽃을 챙겨요</b><span>몇 층 몇 반 순서로 돌지 나와요. <span class="k y">손편지</span> 표시가 있으면 편지도 꼭.</span></div></li>
+    <li><div><b>경로를 보고 꽃을 챙겨요</b><span>몇 층 몇 반 순서로 돌지 나와요. 지도를 누르면 <span class="k">크게</span> 열려요. 두 손가락으로 벌리면 더 커져요. <span class="k y">손편지</span> 표시가 있으면 편지도 꼭.</span></div></li>
     <li><div><b>배달 시작</b><span>나가면서 누르면 손님의 배달 확인 화면도 "배달 중"으로 바뀌어요.</span></div></li>
     <li><div><b>전하고 전달 완료</b><span>교실에서 받는 사람을 찾아 전하고 <span class="k">전달 완료</span>. 편지 꽃이면 한 번 더 확인해요.</span></div></li>
   </ol>
@@ -377,18 +378,6 @@ footer{padding:40px 0 70px;color:var(--mute);font-size:14px;border-top:1px solid
     <dt>선생님 꽃이에요</dt><dd>담임 선생님은 각 학년실에 계세요. 위치가 다르면 교무실에 여쭤봐요.</dd>
   </dl></div>
   <div class="cta rv"><a class="btn pri" href="index.html?tour=d1#demo">1학년 배달 해 보기</a><a class="btn pri" href="index.html?tour=d2#demo">2학년 배달 해 보기</a></div>
-</div></section>
-
-<section id="board" class="role"><div class="wrap">
-  <div class="sh rv"><span class="tag"><span class="dot" style="background:var(--c-board)"></span>전광판</span><h2>아침에 한 번 켜 두면 끝</h2><p>빔프로젝터와 연결된 노트북에서 전광판 화면을 열어요. 처음 켜는 계산 담당이 하면 돼요.</p></div>
-  <figure class="shot rv"><img src="guide/board.jpg" alt="전광판 준비 화면" loading="lazy" width="1475" height="1025"><figcaption>1부터 4까지 차례대로</figcaption></figure>
-  <ol class="steps rv">
-    <li><div><b>소리 켜기</b><span>이걸 눌러야 번호를 소리로 불러요.</span></div></li>
-    <li><div><b>목소리 고르기</b><span>마음에 드는 목소리로 바꿀 수 있어요. 기본도 괜찮아요.</span></div></li>
-    <li><div><b>백업 파일 연결</b><span>노트북 크롬에서 파일 하나를 고르면 1분마다 주문 기록을 저장해요.</span></div></li>
-    <li><div><b>테스트 후 띄우기</b><span><span class="k">테스트로 한 번 불러 보기</span>로 소리를 확인하고 <span class="k">띄우기</span>. 돌아오려면 Esc.</span></div></li>
-  </ol>
-  <div class="cta rv"><a class="btn pri" href="index.html?tour=board#demo">전광판 해 보기</a></div>
 </div></section>
 
 <section id="help"><div class="wrap narrow">
@@ -412,7 +401,7 @@ footer{padding:40px 0 70px;color:var(--mute);font-size:14px;border-top:1px solid
 </div></section>
 </main>
 
-<footer><div class="wrap">꽃이 가는 카페 · 2026 가온체험전 3층 2반 · 이 안내는 우리 반 친구들만 봐요.</div></footer>
+<footer><div class="wrap">꽃이 가는 카페 · 2026 가온체험전 3층 2반 · 이 안내는 우리 반 친구들만 봐요.<p class="cr">© 2026 박범수. All rights reserved. 이 사이트의 디자인과 내용의 저작권은 박범수에게 있어요.</p></div></footer>
 
 <script>
 (function(){
@@ -423,8 +412,7 @@ footer{padding:40px 0 70px;color:var(--mute);font-size:14px;border-top:1px solid
     flower:{n:'꽃 안내',c:'var(--c-flower)',one:'꽃 포장하고 건네기, 편지 챙기기',sec:'flower',tour:'flower'},
     smile:{n:'미소지기',c:'var(--c-smile)',one:'손님 맞이하고 키오스크 도와주기',sec:'smile',tour:'kiosk'},
     d1:{n:'1학년 배달',c:'var(--c-deliver)',one:'쉬는 시간에 1학년 교실·선생님께 꽃 전하기',sec:'deliver',tour:'d1'},
-    d2:{n:'2학년 배달',c:'var(--c-deliver)',one:'쉬는 시간에 2학년 교실로 꽃 전하기',sec:'deliver',tour:'d2'},
-    board:{n:'전광판',c:'var(--c-board)',one:'아침에 빔으로 번호판 띄우기',sec:'board',tour:'board'}
+    d2:{n:'2학년 배달',c:'var(--c-deliver)',one:'쉬는 시간에 2학년 교실로 꽃 전하기',sec:'deliver',tour:'d2'}
   };
   var $=function(s){return document.querySelector(s)};
   var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
@@ -456,7 +444,7 @@ footer{padding:40px 0 70px;color:var(--mute);font-size:14px;border-top:1px solid
     hash(name).then(function(h){show(name,ROSTER[h])});
   }
   $('#findForm').addEventListener('submit',function(e){e.preventDefault();var i=$('#nm');i.blur();find(i.value)});
-  $('#chips').innerHTML=['counter','bar','flower','smile','d1','d2','board'].map(function(k){var r=R[k];return '<a href="#'+r.sec+'" data-jump="'+r.sec+'"><span class="dot" style="background:'+r.c+'"></span>'+r.n+'</a>'}).join('');
+  $('#chips').innerHTML=['counter','bar','flower','smile','d1','d2'].map(function(k){var r=R[k];return '<a href="#'+r.sec+'" data-jump="'+r.sec+'"><span class="dot" style="background:'+r.c+'"></span>'+r.n+'</a>'}).join('');
   document.addEventListener('click',function(e){var a=e.target.closest('[data-jump]');if(!a)return;var s=document.getElementById(a.dataset.jump);if(!s)return;setTimeout(function(){var h=s.querySelector('h2');if(h){h.classList.remove('hl');void h.offsetWidth}},10)});
   try{var me=localStorage.getItem('gaon-guide-me');if(me){$('#nm').value=me;find(me)}}catch(e){}
   var els=document.querySelectorAll('.rv');
