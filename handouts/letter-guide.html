@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>손편지 쓰는 법 · 꽃이 가는 카페</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="letter-card.css">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Noto Sans KR",system-ui,sans-serif;color:#1d1d1f;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;padding:16mm 17mm 13mm;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;font-size:11pt;color:#6e6e73;font-weight:500}
+h1{font-size:34pt;font-weight:900;letter-spacing:-.035em;line-height:1.2;margin:9mm 0 3mm;word-break:keep-all}
+h1 em{font-style:normal;color:#cf2f67}
+.lead{font-size:13.5pt;color:#424245;line-height:1.55}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:3.5mm;margin-top:8mm}
+.st{background:#f5f5f7;border-radius:4mm;padding:4.5mm 4mm}
+.st b{display:grid;place-items:center;width:7.5mm;height:7.5mm;border-radius:50%;background:#1d1d1f;color:#fff;font-size:10.5pt;margin-bottom:2.5mm}
+.st strong{display:block;font-size:12pt;line-height:1.35;word-break:keep-all}
+.st span{display:block;font-size:9.5pt;color:#6e6e73;margin-top:1mm;line-height:1.45;word-break:keep-all}
+.sec{font-size:12pt;font-weight:700;margin:9mm 0 4mm;display:flex;align-items:baseline;gap:3mm}
+.sec small{font-weight:400;color:#86868b;font-size:9.5pt}
+.ex{display:grid;grid-template-columns:100mm 1fr;gap:8mm;align-items:center}
+.legend{display:grid;gap:3.2mm}
+.lg{display:grid;grid-template-columns:6mm 1fr;gap:2.5mm;align-items:start}
+.lg i{display:grid;place-items:center;width:6mm;height:6mm;border-radius:50%;background:#1d1d1f;color:#fff;font:700 9pt/1 "Noto Sans KR";font-style:normal;margin-top:.3mm}
+.lg b{display:block;font-size:12pt}
+.lg span{display:block;font-size:9.5pt;color:#6e6e73;line-height:1.45;word-break:keep-all}
+.tag{font-style:normal;display:inline-block;font-size:8.5pt;font-weight:700;padding:.4mm 2mm;border-radius:9999px;margin-left:1.5mm;vertical-align:1mm}
+.tag.must{background:#cf2f67;color:#fff}.tag.opt{background:#e8e8ed;color:#424245}.tag.free{background:#e5f3eb;color:#0f6a37}
+.env-row{display:grid;grid-template-columns:72mm 1fr;gap:8mm;align-items:center;margin-top:7mm}
+.env{width:72mm;height:42mm;background:#fff;border-radius:1.5mm;box-shadow:0 0 0 .4mm #c7c7cc,0 .8mm 2mm rgba(0,0,0,.08);position:relative;display:grid;place-items:center;font-family:"Nanum Pen Script";font-size:19pt}
+.env::before{content:"";position:absolute;right:4mm;top:4mm;width:9mm;height:11mm;border:.4mm dashed #d2d2d7;border-radius:1mm}
+.env .lb{color:#a8204f;margin-right:2mm}
+.env-tx b{display:block;font-size:12pt}
+.env-tx span{display:block;font-size:10pt;color:#6e6e73;line-height:1.5;margin-top:1mm;word-break:keep-all}
+.no{margin-top:auto;background:#fff4f7;border-radius:4mm;padding:4.5mm 6mm;display:grid;grid-template-columns:auto 1fr;gap:5mm;align-items:center}
+.no b{font-size:11.5pt;color:#a8204f;white-space:nowrap}
+.no span{font-size:10pt;color:#424245;line-height:1.55;word-break:keep-all}
+.foot{margin-top:4mm;text-align:center;font-size:9.5pt;color:#86868b}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top"><span>꽃이 가는 카페 · 손편지</span><span>2026 가온체험전</span></div>
+  <h1>손편지, <em>이렇게</em> 써 주세요</h1>
+  <p class="lead">꽃과 함께 손편지를 주문하셨나요? 아래 순서대로 써서 내 주시면<br>꽃과 같이 정성껏 전해 드려요.</p>
+
+  <div class="steps">
+    <div class="st"><b>1</b><strong>편지지·봉투 받기</strong><span>결제하면 계산대에서 분홍 카드와 봉투를 드려요</span></div>
+    <div class="st"><b>2</b><strong>편지 쓰는 곳으로</strong><span>책상에 있는 펜으로 아래 견본처럼 써요</span></div>
+    <div class="st"><b>3</b><strong>봉투에 넣기</strong><span>봉투 앞면에도 받는 사람을 똑같이 적어요</span></div>
+    <div class="st"><b>4</b><strong>제출하기</strong><span>직원에게 내 주면 끝! 꽃과 함께 배달해요</span></div>
+  </div>
+
+  <div class="sec">편지 카드 견본 <small>실제 카드 크기 예시 · 약 10 × 7 cm</small></div>
+  <div class="ex">
+    <div class="card">
+      <div class="to"><span class="lb">To.</span><span class="sid">2507<i class="mk" style="left:-1mm;top:-6.4mm">1</i></span><span class="nm">김하늘<i class="mk" style="left:2.5mm;top:-6.4mm">2</i></span></div>
+      <div class="msg">하늘아! 축제 준비하느라 진짜 고생 많았어.
+오늘 무대 너무 멋있었어 :)
+늘 옆에 있어 줘서 고마워!</div>
+      <i class="mk" style="right:2.6mm;top:12mm">3</i>
+      <div class="from"><span class="lb">From.</span> 비밀이야 ♡<i class="mk" style="right:-3.2mm;top:-6.6mm">4</i></div>
+    </div>
+    <div class="legend">
+      <div class="lg"><i>1</i><div><b>받는 사람 학번<em class="tag opt">선택</em></b><span>알면 적어 주세요. 같은 이름이 있어도 정확히 찾아요. 예) 2학년 5반 7번 → 2507</span></div></div>
+      <div class="lg"><i>2</i><div><b>받는 사람 이름<em class="tag must">필수</em></b><span>꼭 적어 주세요. 예) 김하늘, 김민수 선생님</span></div></div>
+      <div class="lg"><i>3</i><div><b>하고 싶은 말<em class="tag free">자유</em></b><span>응원, 고마움, 축하 무엇이든 좋아요</span></div></div>
+      <div class="lg"><i>4</i><div><b>보내는 사람<em class="tag free">자유</em></b><span>이름, 별명, 힌트 모두 좋아요. 안 써도 돼요</span></div></div>
+    </div>
+  </div>
+
+  <div class="env-row">
+    <div class="env"><div><span class="lb">To.</span>2507 김하늘</div></div>
+    <div class="env-tx"><b>봉투 앞면에도 받는 사람을 적어 주세요</b><span>편지를 열어 보지 않고도 꽃과 맞춰서 전해 드릴 수 있어요. 학번(선택)과 이름(필수)을 카드와 똑같이 써 주세요.</span></div>
+  </div>
+
+  <div class="no"><b>이런 편지는 전하지 않아요</b><span>욕설 · 놀림 · 다른 사람인 척하는 편지, 받는 사람 이름이 없는 편지</span></div>
+  <p class="foot">궁금한 점은 부스 직원에게 물어봐 주세요</p>
+</div>
+</body>
+</html>

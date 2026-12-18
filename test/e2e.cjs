@@ -38,7 +38,13 @@ const text = (p, sel) => p.locator(sel).first().textContent();
 
   async function cafeOrder(k, kid, ids) {
     await click(k, '[data-act=k-kind][data-kind=cafe]');
-    for (const id of ids) await click(k, `[data-act=k-add][data-id=${id}]`);
+    for (const id of ids) {   // 'mango+' = 토핑 추가, 아망추·아이스초코는 토핑 창에서 고른다
+      const base = id.replace('+', '');
+      if (base === 'mango' || base === 'choco') {
+        await click(k, `[data-act=k-addon][data-id=${base}]`);
+        await click(k, `[data-act=k-addpick][data-id=${base}][data-add="${id.endsWith('+') ? 1 : 0}"]`);
+      } else await click(k, `[data-act=k-add][data-id=${id}]`);
+    }
     await click(k, '[data-act=k-go][data-s=confirm]');
     await click(k, '[data-act=k-order]');
     await k.waitForSelector('.pay-box .say');
@@ -97,10 +103,13 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await setStock(70);
   });
 
-  await test('카페 주문 → 결제 → 번호 1 → 제조 1·2·3 완료 → 전광판 호출 → 수령 완료', async () => {
-    const o = await cafeOrder(K1, 'kiosk-1', ['tea', 'choco', 'ade']);
+  await test('카페 주문 (아이스초코 + 휘핑·초코시럽) → 결제 → 번호 1 → 제조 1·2·3 완료 → 전광판 호출 → 수령 완료', async () => {
+    const o = await cafeOrder(K1, 'kiosk-1', ['tea', 'choco+', 'ade']);
+    if (o.total !== 1000 + 2000 + 1500) throw new Error('합계 ' + o.total);
+    if (!o.items.some(l => l.menu === 'choco' && l.add)) throw new Error('토핑 저장 안 됨');
     const p = await pay(o.id);
     if (p.no !== 1) throw new Error('번호가 ' + p.no);
+    await D['bar-2'].page.waitForFunction(() => document.body.innerText.includes('휘핑+초코시럽 추가'), null, { timeout: 6000 });
     await K1.waitForFunction(() => document.querySelector('.done-no')?.textContent.trim() === '1', null, { timeout: 6000 });
     for (const b of [1, 2, 3]) {
       const pg = D['bar-' + b].page;
@@ -114,20 +123,35 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await until(async () => (await order(o.id)).status === 'done', 6000, '수령 완료');
   });
 
-  await test('쿠키만 주문 → 결제하자마자 준비 완료', async () => {
-    const o = await cafeOrder(K2, 'kiosk-2', ['cookie1']);
+  await test('아망추 망고 추가 1 + 기본 1 → 3,500원 · 장바구니 두 줄 · 제조 화면 표시', async () => {
+    await click(K2, '[data-act=k-kind][data-kind=cafe]');
+    await click(K2, '[data-act=k-addon][data-id=mango]');
+    await K2.waitForSelector('.addsheet img', { timeout: 3000 });
+    await click(K2, '.as-box [data-act=k-addx]');
+    if (await K2.locator('.addsheet').count()) throw new Error('토핑 창이 안 닫힘');
+    await click(K2, '[data-act=k-home]');
+    const o = await cafeOrder(K2, 'kiosk-2', ['mango+', 'mango']);
+    if (o.total !== 3500 || o.items.length !== 2) throw new Error(`합계 ${o.total} 줄 ${o.items.length}`);
     const p = await pay(o.id);
-    if (p.status !== 'ready' || p.no !== 2) throw new Error(`상태 ${p.status}, 번호 ${p.no}`);
-    await D.board.page.waitForFunction(() => [...document.querySelectorAll('.bs-prev .bd-ready span')].some(s => s.textContent === '2'), null, { timeout: 6000 });
-    await D['bar-1'].page.locator(`[data-act=b-pick][data-id="${o.id}"]`).click({ timeout: 6000 });
+    if (p.no !== 2) throw new Error('번호 ' + p.no);
+    const B1 = D['bar-1'].page;
+    await B1.waitForFunction(() => document.body.innerText.includes('망고 추가'), null, { timeout: 6000 });
+    await B1.locator(`[data-act=b-done][data-id="${o.id}"][data-v="1"]`).click({ timeout: 6000 });
+    await B1.locator(`[data-act=b-pick][data-id="${o.id}"]`).click({ timeout: 6000 });
+    await until(async () => (await order(o.id)).status === 'done', 6000, '수령');
   });
 
-  await test('꽃 직접 가져가기 2송이 → 101 → 포장 완료 → 가져감 (손편지 확인 팝업)', async () => {
+  await test('꽃 직접 가져가기 + 손편지 2송이 → 음료와 이어진 번호 3 → 편지지 안내 → 전광판 꽃 판매 구역 호출 → 가져감', async () => {
     const o = await flowerOrder(K1, 'kiosk-1', { opt: 'f2', qty: 2 });
+    if (o.total !== 4000) throw new Error('금액 ' + o.total);
+    await C.page.waitForFunction(id => document.querySelector(`[data-act=c-pay][data-id="${id}"]`)?.textContent.includes('3번 번호표 + 편지지·봉투'), o.id, { timeout: 6000 });
     const p = await pay(o.id);
-    if (p.no !== 101 || p.status !== 'prep') throw new Error(`번호 ${p.no} 상태 ${p.status}`);
+    if (p.no !== 3 || p.status !== 'prep') throw new Error(`번호 ${p.no} 상태 ${p.status}`);
+    await K1.waitForFunction(() => document.querySelector('.done-no')?.textContent.trim() === '3' && document.body.innerText.includes('편지지와 봉투'), null, { timeout: 6000 });
+    await C.page.waitForFunction(() => document.querySelector('.hand')?.textContent.includes('편지지·봉투도 함께'), null, { timeout: 6000 });
     const F = D['flower-1'].page;
     await F.locator(`[data-act=f-ready][data-id="${o.id}"]`).click({ timeout: 6000 });
+    await D.board.page.waitForFunction(() => document.querySelector('#toast').textContent.includes('꽃 판매 구역으로 와 주세요'), null, { timeout: 6000 });
     await until(async () => (await order(o.id)).status === 'ready', 5000, '포장 완료');
     await F.locator(`[data-act=f-pick][data-id="${o.id}"]`).click({ timeout: 6000 });
     await F.locator(`[data-act=f-pick-ok][data-id="${o.id}"]`).click({ timeout: 4000 });   // 손편지 확인 팝업
@@ -136,20 +160,30 @@ const text = (p, sel) => p.locator(sel).first().textContent();
   });
 
   let dOff;
-  await test('꽃 대신 전해 주기 → 번호표 없이 안내 + 알림 QR → 배달 시작 → 경로 → 전달 완료 → 손님 폰 알림', async () => {
-    const flowerSeq0 = await H.db(`rooms/${room}/seq/flower`);
+  await test('꽃 대신 전해 주기 → 번호표 없이 안내 + 배달 시각 4개 + 확인 QR → 배달 시작 → 경로 → 전달 완료 → 확인 화면', async () => {
+    const cafeSeq0 = await H.db(`rooms/${room}/seq/cafe`);
     const o = await flowerOrder(K2, 'kiosk-2', { way: 'deliver', sid: '1203', name: '이하늘' });
     const p = await pay(o.id);
     if (p.no !== 301 || typeof p.round !== 'number') throw new Error(`번호 ${p.no} 회차 ${p.round}`);
-    if ((await H.db(`rooms/${room}/seq/flower`)) !== flowerSeq0) throw new Error('배달 주문이 꽃 번호표 묶음을 씀');
-    // 키오스크: 큰 번호 대신 '안전하게 배달해 드릴게요' + QR
-    await K2.waitForFunction(() => document.body.innerText.includes('안전하게 배달해 드릴게요') && !document.querySelector('.done-no') && document.querySelector('.trk .qr svg'), null, { timeout: 6000 });
-    if (!p.track) throw new Error('알림 토큰 없음');
-    const tr = await H.db('track/' + p.track);
-    if (!tr || tr.status !== 'prep' || JSON.stringify(tr).includes('1203') || JSON.stringify(tr).includes('이하늘')) throw new Error('알림 사본 이상 ' + JSON.stringify(tr));
-    // 손님 폰 (QR 링크)
-    const G = await H.device(browser, 'guest-phone', H.BASE + '?track=' + p.track + '&emu=1', { viewport: { width: 390, height: 800 } });
-    await G.page.waitForFunction(() => document.body.innerText.includes('안전하게 배달해 드릴게요'), null, { timeout: 10000 });
+    if ((await H.db(`rooms/${room}/seq/cafe`)) !== cafeSeq0) throw new Error('배달 주문이 번호표 묶음을 씀');
+    // 키오스크: 큰 번호 대신 '안전하게 배달해 드릴게요' + 회차 4개 + 확인 QR
+    await K2.waitForFunction(() => document.body.innerText.includes('안전하게 배달해 드릴게요') && !document.querySelector('.done-no') && document.querySelectorAll('.rounds span').length === 4 && document.querySelector('.rounds span.on') && document.querySelector('.trk .qr svg') && document.body.innerText.includes('궁금하다면'), null, { timeout: 6000 });
+    const act = await H.db('active');
+    if (!act || act.room !== room) throw new Error('지금 쓰는 방 표시 이상 ' + JSON.stringify(act));
+    const mirror = await H.db(`find/${room}/S1_2_이하늘`);
+    const mv = mirror && mirror[o.id];
+    if (!mv || mv.s !== 'prep' || mv.n !== 3 || mv.q !== 1 || JSON.stringify(mirror).includes('from')) throw new Error('확인 사본 이상 ' + JSON.stringify(mirror));
+    // 손님 폰: 인쇄물 QR(?find=1 → 지금 방)로 들어가 받는 사람을 넣는다
+    const G = await H.device(browser, 'guest-phone', H.BASE + '?find=1&emu=1', { viewport: { width: 390, height: 800 } });
+    const GP = G.page;
+    await GP.waitForSelector('[data-act=fd-sg][data-v="1"]', { timeout: 10000 });
+    await click(GP, '[data-act=fd-sg][data-v="1"]'); await click(GP, '[data-act=fd-sc][data-v="2"]');
+    await GP.fill('#fdname', '이하늘'); await click(GP, '#fdGo');
+    await GP.waitForFunction(() => document.querySelector('.fd-r.prep')?.textContent.includes('배달 준비 중'), null, { timeout: 8000 });
+    await GP.fill('#fdsn', '5'); await click(GP, '#fdGo');   // 번호가 다르면 안 나온다
+    await GP.waitForFunction(() => document.querySelector('.fd-r.none'), null, { timeout: 6000 });
+    await GP.fill('#fdsn', '3'); await click(GP, '#fdGo');
+    await GP.waitForFunction(() => document.querySelector('.fd-r.prep'), null, { timeout: 6000 });
     await click(K2, '[data-act=k-home]');
     dOff = await flowerOrder(K1, 'kiosk-1', { way: 'deliver', sid: '12', name: '정민준' });   // 번호 없이
     { const v = await order(dOff.id); if (v.flower.grade !== 1 || v.flower.cls !== 2 || v.flower.sid) throw new Error('번호 없는 주문 저장 이상 ' + JSON.stringify(v.flower)); }
@@ -159,17 +193,18 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     for (const id of [o.id, dOff.id]) await F.locator(`[data-act=f-gsel][data-ids*="${id}"]`).click({ timeout: 6000 });
     await click(F, '[data-act=f-go]');
     await until(async () => (await order(o.id)).status === 'going' && (await order(dOff.id)).status === 'going', 5000, '배달 시작');
-    await G.page.waitForFunction(() => document.body.innerText.includes('배달하러 가고 있어요'), null, { timeout: 6000 });
+    await GP.waitForFunction(() => document.querySelector('.fd-r.going'), null, { timeout: 6000 });
     await F.waitForSelector('.rt-map', { timeout: 4000 });
     await F.waitForFunction(() => document.body.innerText.includes('1학년 2반 정민준') && document.body.innerText.includes('1203 이하늘'), null, { timeout: 4000 });
     await F.locator(`[data-act=f-done][data-ids*="${o.id}"]`).click({ timeout: 4000 });
     await until(async () => (await order(o.id)).status === 'done', 5000, '전달 완료');
-    await G.page.waitForFunction(() => document.body.innerText.includes('꽃이 전해졌어요') && document.title.includes('전달 완료'), null, { timeout: 6000 });
+    await GP.waitForFunction(() => document.querySelector('.fd-r.done')?.textContent.includes('배달 완료') && document.title.includes('전달 완료'), null, { timeout: 6000 });
+    if (await GP.locator('text=보낸 사람 공개').count()) throw new Error('보낸 사람 정보 노출');
     await G.ctx.close();
   });
 
   await test('제조 화면 이름이 음료 이름으로 표시', async () => {
-    for (const [r, t] of [['bar-1', '아이스티·아망추 제조'], ['bar-2', '초코라떼 제조'], ['bar-3', '청포도 에이드 제조']]) {
+    for (const [r, t] of [['bar-1', '아이스티·아망추 제조'], ['bar-2', '아이스초코 제조'], ['bar-3', '청포도 에이드 제조']]) {
       const h = await text(D[r].page, '.s-top h1');
       if (h.trim() !== t) throw new Error(`${r}: ${h}`);
     }
@@ -204,7 +239,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
 
   await test('같은 주문 결제 버튼 빠르게 두 번 → 번호 하나만', async () => {
     const before = await H.db(`rooms/${room}/seq/cafe`);
-    const o = await cafeOrder(K1, 'kiosk-1', ['cookie2']);
+    const o = await cafeOrder(K1, 'kiosk-1', ['ade']);
     await C.page.locator(`[data-act=c-pay][data-id="${o.id}"]`).waitFor({ timeout: 6000 });
     await C.page.evaluate(id => { const b = document.querySelector(`[data-act=c-pay][data-id="${id}"]`); b.click(); b.click(); setTimeout(() => b.click(), 30); }, o.id);
     await until(async () => (await order(o.id)).no, 6000, '번호');
@@ -248,7 +283,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
 
   await test('계산대 → 손님 키오스크 처음 화면으로 (메뉴 화면 · 결제 대기는 주문 취소)', async () => {
     await click(K1, '[data-act=k-kind][data-kind=cafe]');
-    await click(K1, '[data-act=k-add][data-id=choco]');
+    await click(K1, '[data-act=k-add][data-id=tea]');
     await C.page.locator('[data-act=c-khome][data-to=kiosk-1]').click({ timeout: 8000 });
     await K1.waitForSelector('[data-act=k-kind][data-kind=cafe]', { timeout: 6000 });
     const o = await cafeOrder(K1, 'kiosk-1', ['choco']);
@@ -265,6 +300,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await until(async () => { const r = await H.db(`rooms/${room}`); return r && !r.orders && !r.msgs && r.seq.cafe === 0 && r.seq.flower === 0 && r.stockUsed === 0 && r.meta.resetAt > 0 && r.settings.flowerStock === 70; }, 6000, '초기화');
     await click(C.page, '[data-act=c-tab][data-k=pay]');
     await C.page.waitForFunction(() => document.body.innerText.includes('결제를 기다리는 주문이 없어요'), null, { timeout: 4000 });
+    if (await H.db(`find/${room}`)) throw new Error('초기화 뒤 배달 확인 사본이 남음');
     const o = await cafeOrder(K2, 'kiosk-2', ['ade']);
     if ((await pay(o.id)).no !== 1) throw new Error('초기화 뒤 번호가 1이 아님');
   });
@@ -287,6 +323,8 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     const keys = left ? Object.keys(left) : [];
     if (keys.some(k => k !== 'devices')) throw new Error('남은 데이터: ' + keys.join(','));
     for (const t of tokens) if (await H.db('track/' + t)) throw new Error('이 방의 배달 알림 사본이 남음');
+    if (await H.db(`find/${room}`)) throw new Error('이 방의 배달 확인 사본이 남음');
+    const act = await H.db('active'); if (act && act.room === room) throw new Error('지운 방이 지금 방으로 남음');
   });
 
   await test('미리보기(#demo)가 예전처럼 동작 (Firebase 안 씀)', async () => {
@@ -320,7 +358,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await kp.goto(H.link(lr, 'kiosk-1', '&local=1'));
     await kp.waitForSelector('[data-act=k-kind][data-kind=cafe]', { timeout: 8000 });
     await click(kp, '[data-act=k-kind][data-kind=cafe]');
-    await click(kp, '[data-act=k-add][data-id=cookie1]');
+    await click(kp, '[data-act=k-add][data-id=ade]');
     await click(kp, '[data-act=k-go][data-s=confirm]');
     await click(kp, '[data-act=k-order]');
     await click(ctxD.page, '[data-act=c-pay]');

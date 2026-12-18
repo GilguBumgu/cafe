@@ -50,6 +50,25 @@
           ".validate": "newData.isString() && newData.val().length <= 10"
         }
       }
+    },
+    "active": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      ".validate": "!newData.exists() || (newData.hasChildren(['room']) && newData.child('room').isString() && newData.child('room').val().matches(/^[A-Z0-9]{6}$/))"
+    },
+    "find": {
+      "$room": {
+        ".write": "auth != null && $room.matches(/^[A-Z0-9]{6}$/)",
+        "$k": {
+          ".read": "auth != null && $room.matches(/^[A-Z0-9]{6}$/) && $k.length <= 30",
+          "$id": {
+            ".validate": "newData.hasChildren(['s']) || !newData.exists()",
+            "s": {
+              ".validate": "newData.isString() && newData.val().length <= 10"
+            }
+          }
+        }
+      }
     }
   }
 }

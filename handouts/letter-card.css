@@ -1,0 +1,11 @@
+/* 손편지 카드 견본 (letter-guide.html · letter-sample.html 같이 씀) */
+.card{width:100mm;height:70mm;border-radius:2.5mm;background:#f9cfdc;position:relative;padding:6mm 7mm 5mm;font-family:"Nanum Pen Script",cursive;color:#3a2a33;box-shadow:0 .8mm 2.5mm rgba(120,40,70,.18);overflow:visible;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 7.6mm,rgba(160,60,95,.22) 7.6mm,rgba(160,60,95,.22) 7.85mm);background-position:0 9.4mm;background-origin:padding-box}
+.card .to{font-size:19pt;line-height:1;display:flex;align-items:baseline;gap:2.6mm;height:9mm}
+.card .to .lb{color:#a8204f}
+.card .sid,.card .nm{position:relative}
+.card .msg{font-size:18pt;line-height:7.85mm;margin-top:1.4mm;white-space:pre-line}
+.card .from{position:absolute;right:7mm;bottom:5mm;font-size:18pt;line-height:1}
+.card .from .lb{color:#a8204f}
+.card .mk{position:absolute;display:grid;place-items:center;width:5.6mm;height:5.6mm;border-radius:50%;background:#1d1d1f;color:#fff;font:700 8.5pt/1 "Noto Sans KR",sans-serif;box-shadow:0 0 0 .6mm #fff}
+.card .ring{position:absolute;inset:-1.2mm -1.6mm;border:.5mm dashed #1d1d1f;border-radius:2mm}
