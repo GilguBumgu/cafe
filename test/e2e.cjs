@@ -347,6 +347,37 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await d.ctx.close();
   });
 
+  await test('화면을 눌러도 스크롤이 위로 튀지 않음 (메뉴·받는 사람·계산대)', async () => {
+    const d = await H.device(browser, 'scroll', null, { viewport: { width: 1024, height: 560 } });
+    const p = d.page;
+    const tap = sel => p.evaluate(q => document.querySelector(q).click(), sel);   // 자동 스크롤 없이 그 자리에서 누르기
+    await p.goto(H.BASE.replace('index.html', process.env.SCROLL_PAGE || 'index.html') + '#demo');
+    await p.waitForSelector('[data-act=k-kind][data-kind=cafe]');
+    await click(p, '[data-act=k-kind][data-kind=cafe]');
+    const top = () => p.evaluate(() => document.querySelector('.k-main').scrollTop);
+    await p.evaluate(() => { const m = document.querySelector('.k-main'); m.scrollTop = m.scrollHeight; });
+    const t0 = await top(); if (t0 < 100) throw new Error('메뉴가 스크롤되지 않는 크기 ' + t0);
+    await tap('[data-act=k-add][data-id=ade]');
+    if (Math.abs((await top()) - t0) > 2) throw new Error(`메뉴 담기 뒤 ${t0} → ${await top()}`);
+    await click(p, '[data-act=k-home]');
+    await click(p, '[data-act=k-kind][data-kind=flower]');
+    await click(p, '[data-act=k-fopt][data-id=f1]'); await click(p, '[data-act=k-fway][data-v=deliver]');
+    await click(p, '[data-act=k-next][data-from=fopt]');
+    await p.evaluate(() => { const m = document.querySelector('.k-main'); m.scrollTop = m.scrollHeight; });
+    const t1 = await top(); if (t1 < 50) throw new Error('받는 사람 화면이 스크롤되지 않는 크기 ' + t1);
+    await tap('[data-act=k-sc][data-v="7"]');
+    if (Math.abs((await top()) - t1) > 2) throw new Error(`반 고른 뒤 ${t1} → ${await top()}`);
+    await click(p, '[data-act=d-sample]');
+    await click(p, '[data-act=d-role][data-r=counter]');
+    await click(p, '[data-act=c-tab][data-k=orders]');
+    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const w0 = await p.evaluate(() => window.scrollY); if (w0 < 100) throw new Error('계산대가 스크롤되지 않는 크기 ' + w0);
+    await p.evaluate(() => document.querySelectorAll('[data-act=h-st]')[0].click());   // 같은 내용으로 다시 그리기
+    const w1 = await p.evaluate(() => window.scrollY);
+    if (Math.abs(w1 - w0) > 2) throw new Error(`계산대 ${w0} → ${w1}`);
+    await d.ctx.close();
+  });
+
   await test('같은 브라우저 연습 모드(?local=1)가 예전처럼 동작', async () => {
     const ctxD = await H.device(browser, 'local-counter', null);
     const fbReq = []; ctxD.ctx.on('request', r => { if (r.url().includes('firebasejs')) fbReq.push(r.url()); });

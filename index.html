@@ -2210,7 +2210,12 @@ document.addEventListener('pointerdown',function un(){try{speechSynthesis.speak(
 
 /* ═════════ 렌더 · 시작 ═════════ */
 let dirty=false;
-function render(){renderInner();if(S)checkMsgsAfter();postRender()}
+// 다시 그릴 때 스크롤 위치를 지킨다 (같은 화면일 때만 · 화면이 바뀌면 맨 위부터)
+const SCROLLERS=['.k-main','.cart-list','.k-start','.mp-list','.vpanel','.addsheet','.bs-wrap'];
+function viewSig(){return (FIND?'find':'')+(DEMO?'d':'')+ROLE+'|'+(ROLE==='counter'?C.tab:'')+'|'+(ROLE.startsWith('kiosk')?K.screen:'')+'|'+(typeof VIEW!=='undefined'?VIEW[ROLE]||'':'')}
+function grabScroll(){const m=[window.scrollX,window.scrollY];SCROLLERS.forEach(q=>document.querySelectorAll(q).forEach((el,i)=>{if(el.scrollTop||el.scrollLeft)m.push([q,i,el.scrollTop,el.scrollLeft])}));return m}
+function putScroll(m){for(const [q,i,t,l] of m.slice(2)){const el=document.querySelectorAll(q)[i];if(el){el.scrollTop=t;el.scrollLeft=l}}if(window.scrollY!==m[1]||window.scrollX!==m[0])window.scrollTo(m[0],m[1])}
+function render(){const sig=viewSig(),keep=grabScroll();renderInner();if(S)checkMsgsAfter();postRender();if(viewSig()===sig)putScroll(keep)}
 function checkMsgsAfter(){const had=MSG.pop;checkMsgs();if(MSG.pop&&MSG.pop!==had&&STAFF.includes(ROLE)){renderInner()}}
 function renderInner(){
   if(FB.ended)return;
