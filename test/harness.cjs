@@ -32,5 +32,16 @@ async function db(p) {   // 에뮬레이터 관리자 읽기 (규칙 무시)
   const r = await fetch(`http://127.0.0.1:9000/${p}.json?ns=${NS}`, { headers: { Authorization: 'Bearer owner' } });
   return r.json();
 }
-function newRoom() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 6; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
-module.exports = { launch, device, link, db, newRoom, errors, offline, BASE };
+function newRoom() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 8; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
+// 바깥 사람: 익명 로그인만 한 사용자 (방 코드를 모름). 규칙이 막는지 REST로 확인
+async function outsider() {
+  const r = await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }) });
+  const j = await r.json(); if (!j.idToken) throw new Error('익명 로그인 실패');
+  const call = async (method, p, body) => {
+    const res = await fetch(`http://127.0.0.1:9000/${p}.json?ns=${NS}&auth=${j.idToken}`, { method, headers: { 'content-type': 'application/json' },   // Bearer 머리글은 에뮬레이터가 관리자로 봐서 auth= 로 보냄
+      body: body === undefined ? undefined : JSON.stringify(body) });
+    return { ok: res.ok, status: res.status, body: await res.json().catch(() => null) };
+  };
+  return { uid: j.localId, get: p => call('GET', p), put: (p, b) => call('PUT', p, b), del: p => call('DELETE', p) };
+}
+module.exports = { launch, device, link, db, newRoom, outsider, errors, offline, BASE };

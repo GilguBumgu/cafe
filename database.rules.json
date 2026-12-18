@@ -4,16 +4,52 @@
     ".write": false,
     "rooms": {
       "$room": {
-        ".read": "auth != null && $room.matches(/^[A-Z0-9]{6}$/)",
-        ".write": "auth != null && $room.matches(/^[A-Z0-9]{6}$/)",
+        ".read": "auth != null && $room.matches(/^[A-Z0-9]{6,10}$/)",
+        ".write": "auth != null && $room.matches(/^[A-Z0-9]{6,10}$/)",
+        "staff": {
+          "$uid": {
+            ".validate": "$uid === auth.uid && newData.val() === true"
+          }
+        },
+        "meta": {
+          "fid": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{20,40}$/)"
+          }
+        },
         "orders": {
           "$id": {
             ".validate": "newData.hasChildren(['id', 'kind', 'status', 'createdAt']) || !newData.exists()",
+            "id": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
             "kind": {
               ".validate": "newData.val() === 'cafe' || newData.val() === 'flower'"
             },
+            "status": {
+              ".validate": "newData.isString() && newData.val().length <= 10"
+            },
             "cname": {
               ".validate": "newData.isString() && newData.val().length <= 6"
+            },
+            "rejectWhy": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "total": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000"
+            },
+            "flower": {
+              "name": {
+                ".validate": "newData.isString() && newData.val().length <= 6"
+              },
+              "from": {
+                ".validate": "newData.isString() && newData.val().length <= 6"
+              },
+              "sid": {
+                ".validate": "newData.isString() && newData.val().length <= 4"
+              },
+              "qty": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
+              }
             }
           }
         },
@@ -41,6 +77,28 @@
         }
       }
     },
+    "fidx": {
+      "$fid": {
+        ".read": false,
+        ".write": "auth != null && $fid.matches(/^[a-z0-9]{20,40}$/) && ((!data.exists() && newData.isString() && newData.val().matches(/^[A-Z0-9]{6,10}$/) && root.child('rooms').child(newData.val()).child('staff').child(auth.uid).exists()) || (data.exists() && !newData.exists() && root.child('rooms').child(data.val()).child('staff').child(auth.uid).exists()))"
+      }
+    },
+    "find": {
+      "$fid": {
+        ".write": "auth != null && root.child('fidx').child($fid).exists() && root.child('rooms').child(root.child('fidx').child($fid).val()).child('staff').child(auth.uid).exists()",
+        "$k": {
+          ".read": "auth != null && $fid.matches(/^[a-z0-9]{20,40}$/) && $k.length <= 40",
+          "$id": {
+            ".validate": "$k === '_info' || newData.hasChildren(['s']) || !newData.exists()"
+          }
+        }
+      }
+    },
+    "active": {
+      ".read": "auth != null",
+      ".write": "auth != null && ((newData.exists() && newData.child('fid').isString() && root.child('fidx').child(newData.child('fid').val()).exists() && root.child('rooms').child(root.child('fidx').child(newData.child('fid').val()).val()).child('staff').child(auth.uid).exists()) || (!newData.exists() && data.exists() && root.child('fidx').child(data.child('fid').val()).exists() && root.child('rooms').child(root.child('fidx').child(data.child('fid').val()).val()).child('staff').child(auth.uid).exists()))",
+      ".validate": "!newData.exists() || (newData.hasChildren(['fid']) && newData.child('fid').val().matches(/^[a-z0-9]{20,40}$/))"
+    },
     "track": {
       "$t": {
         ".read": "auth != null && $t.matches(/^[a-z0-9]{15,40}$/)",
@@ -48,25 +106,6 @@
         ".validate": "newData.hasChildren(['status']) || !newData.exists()",
         "status": {
           ".validate": "newData.isString() && newData.val().length <= 10"
-        }
-      }
-    },
-    "active": {
-      ".read": "auth != null",
-      ".write": "auth != null",
-      ".validate": "!newData.exists() || (newData.hasChildren(['room']) && newData.child('room').isString() && newData.child('room').val().matches(/^[A-Z0-9]{6}$/))"
-    },
-    "find": {
-      "$room": {
-        ".write": "auth != null && $room.matches(/^[A-Z0-9]{6}$/)",
-        "$k": {
-          ".read": "auth != null && $room.matches(/^[A-Z0-9]{6}$/) && $k.length <= 30",
-          "$id": {
-            ".validate": "newData.hasChildren(['s']) || !newData.exists()",
-            "s": {
-              ".validate": "newData.isString() && newData.val().length <= 10"
-            }
-          }
         }
       }
     }

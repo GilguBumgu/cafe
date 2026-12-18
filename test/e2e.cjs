@@ -159,7 +159,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     if ((await H.db(`rooms/${room}/stockUsed`)) !== 2) throw new Error('stockUsed 어긋남');
   });
 
-  let dOff;
+  let dOff, fid;
   await test('꽃 대신 전해 주기 → 번호표 없이 안내 + 배달 시각 4개 + 확인 QR → 배달 시작 → 경로 → 전달 완료 → 확인 화면', async () => {
     const cafeSeq0 = await H.db(`rooms/${room}/seq/cafe`);
     const o = await flowerOrder(K2, 'kiosk-2', { way: 'deliver', sid: '1203', name: '이하늘' });
@@ -168,9 +168,11 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     if ((await H.db(`rooms/${room}/seq/cafe`)) !== cafeSeq0) throw new Error('배달 주문이 번호표 묶음을 씀');
     // 키오스크: 큰 번호 대신 '안전하게 배달해 드릴게요' + 회차 4개 + 확인 QR
     await K2.waitForFunction(() => document.body.innerText.includes('안전하게 배달해 드릴게요') && !document.querySelector('.done-no') && document.querySelectorAll('.rounds span').length === 4 && document.querySelector('.rounds span.on') && document.querySelector('.trk .qr svg') && document.body.innerText.includes('궁금하다면'), null, { timeout: 6000 });
+    fid = await H.db(`rooms/${room}/meta/fid`);
     const act = await H.db('active');
-    if (!act || act.room !== room) throw new Error('지금 쓰는 방 표시 이상 ' + JSON.stringify(act));
-    const mirror = await H.db(`find/${room}/S1_2_이하늘`);
+    if (!act || act.fid !== fid || JSON.stringify(act).includes(room)) throw new Error('지금 방 표시 이상 (방 코드가 보이면 안 됨) ' + JSON.stringify(act));
+    if (await K2.evaluate(r => document.querySelector('.trk .qr') && document.body.innerHTML.includes('find=' + r), room)) throw new Error('키오스크 QR에 방 코드가 들어감');
+    const mirror = await H.db(`find/${fid}/S1_2_이하늘`);
     const mv = mirror && mirror[o.id];
     if (!mv || mv.s !== 'prep' || mv.n !== 3 || mv.q !== 1 || JSON.stringify(mirror).includes('from')) throw new Error('확인 사본 이상 ' + JSON.stringify(mirror));
     // 손님 폰: 인쇄물 QR(?find=1 → 지금 방)로 들어가 받는 사람을 넣는다
@@ -294,13 +296,47 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     if (await K2.locator('[data-act=k-kind]').count() === 0 && (await K2.locator('.k-main').count()) === 0) throw new Error('키오스크 2 화면 이상');
   });
 
+  await test('보안: 바깥 사람(익명 로그인만)은 방 코드·주문·확인 번호 연결을 못 보고, 사본·지금 방을 못 바꿈', async () => {
+    const X = await H.outsider();
+    const act = await X.get('active');
+    if (!act.ok || !act.body || act.body.fid !== fid || JSON.stringify(act.body).includes(room)) throw new Error('지금 방 읽기 ' + JSON.stringify(act));
+    for (const p of ['', 'rooms', 'fidx', `fidx/${fid}`, `find/${fid}`, 'find', 'track'])
+      if ((await X.get(p)).ok) throw new Error('읽기가 열려 있음: /' + p);
+    const one = await X.get(`find/${fid}/S1_2_이하늘`);   // 받는 사람을 정확히 알면 상태만 보임 (의도한 기능)
+    if (!one.ok || JSON.stringify(one.body).match(/이하늘|1203|from|kiosk/)) throw new Error('확인 사본 내용 ' + JSON.stringify(one.body));
+    const tries = [
+      ['put', `find/${fid}/S1_2_이하늘/fake`, { s: 'done' }], ['del', `find/${fid}`], ['put', `find/${fid}/_info`, { rounds: ['00:00'] }],
+      ['put', 'active', { fid: 'a'.repeat(24) }], ['del', 'active'], ['put', `fidx/${'b'.repeat(24)}`, room], ['del', `fidx/${fid}`],
+      ['put', 'rooms/AB', { x: 1 }], ['put', `rooms/${room}/staff/someoneelse`, true]];
+    for (const [m, p, b] of tries) { const r = await X[m](p, b); if (r.ok) throw new Error(`막혀야 할 쓰기 성공: ${m} /${p}`); }
+    if (!(await H.db(`fidx/${fid}`))) throw new Error('확인 번호 연결이 사라짐');
+  });
+
+  await test('보안: 방 코드를 안 사람이 이름 칸에 코드를 넣어도 화면에서 실행되지 않음 (XSS)', async () => {
+    const X = await H.outsider();
+    const evil = '<img src=x onerror="window.__pwn=1">';
+    const id = 'evil' + Date.now();
+    await X.put(`rooms/${room}/staff/${X.uid}`, true);
+    const w = await X.put(`rooms/${room}/orders/${id}`, { id, kind: 'flower', status: 'prep', createdAt: Date.now(), paidAt: Date.now(), no: '<b>9</b>', round: '<i>', total: 0, kiosk: evil,
+      flower: { opt: evil, qty: 1, way: 'deliver', to: 'student', sid: '12', name: '김하늘', grade: '<svg onload=window.__pwn=2>', cls: 2, anon: true, from: '' } });
+    if (!w.ok) throw new Error('방 코드로 쓰기 ' + w.status);
+    await X.put(`rooms/${room}/presence/kiosk-2`, { screen: evil, kind: 'cafe', ts: Date.now() });
+    await X.put(`rooms/${room}/msgs/m${Date.now()}`, { from: evil, to: 'all', text: evil, at: Date.now() });
+    await sleep(2500);
+    for (const pg of [C.page, D['flower-1'].page, D['flower-2'].page, D.board.page, D['bar-1'].page]) {
+      const bad = await pg.evaluate(() => window.__pwn || document.querySelector('img[src="x"],svg[onload]') ? 1 : 0);
+      if (bad) throw new Error('삽입된 코드가 화면에 들어감');
+    }
+    await X.del(`rooms/${room}/orders/${id}`); await X.del(`rooms/${room}/presence/kiosk-2`);
+  });
+
   await test('초기화(비밀번호) → 주문·메시지·번호·재고 비움, 설정은 남음', async () => {
     await click(C.page, '[data-act=c-tab][data-k=settings]');
     await C.page.fill('#pin', '0000'); await click(C.page, '[data-act=c-reset]');
     await until(async () => { const r = await H.db(`rooms/${room}`); return r && !r.orders && !r.msgs && r.seq.cafe === 0 && r.seq.flower === 0 && r.stockUsed === 0 && r.meta.resetAt > 0 && r.settings.flowerStock === 70; }, 6000, '초기화');
     await click(C.page, '[data-act=c-tab][data-k=pay]');
     await C.page.waitForFunction(() => document.body.innerText.includes('결제를 기다리는 주문이 없어요'), null, { timeout: 4000 });
-    if (await H.db(`find/${room}`)) throw new Error('초기화 뒤 배달 확인 사본이 남음');
+    await until(async () => { const f = await H.db(`find/${fid}`); return f && Object.keys(f).join() === '_info'; }, 5000, '초기화 뒤 확인 사본은 공개 정보만');
     const o = await cafeOrder(K2, 'kiosk-2', ['ade']);
     if ((await pay(o.id)).no !== 1) throw new Error('초기화 뒤 번호가 1이 아님');
   });
@@ -323,8 +359,9 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     const keys = left ? Object.keys(left) : [];
     if (keys.some(k => k !== 'devices')) throw new Error('남은 데이터: ' + keys.join(','));
     for (const t of tokens) if (await H.db('track/' + t)) throw new Error('이 방의 배달 알림 사본이 남음');
-    if (await H.db(`find/${room}`)) throw new Error('이 방의 배달 확인 사본이 남음');
-    const act = await H.db('active'); if (act && act.room === room) throw new Error('지운 방이 지금 방으로 남음');
+    if (await H.db(`find/${fid}`)) throw new Error('이 방의 배달 확인 사본이 남음');
+    if (await H.db(`fidx/${fid}`)) throw new Error('확인 번호 연결이 남음');
+    const act = await H.db('active'); if (act && act.fid === fid) throw new Error('지운 방이 지금 방으로 남음');
   });
 
   await test('미리보기(#demo)가 예전처럼 동작 (Firebase 안 씀)', async () => {
@@ -376,6 +413,24 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     const w1 = await p.evaluate(() => window.scrollY);
     if (Math.abs(w1 - w0) > 2) throw new Error(`계산대 ${w0} → ${w1}`);
     await d.ctx.close();
+  });
+
+  await test('보안: 보안 정책(CSP)이 끼워 넣은 스크립트를 막고, 직원 화면은 다른 사이트 안에서 안 열림', async () => {
+    const ctx = await browser.newContext(); const p = await ctx.newPage();
+    await ctx.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+    const blocked = []; p.on('console', m => { if (/Content Security Policy/i.test(m.text())) blocked.push(m.text()); });
+    const pageErr = []; p.on('pageerror', e => pageErr.push(e.message));
+    await p.goto(H.BASE + '#demo'); await p.waitForSelector('[data-act=k-kind]');
+    if (blocked.length || pageErr.length) throw new Error('정상 화면에서 정책 위반/오류: ' + (blocked[0] || pageErr[0]));
+    await p.evaluate(() => { const s = document.createElement('script'); s.textContent = 'window.__inj=1'; document.body.appendChild(s);
+      const d = document.createElement('div'); d.innerHTML = '<img src="data:," onerror="window.__inj2=1">'; document.body.appendChild(d); });
+    await sleep(500);
+    if (await p.evaluate(() => window.__inj || window.__inj2)) throw new Error('끼워 넣은 스크립트가 실행됨');
+    if (!blocked.length) throw new Error('정책 위반 기록이 없음');
+    const p2 = await ctx.newPage();   // 우리 정책이 없는 빈 페이지(다른 사이트 역할)에서 끼워 넣기
+    await p2.setContent(`<iframe id=f src="${H.link('ABCDEFGH', 'counter', '&local=1')}" width=800 height=600></iframe>`);
+    await p2.frameLocator('#f').locator('text=이 화면은 여기서 열 수 없어요').waitFor({ timeout: 10000 });
+    await ctx.close();
   });
 
   await test('같은 브라우저 연습 모드(?local=1)가 예전처럼 동작', async () => {
