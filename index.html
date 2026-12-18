@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-5jdjRdq1TMgxq/lEqzQVc2u9xR9dLQz3ONw9M1oEu6o=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-zG/NjX1jF51cqnIfGDB4592sxlVV879OeeRvcX3UJOU=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -49,6 +49,28 @@ textarea.inp{padding:14px 16px;min-height:140px;resize:none;line-height:1.5}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c3c8cd;margin-right:6px;vertical-align:1px}
 .dot.on{background:var(--ok)}.dot.bad{background:#d23b2f}
+
+/* 가이드 체험 */
+#tour{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:300;width:min(460px,calc(100vw - 24px));background:#fff;border-radius:18px;padding:16px 18px 0;box-shadow:0 18px 50px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.06);overflow:hidden;font-size:16px;line-height:1.5}
+#tour.top{bottom:auto;top:56px}
+#tour.in{animation:tgIn .35s var(--ease)}
+@keyframes tgIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+#tour .tg-h{display:flex;align-items:center;gap:8px;font-size:13px;color:#6e6e73}
+#tour .tg-n{background:var(--blue);color:#fff;border-radius:9999px;padding:2px 9px;font-weight:700}
+#tour .tg-r{flex:1;font-weight:600}
+#tour .tg-x{font-size:13px;color:#6e6e73;padding:6px 4px}
+#tour .tg-t{display:block;font-size:20px;margin:10px 0 4px;letter-spacing:-.02em}
+#tour .tg-d{margin:0;color:#333;word-break:keep-all}
+#tour .tg-b{display:flex;align-items:center;gap:8px;margin:14px 0 14px}
+#tour .tg-b .sp{flex:1}
+#tour .tg-do{font-weight:700;color:var(--blue)}
+#tour .tg-skip{font-size:13px;color:#8e8e93;padding:6px}
+#tour .tg-bar{height:4px;background:#eef0f3;margin:0 -18px}
+#tour .tg-bar i{display:block;height:100%;background:var(--blue);transition:width .4s var(--ease)}
+#tour-ring{position:fixed;z-index:290;pointer-events:none;border-radius:14px;box-shadow:0 0 0 3px var(--blue),0 0 0 9999px rgba(0,0,0,.22);transition:left .3s var(--ease),top .3s var(--ease),width .3s var(--ease),height .3s var(--ease),opacity .2s;animation:tgPulse 1.6s infinite}
+@keyframes tgPulse{50%{box-shadow:0 0 0 6px var(--blue),0 0 0 9999px rgba(0,0,0,.22)}}
+body.touring .calc-fab,body.touring .msg-fab{bottom:20px}
+@media (max-width:600px){#tour{padding:12px 14px 0;font-size:14px;bottom:10px;border-radius:16px}#tour .tg-t{font-size:17px;margin:6px 0 2px}#tour .tg-b{margin:10px 0}#tour .tg-bar{margin:0 -14px}}
 </style>
 </head>
 <body>
@@ -2292,6 +2314,142 @@ function renderInner(){
 document.addEventListener('focusout',()=>setTimeout(()=>{if(dirty&&!(document.activeElement&&app.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render()},0));
 document.addEventListener('change',e=>{if(e.target.tagName==='SELECT')setTimeout(()=>{e.target.blur()},0)});
 
+/* ═════════ 가이드 체험 (?tour=역할#demo) ═════════
+   안내서(guide.html)에서 "실제로 해 보기"를 누르면 열린다. 미리보기 위에 할 일을 하나씩 짚어 준다. */
+const TOUR_KEY=(Q.get('tour')||'').replace(/[^a-z0-9-]/g,'');
+const T={key:'',steps:[],i:-1,on:false,raf:0};
+const tCart=()=>Object.values(K.cart).reduce((a,n)=>a+n,0);
+const tPend=()=>S.orders.filter(o=>o.status==='pending'||o.status==='paying').length;
+const tCafe=s=>S.orders.filter(o=>o.kind==='cafe'&&o.status===s).length;
+const tFl=(way,s,g)=>S.orders.filter(o=>o.kind==='flower'&&(way==='pickup')===(o.flower.way==='pickup')&&o.status===s&&(g==null||inGrade(o,g))).length;
+const tPaid=()=>{const o=myOrder();return !!(o&&o.no)};
+const TOURS={
+  kiosk:{role:'kiosk-1',name:'손님 키오스크 · 미소지기',steps:[
+    {t:'키오스크는 손님이 직접 눌러요',d:'미소지기는 옆에서 "카페는 음료, 꽃은 꽃 선물이에요" 하고 알려 주면 돼요. 손님인 척 <b>카페</b>를 눌러 보세요.',sel:'.k-start .c',done:()=>K.screen==='menu'},
+    {t:'메뉴 담기',d:'사진을 누르면 담겨요. <b>아망추</b>를 눌러 보세요.',sel:'[data-k="mmango"]',done:()=>!!K.addFor||tCart()>0},
+    {t:'토핑 고르기',d:'아망추와 아이스초코는 토핑을 더할지 한 번 더 물어봐요. 둘 중 하나를 고르세요.',sel:'.addsheet .as-box',done:()=>!K.addFor&&tCart()>0},
+    {t:'담은 메뉴 확인',d:'오른쪽에 담은 메뉴와 합계가 보여요. <b>+ −</b>로 수량을 바꿔요. 이제 <b>주문 확인</b>을 누르세요.',sel:'[data-act="k-go"][data-s="confirm"]',done:()=>K.screen==='confirm'},
+    {t:'이름은 안 적어도 돼요',d:'적으면 부를 때 그 이름으로 불러요. <b>주문하기</b>를 누르세요.',sel:'#orderBtn',done:()=>K.screen==='wait'},
+    {t:'계산대로 가서 돈 내기',d:'손님에게 "앞 계산대에 현금을 내 주세요"라고 알려 줘요. 체험에서는 파란 버튼을 눌러 <b>계산대 화면</b>으로 가 볼게요.',sel:'.demo-go',done:()=>ROLE==='counter'},
+    {t:'계산대가 결제를 확인해요',d:'방금 주문이 <b>결제 대기</b>에 떴어요. <b>현금 받음</b>을 눌러 보세요.',sel:'.card.pay [data-act="c-pay"]',done:tPaid},
+    {t:'다시 키오스크로',d:'<b>다음</b>을 누르면 키오스크로 돌아가요. 주문 번호가 떠 있을 거예요.',go:'kiosk-1'},
+    {t:'주문 완료',d:'번호가 나오고 5초 뒤 처음 화면으로 돌아가요. 손님은 <b>전광판에 번호가 뜨면</b> 카페 쪽에서 음료를 받아요.',sel:'.k-main'},
+    {t:'이번엔 꽃 + 손편지',d:'처음 화면에서 <b>꽃</b>을 눌러 보세요.',sel:'.k-start .f',done:()=>K.screen==='fopt'},
+    {t:'꽃 고르기',d:'<b>장미 + 손편지</b>를 고르고, 받는 방법은 <b>대신 전해 주기</b>. 그다음 <b>다음</b>을 누르세요.',sel:'.k-main',done:()=>K.screen==='who'},
+    {t:'받는 사람 적기',d:'학년·반을 누르고 이름을 적어요. 번호는 몰라도 괜찮아요. 다 적으면 <b>다음</b>.',sel:'.form',done:()=>K.screen==='from'},
+    {t:'익명일까, 이름 공개일까',d:'익명이면 보낸 사람을 아무도 몰라요. 하나 고르고 <b>다음</b>.',sel:'.opts',done:()=>K.screen==='confirm'},
+    {t:'확인하고 주문',d:'편지 꽃은 "결제 후 편지지·봉투를 받아요"라는 안내가 나와요. <b>주문하기</b>를 누르세요.',sel:'[data-act="k-order"]',done:()=>K.screen==='wait'},
+    {t:'계산대에서 결제',d:'파란 버튼으로 계산대에 가서 <b>현금 받음</b>을 눌러 보세요.',sel:()=>ROLE==='counter'?'.card.pay [data-act="c-pay"]':'.demo-go',done:tPaid},
+    {t:'다시 키오스크로',d:'<b>다음</b>을 누르면 배달 접수 화면을 볼 수 있어요.',go:'kiosk-1'},
+    {t:'배달 접수 화면',d:'번호표 대신 <b>배달 시각 4번</b>과 배달 확인 QR이 10초 동안 떠요. 편지 손님은 계산대에서 편지지·봉투를 받아 <b>편지 쓰는 곳</b>으로 가요.',sel:'.k-main'},
+    {t:'끝! 미소지기가 할 일',d:'① 손님이 헤매면 한 단계씩 알려 주기 ② 편지 손님은 왼쪽 아래 편지 쓰는 곳으로 안내 ③ 키오스크가 멈추면 계산대에 "처음으로" 부탁하기',end:1}]},
+  counter:{role:'counter',name:'계산',steps:[
+    {t:'계산대 화면이에요',d:'손님이 키오스크에서 주문하면 <b>결제 대기</b>에 카드가 떠요. 카드에 적힌 금액을 말하고 현금을 받아요.',sel:'.card.pay'},
+    {t:'주문 거절',d:'돈이 모자라거나 잘못 누른 주문은 <b>주문 거절</b>을 눌러 이유를 골라요. 키오스크에 그 이유가 떠요. 지금은 누르지 말고 <b>다음</b>.',sel:'.card.pay [data-act="c-rej"]'},
+    {t:'거스름돈 계산기',d:'오른쪽 아래 <b>거스름돈</b>을 누르면 받은 돈을 넣어 거스름돈을 계산해 줘요. 눌러 보세요.',sel:'.calc-fab',done:()=>CALC.open},
+    {t:'계산기 써 보기',d:'받은 돈 버튼을 눌러 보고, 다 보면 <b>닫기</b>를 누르세요.',sel:'.calc',done:()=>!CALC.open},
+    {t:'현금 받음',d:'돈을 받았으면 <b>현금 받음</b>을 눌러요. 버튼에 적힌 번호의 번호표를 손님에게 건네요.',sel:'.card.pay [data-act="c-pay"]',done:()=>tPend()<2},
+    {t:'번호표 확인',d:'<b>지금 건넬 번호표</b>와 <b>다음 번호표</b>가 커다랗게 보여요. 손에 든 번호표 맨 위 숫자와 같은지 확인해요. 음료와 꽃(직접 가져가기)이 번호를 같이 써요.',sel:'.nextk'},
+    {t:'편지 꽃 결제',d:'장미 + 손편지 <b>배달</b> 주문은 번호표가 없어요. 대신 <b>편지지·봉투</b>를 건네고 "왼쪽 편지 쓰는 곳에서 써 주세요"라고 말해요. 눌러 보세요.',sel:'.card.pay [data-act="c-pay"]',done:()=>tPend()===0},
+    {t:'키오스크 실시간',d:'손님이 키오스크 어디쯤인지 보여요. 키오스크가 멈춘 것 같으면 여기서 처음 화면으로 돌려요.',sel:'.live'},
+    {t:'메시지',d:'제조·꽃 자리와 짧은 메시지를 주고받아요. 숫자가 뜨면 눌러서 확인해요.',sel:'.msg-fab'},
+    {t:'위쪽 탭',d:'축제 날엔 <b>결제</b> 탭만 쓰면 돼요. 전체 주문(찾기·취소), 기기 연결(QR), 설정(가격·품절), 정산(매출), 번호표(인쇄)는 필요할 때만.',sel:'.tabs'},
+    {t:'끝! 계산이 할 일',d:'① 금액 말하고 현금 받기 ② 현금 받음 → 번호표 건네기 ③ 편지 꽃은 편지지·봉투 ④ 메시지 확인',end:1}]},
+  bar:{role:'bar-1',name:'음료',steps:[
+    {t:'만드는 중',d:'결제된 주문이 번호 순서대로 떠요. <b>굵은 테두리</b> 카드에 내가 만들 메뉴가 들어 있어요.',sel:'.card.hl'},
+    {t:'토핑 확인',d:'메뉴 옆 <b>노란 표시</b>(+ 망고 추가, + 휘핑+초코시럽 추가)가 있으면 꼭 넣어요.',sel:'.card.hl'},
+    {t:'다 만들면 완료',d:'내 메뉴를 다 만들었으면 <b>완료</b>를 눌러요. 다른 제조 칸까지 다 끝나면 <b>호출 대기</b>로 넘어가고 전광판이 번호를 불러요.',sel:'.card.hl [data-act="b-done"][data-v="1"]',done:()=>tCafe('ready')>0},
+    {t:'음료 건네기',d:'손님이 번호표를 보여 주면 음료를 건네고 <b>수령 완료</b>. 한참 안 오면 <b>다시 호출</b>.',sel:'[data-act="b-pick"]',done:()=>tCafe('ready')===0},
+    {t:'재료가 떨어지면',d:'<b>재료 소진 · 품절</b>을 누르면 키오스크에서 그 메뉴를 못 골라요. 다시 채우면 한 번 더 눌러 풀어요.',sel:'[data-act="c-sold"]'},
+    {t:'지난 주문 보기',d:'<b>전체 주문</b>을 누르면 지난 주문을 찾아볼 수 있어요.',sel:'[data-act="v-set"]'},
+    {t:'메시지',d:'얼음·컵이 모자라면 메시지로 계산대에 알려요.',sel:'.msg-fab'},
+    {t:'끝! 음료가 할 일',d:'① 굵은 테두리 카드 순서대로 ② 토핑 노란 표시 확인 ③ 완료 누르기 ④ 번호표 보고 건네고 수령 완료',end:1}]},
+  flower:{role:'flower-1',grade:0,name:'꽃 안내',steps:[
+    {t:'꽃 화면',d:'위쪽은 <b>대신 전해 주기</b>(배달), 아래쪽은 <b>직접 가져가기</b>예요. 꽃 안내는 주로 아래를 봐요.',sel:'.s-top'},
+    {t:'포장하기',d:'번호와 송이 수를 보고 꽃을 포장해요. 다 되면 <b>포장 완료 · 번호 부르기</b>를 누르세요.',sel:'[data-act="f-ready"]',done:()=>tFl('pickup','ready')>0},
+    {t:'전광판이 불러요',d:'"N번 고객님, 꽃 판매 구역으로 와 주세요" 하고 불러요. 손님이 번호표를 보여 주면 꽃을 건네고 <b>수령 완료</b>를 누르세요.',sel:'[data-act="f-pick"]',done:()=>tFl('pickup','done')>0||!!F.ask},
+    {t:'편지 꽃은 한 번 더',d:'손편지 꽃이면 "편지도 같이 건넸나요?"를 물어봐요. 확인하고 눌러요.',sel:'.lcheck',done:()=>!F.ask},
+    {t:'편지 받아 두기',d:'편지 손님은 편지 쓰는 곳에서 다 쓴 편지를 꽃 판매 구역에 내요. 봉투에 <b>받는 사람 이름</b>이 있는지 보고, 그 사람 꽃 옆에 같이 둬요.',sel:'.rc-row'},
+    {t:'끝! 꽃 안내가 할 일',d:'① 포장 → 포장 완료 ② 번호표 보고 꽃 건네기 → 수령 완료 ③ 편지 받아 받는 사람 꽃과 짝짓기 ④ 배달 담당에게 꽃 넘기기',end:1}]},
+  d1:{role:'flower-1',grade:1,name:'1학년 배달',steps:0},
+  d2:{role:'flower-2',grade:2,name:'2학년 배달',steps:0},
+  board:{role:'board',name:'전광판',steps:[
+    {t:'소리 켜기',d:'이걸 눌러야 번호를 소리로 불러요. 눌러 보세요.',sel:'[data-act="b-sound"]',done:()=>audioOn},
+    {t:'시험 호출',d:'<b>테스트로 한 번 불러 보기</b>로 스피커 소리를 확인해요.',sel:'[data-act="b-test"]'},
+    {t:'백업 파일',d:'노트북 크롬에서만 돼요. 파일 하나를 고르면 1분마다 주문 기록을 저장해요. 체험에선 건너뛰어요.',sel:'[data-act="bk-file"]'},
+    {t:'빔으로 띄우기',d:'<b>띄우기</b>를 누르면 전체 화면으로 준비 중·준비 완료 번호만 보여요. 돌아오려면 Esc나 화면 두 번 클릭.',sel:'[data-act="b-show"]',done:()=>BVIEW==='show'},
+    {t:'끝!',d:'전광판은 아침에 한 번 켜 두면 끝이에요. 소리가 안 나면 소리 켜기를 다시 눌러요.',end:1}]}
+};
+const dSteps=g=>[
+  {t:'배달 회차',d:'하루 4번, 쉬는 시간마다 배달 나가요. 파란 칸이 <b>다음 회차</b>예요.',sel:'.rc-row'},
+  {t:'준비 중 꽃',d:'받는 사람별로 묶여 있어요. <b>손편지</b> 표시가 있으면 편지도 꼭 챙겨요.'+(g===1?' 선생님께 가는 꽃도 1학년 담당이 맡아요.':''),sel:'.stack .card'},
+  {t:'이번 회차 고르기',d:'<b>N회차 모두 선택</b>을 누르세요.',sel:'[data-act="f-selround"]',done:()=>F.sel.size>0},
+  {t:'경로 보기',d:'고르면 몇 층 몇 반 순서로 돌지 경로가 나와요.',sel:'.rt-wrap'},
+  {t:'배달 시작',d:'꽃을 들고 나가면서 <b>배달 시작</b>. 보낸 손님의 확인 화면도 "배달 중"으로 바뀌어요.',sel:'[data-act="f-go"]',done:()=>tFl('deliver','going',g)>0},
+  {t:'전해 주면 완료',d:'꽃을 전하고 <b>전달 완료</b>. 편지 꽃이면 "편지도 전했나요?"를 한 번 더 물어봐요.',sel:()=>F.ask?'.lcheck':'[data-act="f-done"]',done:()=>tFl('deliver','done',g)>0},
+  {t:'못 전했을 때',d:'받는 사람이 없으면 <b>준비 중으로</b>를 눌러 다음 회차로 미뤄요. 회차는 카드 아래 칸에서 바꿔요.'},
+  {t:'끝! 배달이 할 일',d:'① 쉬는 시간 전에 회차 꽃 고르기 ② 배달 시작 ③ 전하고 전달 완료 ④ 보낸 사람은 절대 말하지 않기',end:1}];
+TOURS.d1.steps=dSteps(1);TOURS.d2.steps=dSteps(2);
+['bar-2','bar-3'].forEach(r=>{TOURS[r]={...TOURS.bar,role:r}});TOURS['bar-1']=TOURS.bar;
+
+function tourSetup(key,def){
+  S=demoState();S.kiosks={};S.msgs=[];kReset();
+  const P=S.settings.prices;
+  const mk=o=>{const id=uid();apply({type:'place',order:{id,total:0,items:[],...o}},'kiosk-2');return id};
+  const cafe=(lines,cname='')=>{const items=lines.map(([menu,qty,add])=>({menu,qty,...(add?{add:true}:{}),done:false}));return mk({kind:'cafe',items,total:totalOf(items,P),cname})};
+  const dl=(opt,sid,name,from='',qty=1)=>mk({kind:'flower',total:P[opt]*qty,flower:{opt,qty,way:'deliver',to:'student',sid,name,grade:+sid[0],cls:+sid[1],anon:!from,from}});
+  const tch=(opt,name)=>mk({kind:'flower',total:P[opt],flower:{opt,qty:1,way:'deliver',to:'teacher',sid:'',name,grade:0,cls:0,anon:true,from:''}});
+  const pk=(opt,qty)=>mk({kind:'flower',total:P[opt]*qty,flower:{opt,qty,way:'pickup',to:'student',sid:'',name:'',grade:0,cls:0,anon:true,from:''}});
+  const pay=id=>apply({type:'pay',id},'counter');
+  if(key==='counter'){pay(cafe([['tea',1]]));pay(cafe([['ade',2]]));cafe([['mango',1,1],['choco',1]],'지우');dl('f2','1203','이하늘')}
+  if(key.startsWith('bar')){const b=+def.role.split('-')[1],m=BARS[b].menus[0];pay(cafe([[m,1]],'민지'));pay(cafe([['mango',1,1],['choco',1,1],['ade',1]]));pay(cafe([[m,2]]))}
+  if(key==='flower'){pay(pk('f1',2));pay(pk('f2',1));pay(dl('f1','1207','정민준'))}
+  if(key==='d1'){pay(dl('f2','1203','이하늘'));pay(dl('f1','1203','이하늘','서연'));pay(dl('f1','1602','최유나'));pay(tch('f2','김민수'))}
+  if(key==='d2'){pay(dl('f2','2311','한서연'));pay(dl('f1','2205','박도윤','',2));pay(dl('f1','2408','오지민'))}
+  if(key==='board'){pay(cafe([['tea',1]]))}
+  save();
+}
+function startTour(key){
+  const def=TOURS[key];if(!def)return enterDemo();
+  DEMO=true;IS_HOST=true;Net.mode='demo';Net.open=true;
+  document.body.classList.add('demo','touring');document.title='체험 · '+def.name+' · 꽃이 가는 카페';
+  tourSetup(key,def);ROLE=def.role;if(def.grade!=null)F.grade=def.grade;
+  Object.assign(T,{key,steps:def.steps,i:-1,on:true});
+  K.touch=Date.now();render();tourGo(0);
+  const loop=()=>{tourPlace();T.raf=requestAnimationFrame(loop)};loop();
+  setInterval(tourTick,300);
+}
+function tourEl(s){const q=typeof s.sel==='function'?s.sel():s.sel;if(!q)return null;for(const e of document.querySelectorAll(q)){const r=e.getBoundingClientRect();if(r.width>0&&r.height>0)return e}return null}
+function tourGo(i){
+  T.i=Math.max(0,Math.min(i,T.steps.length-1));const s=T.steps[T.i];
+  let c=$('#tour');if(!c){c=document.createElement('div');c.id='tour';document.body.appendChild(c);const r=document.createElement('div');r.id='tour-ring';document.body.appendChild(r)}
+  const n=T.steps.length,last=T.i===n-1;
+  c.innerHTML=`<div class="tg-h"><span class="tg-n">${T.i+1} / ${n}</span><span class="tg-r">${esc(TOURS[T.key].name)} 체험</span><button class="tg-x" data-act="tour-x" aria-label="가이드 끄기">가이드 끄기</button></div>
+    <b class="tg-t">${s.t}</b><p class="tg-d">${s.d}</p>
+    <div class="tg-b">${T.i?'<button class="btn line sm" data-act="tour-p">이전</button>':''}<span class="sp"></span>
+    ${last?'<button class="btn sm" data-act="tour-re">처음부터 다시</button><a class="btn line sm" href="guide.html">안내서로</a>':s.done?'<span class="tg-do">직접 눌러 보세요</span><button class="tg-skip" data-act="tour-n">건너뛰기</button>':'<button class="btn sm" data-act="tour-n">다음</button>'}</div>
+    <div class="tg-bar"><i style="width:${(T.i+1)/n*100}%"></i></div>`;
+  c.classList.remove('in');void c.offsetWidth;c.classList.add('in');
+  T.scrolled=false;
+}
+function tourTick(){
+  if(!T.on)return;const s=T.steps[T.i];if(!s)return;
+  if(ROLE.startsWith('kiosk'))K.touch=Date.now();// 체험 중에는 키오스크가 저절로 처음 화면으로 돌아가지 않게
+  if(s.done){try{if(s.done())tourGo(T.i+1)}catch(e){}}
+  const el=tourEl(s);if(el&&!T.scrolled){T.scrolled=true;const r=el.getBoundingClientRect();if(r.top<120||r.bottom>innerHeight-220){const y=scrollY+r.top-Math.max(130,(innerHeight-r.height)/2-90);if(r.height<innerHeight-300||ROLE.startsWith('kiosk'))el.scrollIntoView({block:'center',behavior:'smooth'});else window.scrollTo({top:y,behavior:'smooth'})}}
+}
+function tourPlace(){
+  const ring=$('#tour-ring'),c=$('#tour');if(!ring||!c||!T.on)return;
+  const s=T.steps[T.i],el=s&&!s.end?tourEl(s):null;
+  if(!el){ring.style.opacity='0';c.classList.remove('top');return}
+  const r=el.getBoundingClientRect(),p=6;
+  Object.assign(ring.style,{opacity:'1',left:r.left-p+'px',top:r.top-p+'px',width:r.width+p*2+'px',height:r.height+p*2+'px'});
+  const ch=c.offsetHeight;c.classList.toggle('top',r.bottom>innerHeight-ch-40&&r.top>ch+80);
+}
+ACT['tour-n']=()=>{const s=T.steps[T.i];if(s.go){ACT['d-role']({r:s.go})}tourGo(T.i+1)};
+ACT['tour-p']=()=>tourGo(T.i-1);
+ACT['tour-x']=()=>{T.on=false;cancelAnimationFrame(T.raf);$('#tour')?.remove();$('#tour-ring')?.remove();document.body.classList.remove('touring');toast('가이드를 껐어요. 맨 위 검은 바로 화면을 바꿔 가며 자유롭게 눌러 보세요')};
+ACT['tour-re']=()=>{location.reload()};
 let framed=false;try{framed=window.self!==window.top}catch(e){framed=true}
 const BLOCKED=framed&&!!(ROOM||FIND||TRACK);// 직원·손님 화면은 다른 사이트 안에서 열지 않는다
 if(BLOCKED){FB.ended=true;app.innerHTML='<div class="setup"><div class="box"><h1>이 화면은 여기서 열 수 없어요</h1><p>주소창에 직접 열어 주세요.</p></div></div>'}
@@ -2330,6 +2488,7 @@ ACT['t-share']=()=>{const url=location.href;if(navigator.share)navigator.share({
 if(BLOCKED){}
 else if(TRACK)startTrack();
 else if(FIND)startFind();
+else if(!ROOM&&TOUR_KEY&&TOURS[TOUR_KEY])startTour(TOUR_KEY);
 else if(!ROOM&&(location.hash==='#demo'||framed))enterDemo();else render();
 app.dataset.ok='1';
 }

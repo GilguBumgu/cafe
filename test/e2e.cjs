@@ -384,6 +384,41 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await d.ctx.close();
   });
 
+  await test('안내서(guide.html) 이름 찾기 → 역할 표시 · 가이드 체험 끝까지 (키오스크·계산·음료·꽃·배달)', async () => {
+    const d = await H.device(browser, 'guide', null);
+    const p = d.page;
+    const fbReq = []; p.on('request', r => { if (r.url().includes('firebasejs')) fbReq.push(r.url()); });
+    await p.goto(H.BASE.replace('index.html', 'guide.html'));
+    const look = async n => { await p.fill('#nm', n); await p.click('.go'); await p.waitForTimeout(300); return (await p.textContent('#res')).replace(/\s+/g, ' '); };
+    if (!(await look('박범수')).includes('계산')) throw new Error('박범수 → 계산이 아님');
+    const yj = await look('김 윤주'); if (!yj.includes('미소지기') || !yj.includes('1학년 배달')) throw new Error('김윤주 역할 틀림: ' + yj);
+    if (!(await look('없는사람')).includes('못 찾았어요')) throw new Error('없는 이름 안내 없음');
+    if ((await p.content()).includes('박범수')) throw new Error('명단 이름이 페이지에 그대로 있음');
+    const t = await p.getAttribute('a.btn.pri[href*="tour=counter"]', 'href'); if (!t) throw new Error('계산 체험 링크 없음');
+    const tap = sel => p.evaluate(q => { const e = [...document.querySelectorAll(q)].find(x => x.offsetWidth); if (!e) throw new Error('없음 ' + q); e.click(); }, sel).then(() => p.waitForTimeout(350));
+    const step = () => p.evaluate(() => document.querySelector('#tour .tg-n').textContent);
+    const tour = async (key, fn, want) => {
+      await p.goto(H.BASE + '?tour=' + key + '#demo'); await p.waitForSelector('#tour .tg-t');
+      await fn(); const s = await step(); if (s !== want) throw new Error(key + ' 체험이 ' + s + '에서 멈춤 (기대 ' + want + ')');
+    };
+    const nx = () => tap('#tour [data-act=tour-n]');
+    await tour('kiosk', async () => {
+      await tap('.k-start .c'); await tap('[data-k=mmango]'); await tap('[data-act=k-addpick][data-add="1"]');
+      await tap('[data-act=k-go][data-s=confirm]'); await tap('#orderBtn'); await tap('.demo-go'); await tap('.card.pay [data-act=c-pay]');
+      await nx(); await nx(); await p.waitForTimeout(5500);
+      await tap('.k-start .f'); await tap('[data-k=of2]'); await tap('[data-act=k-fway][data-v=deliver]'); await tap('[data-act=k-next][data-from=fopt]');
+      await tap('[data-act=k-sg][data-v="1"]'); await tap('[data-act=k-sc][data-v="2"]'); await p.fill('#rname', '김하늘'); await p.waitForTimeout(300); await tap('#whoNext');
+      await tap('[data-act=k-anon][data-v="1"]'); await tap('#fromNext'); await tap('[data-act=k-order]'); await tap('.demo-go'); await tap('.card.pay [data-act=c-pay]');
+      await nx(); await p.waitForSelector('.dl-done'); await nx();
+    }, '18 / 18');
+    await tour('counter', async () => { await nx(); await nx(); await tap('.calc-fab'); await tap('.calc-fab'); await tap('.card.pay [data-act=c-pay]'); await nx(); await tap('.card.pay [data-act=c-pay]'); await nx(); await nx(); await nx(); }, '11 / 11');
+    await tour('bar-2', async () => { await nx(); await nx(); await tap('.card.hl [data-act=b-done][data-v="1"]'); await tap('[data-act=b-pick]'); await nx(); await nx(); await nx(); }, '8 / 8');
+    await tour('flower', async () => { await nx(); await tap('[data-act=f-ready]'); await tap('[data-act=f-pick]'); await p.waitForFunction(() => document.querySelector('#tour .tg-n').textContent.startsWith('5')); await nx(); }, '6 / 6');
+    await tour('d1', async () => { await nx(); await nx(); await tap('[data-act=f-selround]'); await nx(); await tap('[data-act=f-go]'); await tap('[data-act=f-done]'); await tap('[data-act=f-done-ok]'); await nx(); }, '8 / 8');
+    if (fbReq.length) throw new Error('체험에서 Firebase를 불렀음');
+    await d.ctx.close();
+  });
+
   await test('화면을 눌러도 스크롤이 위로 튀지 않음 (메뉴·받는 사람·계산대)', async () => {
     const d = await H.device(browser, 'scroll', null, { viewport: { width: 1024, height: 560 } });
     const p = d.page;

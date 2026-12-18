@@ -43,3 +43,14 @@
 - **index.html의 `<script>`를 고친 뒤에는 꼭** `node tools/csp.cjs` 를 실행해 보안 정책 해시를 갱신하세요. 안 하면 화면이 안 떠요.
 - 화면 코드(HTML·JS)는 브라우저가 받아야 실행되므로 누구나 볼 수 있어요. 코드 안에 비밀은 없어요 (Firebase apiKey는 공개용 식별자).
 - 방 코드는 마스터 키예요. 직원 링크·방 코드는 단체방에 올리지 말고, 키오스크는 화면 고정(안내 모드)으로 주소창을 숨기세요.
+
+
+## 친구용 안내서 (guide.html)
+
+- 주소: `https://gilgubumgu.github.io/cafe/guide.html`
+- 이름을 적으면 1·2교시 / 3·4교시 역할과 "설명 보기", "실제로 해 보기" 버튼이 나온다.
+- 명단은 이름 그대로 넣지 않고 `sha256("gaon-cafe-2026|이름")` 앞 16자리만 넣는다. 명단이 바뀌면 이 표(`ROSTER`)만 바꾸면 된다.
+- "실제로 해 보기"는 `index.html?tour=역할#demo`로 열린다. Firebase를 쓰지 않는 미리보기 위에 할 일을 한 단계씩 짚어 준다.
+  역할: `kiosk`(미소지기), `counter`, `bar-1`·`bar-2`·`bar-3`, `flower`(꽃 안내), `d1`·`d2`(배달), `board`
+- 안내서 그림은 `guide/*.jpg` (미리보기 화면을 찍은 것).
+- 스크립트를 고치면 `node tools/csp.cjs` (index.html, guide.html 둘 다 갱신).
