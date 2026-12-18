@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-J4JOL5AnTiBtyfGdd1lrDq4h6G/ggbuoMVU6fqnDHiw=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-p9654LakVr83WhCLOJF6ADHtjZ0cT7iBHMiz/1V+NrA=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -746,10 +746,46 @@ body:has(.bd.show) .cr{display:none}
 .cr{padding:14px 16px 18px;text-align:center;font-size:11px;font-weight:500;color:#8e8e93;letter-spacing:.01em}
 @media(max-width:520px){.s-top{gap:6px 8px;padding-left:14px;padding-right:14px}.clk{font-size:16px;padding:3px 8px}.clk small{display:none}.s-top .net{font-size:12px}.k-top{padding-left:14px;padding-right:14px}}
 .tabs button{padding-left:12px;padding-right:12px}
+/* 관리자 채널 */
+.adm-gate{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;justify-content:space-between}
+.adm-gate.col{display:block}.adm-gate h3{margin:0 0 4px}
+.adm .ak-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;padding:16px 22px 6px}
+.ak{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:inset 0 0 0 1px var(--line)}
+.ak b{display:block;font-size:24px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ak span{font-size:13px;font-weight:700;color:var(--mute)}
+.ak.warn{background:#fff0ee;box-shadow:inset 0 0 0 2px #e5484d}.ak.warn b{color:#c9341c}
+.ad-row{display:flex;flex-wrap:wrap;gap:6px;padding:8px 22px 0}
+.ad{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mute);background:#fff;border-radius:999px;padding:4px 10px;box-shadow:inset 0 0 0 1px var(--line)}
+.ad i{width:8px;height:8px;border-radius:50%;background:#c7c7cc}.ad.on{color:var(--ink)}.ad.on i{background:#1c8a4a}
+.adm-h{padding:8px 22px 0;margin:0}
+.as-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;padding:14px 22px 30px}
+.as{background:#fff;border-radius:20px;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;display:flex;flex-direction:column;min-height:150px}
+.as header{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#1d1d1f;color:#fff}
+.as header b{flex:1;font-size:16px;font-weight:800}
+.as header .ad{background:rgba(255,255,255,.12);box-shadow:none;color:#ddd}.as header .ad.on{color:#fff}
+.as-b{padding:12px 14px;display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
+.as-row{display:flex;align-items:center;justify-content:space-between;font-weight:700;color:var(--mute)}
+.as-row .big{font-size:30px;font-weight:900;color:var(--ink)}
+.as-o{display:flex;align-items:center;gap:8px;font-size:14px;padding:7px 9px;border-radius:10px;background:var(--paper)}
+.as-o .no{font-size:17px;font-weight:900;min-width:30px}
+.as-o .tx{flex:1;display:flex;flex-wrap:wrap;gap:2px 8px;font-weight:600}
+.as-o .tx .dn{text-decoration:line-through;color:var(--mute)}
+.as-o .am{font-weight:800}
+.as-o em{font-style:normal;font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
+.as-o.warn{background:#fff0ee;box-shadow:inset 0 0 0 1.5px #e5484d}
+.as-e{margin:6px 0;color:var(--mute);font-size:14px;font-weight:600}.as-e.warn{color:#c9341c}
+.as-tri{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.as-tri div{background:var(--paper);border-radius:12px;padding:8px 4px}.as-tri b{display:block;font-size:24px;font-weight:900}.as-tri span{font-size:12px;font-weight:700;color:var(--mute)}
+.as-bd{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#000;color:#fff;border-radius:12px;padding:10px}
+.as-bd small{font-size:12px;font-weight:800;color:#aaa}.as-bd p{margin:4px 0 0;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:22px;font-weight:900}
+.as-bd .r small{color:#7fd1a0}.as-bd span.warn{color:#ff8a80}
+.as-m{display:flex;flex-direction:column;font-size:14px;padding:6px 9px;border-radius:10px;background:var(--paper)}.as-m small{color:var(--mute);font-weight:700;font-size:12px}
+.as .live,.as .card{box-shadow:none}
+@media(max-width:520px){.adm .ak-row{grid-template-columns:repeat(3,1fr);gap:6px;padding:12px 14px 4px}.ak{padding:9px 10px;border-radius:12px}.ak b{font-size:17px}.ak span{font-size:11px}.ad-row,.adm-h{padding-left:14px;padding-right:14px}.as-grid{padding:12px 14px 24px;grid-template-columns:1fr}}
 </style>
 <div id="demobar"></div>
 <div id="app"><div style="padding:32px;font:16px/1.6 sans-serif;color:#5a6370">불러오는 중이에요. 화면이 그대로면 이 파일을 웹 주소로 올린 뒤 Safari나 Chrome에서 열어 주세요.</div></div>
-<footer class="cr" aria-label="저작권">© 2026 박범수. All rights reserved.</footer>
+<footer class="cr" aria-label="저작권">© 2026 FlowerCafe-Kiosk · Bumsoo Park - All rights reserved.</footer>
 <div id="toast" class="toast"></div>
 <div id="print"></div>
 
@@ -801,13 +837,14 @@ const BARS={1:{name:'아이스티·아망추',menus:['tea','mango']},2:{name:'�
 const ROLES=[
   {id:'counter', label:'계산대'},
   {id:'kiosk-1', label:'손님 키오스크 1'},
-  {id:'kiosk-2', label:'손님 키오스크 2'},
+  {id:'kiosk-2', label:'손님 키오스크 2 (예비)',hidden:true},// 키오스크는 1대만 씀. 고장 대비 예비 주소만 남김
   {id:'bar-1',   label:'아이스티·아망추 제조'},
   {id:'bar-2',   label:'아이스초코 제조'},
   {id:'bar-3',   label:'청포도 에이드 제조'},
   {id:'flower-1',label:'꽃 · 1학년 구역'},
   {id:'flower-2',label:'꽃 · 2학년 구역'},
-  {id:'board',   label:'전광판 (빔프로젝터)'}
+  {id:'board',   label:'전광판 (빔프로젝터)'},
+  {id:'admin',   label:'관리자 · 실시간 현황',hidden:true}// 주인만: 보기 전용, 기기 목록에 안 뜸
 ];
 const LETTER_MAX=60, IDLE_MS=10000, IDLE_WARN=5000, DONE_MS=5000, DELIVER_DONE_MS=10000;
 const STATUS={
@@ -1077,7 +1114,7 @@ function normSettings(v){
   const map={...d.map};for(const k in d.map)if(M[k]!=null)map[k]=k==='boothRoom'?String(M[k]).replace(/[^0-9A-Za-z_-]/g,'').slice(0,6)||d.map[k]:int(M[k],1,20,d.map[k]);
   return {prices:pr,soldout:so,flowerStock:int(v.flowerStock,0,9999,d.flowerStock),rounds:rounds.length?rounds:d.rounds,grades:grades.length?grades:d.grades,
     pin:/^\d{4,8}$/.test(String(v.pin??''))?String(v.pin):d.pin,shift:{start:hm(SH.start)||d.shift.start,slot:int(SH.slot,10,240,d.shift.slot),count:int(SH.count,1,12,d.shift.count)},
-    map,closed:!!v.closed,...(tnum(v.closedAt)?{closedAt:tnum(v.closedAt)}:{})};
+    map,closed:!!v.closed,...(tnum(v.closedAt)?{closedAt:tnum(v.closedAt)}:{}),...(/^[0-9a-f]{64}$/.test(String(v.adminHash||''))?{adminHash:String(v.adminHash)}:{})};
 }
 const fbRef=p=>FB.api.ref(FB.db,FB.P+p);
 // 서버에 닿을 때까지 기다리는 쓰기 개수를 센다 (연결 표시에 씀)
@@ -1118,7 +1155,7 @@ async function startFirebase(){
   const {ref,onValue,onChildAdded,onChildChanged,onChildRemoved,query,limitToLast,runTransaction,update,get,onDisconnect,serverTimestamp}=D;
 
   // 이 기기를 방의 직원 기기로 등록 (방 코드를 아는 기기만 배달 확인 사본을 쓸 수 있게 규칙이 이걸 본다)
-  try{await D.set(fbRef('staff/'+FB.uid),true)}catch(e){fbFail(e);return fatal('방에 들어가지 못했어요. 방 코드와 인터넷 연결을 확인해 주세요.')}
+  if(ROLE!=='admin')try{await D.set(fbRef('staff/'+FB.uid),true)}catch(e){fbFail(e);return fatal('방에 들어가지 못했어요. 방 코드와 인터넷 연결을 확인해 주세요.')}
   // 계산대: 방이 없으면 만들고, 있으면 그대로 이어 쓴다
   if(IS_HOST){
     try{
@@ -1151,15 +1188,15 @@ async function startFirebase(){
   if(ROLE.startsWith('kiosk')){// 계산대가 보낸 '처음 화면으로' (켜기 전에 와 있던 건 무시)
     let seen;onValue(fbRef('cmd/'+ROLE),s=>{const v=s.val();const id=v&&v.id;if(seen===undefined){seen=id||null;return}if(id&&id!==seen){seen=id;if(v.type==='home')kHomeRemote()}},err);
   }
-  if(IS_HOST){
+  if(IS_HOST||ROLE==='admin'){
     onValue(fbRef('presence'),s=>{const k={};s.forEach(c=>{const v=c.val();if(!isObj(v)||!c.key.startsWith('kiosk')||!ROLE_IDS.includes(c.key))return;k[c.key]={screen:KSCR.includes(v.screen)?v.screen:'start',kind:v.kind==='flower'?'flower':v.kind==='cafe'?'cafe':null,lines:asArr(v.lines).filter(l=>isObj(l)&&menuOf(l.menu)).map(l=>({menu:l.menu,qty:int(l.qty,1,99,1),...(l.add?{add:true}:{})})),fopt:foptOf(v.fopt)?v.fopt:null,orderId:v.orderId?idv(v.orderId):null,ts:(tnum(v.ts)||0)-FB.offset}});FS.kiosks=k;fbChanged()},err);
-    onValue(fbRef('devices'),s=>{FB.devices=s.val()||{};netBadge();if(S&&C.tab==='devices')fbChanged()},err);
+    onValue(fbRef('devices'),s=>{FB.devices=s.val()||{};netBadge();if(S&&(C.tab==='devices'||ROLE==='admin'))fbChanged()},err);
   }
   // 연결 표시: devices/{ROLE} + onDisconnect, 키오스크 presence는 끊기면 지운다
   onValue(ref(db,'.info/connected'),s=>{
     const on=!!s.val();Net.open=on;Net.ready=on;
     if(on){FB.everOn=true;FB.discAt=0;
-      if(!FB.ended&&!FB.wiping){
+      if(!FB.ended&&!FB.wiping&&ROLE!=='admin'){
         const dr=fbRef('devices/'+ROLE);
         onDisconnect(dr).set({online:false,at:serverTimestamp()}).then(()=>D.set(dr,{online:true,at:serverTimestamp()})).catch(err);
         if(ROLE.startsWith('kiosk')){onDisconnect(fbRef('presence/'+ROLE)).remove().catch(err);K.lastPres=''}
@@ -1418,7 +1455,7 @@ function demoBar(){
   const pend=S.orders.filter(o=>o.status==='pending').length;
   const barLeft=n=>S.orders.filter(o=>o.status==='making').reduce((a,o)=>a+o.items.filter(l=>BARS[n].menus.includes(l.menu)&&!l.done).reduce((x,l)=>x+l.qty,0),0);
   const fl=g=>S.orders.filter(o=>o.kind==='flower'&&o.status==='prep'&&inGrade(o,g)).length;
-  const tabs=[['kiosk-1','손님 키오스크',0],['counter','계산대',pend],['bar-1','아이스티 제조',barLeft(1)],['bar-2','아이스초코 제조',barLeft(2)],['bar-3','에이드 제조',barLeft(3)],['flower-1','꽃 1',fl(1)],['flower-2','꽃 2',fl(2)],['board','전광판',0]];
+  const tabs=[['kiosk-1','손님 키오스크',0],['counter','계산대',pend],['bar-1','아이스티 제조',barLeft(1)],['bar-2','아이스초코 제조',barLeft(2)],['bar-3','에이드 제조',barLeft(3)],['flower-1','꽃 1',fl(1)],['flower-2','꽃 2',fl(2)],['board','전광판',0],...(Q.get('admin')?[['admin','관리자',0]]:[])];
   b.innerHTML=`<span class="lb">미리보기</span>${tabs.map(([r,l,n])=>`<button class="${ROLE===r?'on':''}" data-act="d-role" data-r="${r}">${l}${n?`<span class="n">${n}</span>`:''}</button>`).join('')}<span class="sp"></span><button class="lk" data-act="d-sample">샘플 주문 넣기</button><button class="lk" data-act="d-reset">처음부터</button>`;
 }
 ACT['d-role']=d=>{ROLE=d.r;if(d.r==='board')BVIEW='setup';H.q='';H.st='all';MSG.open=false;MSG.pop=null;VPANEL=false;F.grade=null;F.sel.clear();K.touch=Date.now();window.scrollTo(0,0);render()};
@@ -1460,7 +1497,7 @@ function renderSetup(){
     <div class="field"><label>나머지 기기는 계산대 화면의 초대 링크나 QR로 들어오면 돼요. 직접 입력하려면</label>
       <input class="inp" id="roomIn" placeholder="방 코드" maxlength="10" autocapitalize="characters" value="${esc(last)}">
       <button class="btn line" data-act="join" data-role="counter" style="min-height:48px">이 코드로 계산대 다시 열기 (계산대 기기를 바꿀 때)</button>
-      <div class="roles">${ROLES.filter(r=>r.id!=='counter').map(r=>`<button data-act="join" data-role="${r.id}">${esc(r.label)}</button>`).join('')}</div>
+      <div class="roles">${ROLES.filter(r=>r.id!=='counter'&&!r.hidden).map(r=>`<button data-act="join" data-role="${r.id}">${esc(r.label)}</button>`).join('')}</div>
     </div>
     <p class="hint">연습할 때는 주소 끝에 <b>&amp;local=1</b>을 붙이면 같은 브라우저 탭끼리만 연결돼요.</p>
   </div></div>`;
@@ -1794,7 +1831,7 @@ function renderCounter(){
     const issued=S.orders.filter(o=>o.no&&o.status!=='cancel'&&!isDeliver(o)).sort((a,b)=>b.paidAt-a.paidAt).slice(0,8);
     body=`<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
       <div class="col" style="grid-column:1/-1">${nextTicketHTML()}</div>
-      <div class="col"><h2>손님 키오스크 실시간</h2><div class="live">${liveCard('kiosk-1')}${liveCard('kiosk-2')}</div>
+      <div class="col"><h2>손님 키오스크 실시간</h2><div class="live">${liveCard('kiosk-1')}${S.kiosks['kiosk-2']?liveCard('kiosk-2'):''}</div>
         <h2 style="margin-top:18px">방금 나간 번호표</h2>${issued.length?`<div class="issued">${issued.map(o=>`<span class="kind ${o.kind}" style="font-size:16px;padding:8px 12px">${orderLabel(o)}</span>`).join('')}</div>`:'<div class="empty">아직 없어요</div>'}
       </div>
       <div class="col"><h2>결제 대기 <span class="c">${pend.length}건</span></h2><div class="stack">${pend.length?pend.sort((a,b)=>a.createdAt-b.createdAt).map(o=>`
@@ -1812,9 +1849,9 @@ function renderCounter(){
   }
   else if(C.tab==='devices'){
     body=`${DEMO?'<p class="hint" style="margin:0 0 14px"><b>미리보기에서는 기기를 연결하지 않아요.</b> 실제로 쓸 때는 웹 주소로 연 계산대에서 이 링크와 QR이 만들어져요.</p>':''}<p class="hint" style="margin:0 0 14px">각 기기에서 QR을 찍거나 링크를 열면 이 계산대에 연결돼요. 방 코드 <b>${ROOM}</b> · ${FB.on?'기록은 서버에 있어서 계산대 화면을 닫아도 다른 기기는 계속 돌아가요':'계산대 화면을 닫으면 모든 기기 연결이 끊겨요'}.</p>
-      <div class="grid2">${ROLES.filter(r=>r.id!=='counter').map(r=>{const on=FB.on?!!(FB.devices[r.id]&&FB.devices[r.id].online):Date.now()-(Net.seen[r.id]||0)<15000;const url=linkFor(r.id);return `
+      <div class="grid2">${ROLES.filter(r=>r.id!=='counter'&&!r.hidden).map(r=>{const on=FB.on?!!(FB.devices[r.id]&&FB.devices[r.id].online):Date.now()-(Net.seen[r.id]||0)<15000;const url=linkFor(r.id);return `
         <div class="card dev"><div class="qr">${qrSVG(url)}</div><div><h3>${esc(r.label)}</h3><div class="meta"><span class="dot ${on?'on':''}"></span>${on?'연결됨':'연결 안 됨'}</div><div class="url">${esc(url)}</div></div>
-          <button class="btn line sm" data-act="copy" data-url="${esc(url)}">링크 복사</button></div>`}).join('')}</div>`;
+          <button class="btn line sm" data-act="copy" data-url="${esc(url)}">링크 복사</button></div>`}).join('')}</div>`+adminCardHTML();
   }
   else if(C.tab==='settings'){
     body=`<div class="grid2">
@@ -2272,6 +2309,86 @@ function backupCard(){
 }
 function candBanner(){return CAND?`<div class="shift soon" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span><b>${SHORT[CAND.from]||'다른 기기'}</b>에 지금보다 주문이 ${CAND.s.orders.length-S.orders.length}건 더 많은 기록이 있어요. 계산대가 꺼졌다 켜진 거라면 가져오세요.</span><button class="btn sm" data-act="bk-cand">가져오기</button><button class="btn line sm" data-act="bk-cand-x">무시</button></div>`:''}
 
+/* ═════════ 관리자 채널 (주인만 · 보기 전용) ═════════
+   - 방 코드 + 관리자 비밀번호가 있어야 열려요. 비밀번호는 계산대 '기기 연결' 탭에서 처음 한 번 정해요.
+   - 이 화면은 서버에 아무것도 쓰지 않아요 (직원 등록·연결 표시도 안 함) → 다른 기기 목록에 안 보여요. */
+async function sha256hex(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const admHash=pw=>sha256hex('gaon-admin|'+ROOM+'|'+pw);
+const ADM={err:'',busy:false};
+const admKey=()=>'gaon-admin-'+ROOM;
+function admOk(){return DEMO||(S&&S.settings.adminHash&&store.get(admKey())===S.settings.adminHash)}
+// 계산대 '기기 연결' 탭 맨 아래: 관리자 채널 링크 (비밀번호를 넣어야 보임)
+function adminCardHTML(){
+  const has=!!S.settings.adminHash;
+  if(!C.admOpen)return `<div class="card adm-gate"><div><h3>관리자 채널</h3><p class="meta">주인만 쓰는 실시간 현황 화면이에요.</p></div><button class="btn line sm" data-act="adm-open">열기</button></div>`;
+  if(!C.admShow)return `<div class="card adm-gate col"><h3>관리자 채널 · ${has?'비밀번호 넣기':'비밀번호 처음 정하기'}</h3>
+    <p class="meta">${has?'정해 둔 관리자 비밀번호를 넣으면 링크와 QR이 보여요.':'숫자·글자 6자 이상. 이 방에서 계속 써요. 다른 친구에게 알려 주지 마세요.'}</p>
+    <div class="setrow"><input class="inp" id="admpw" type="password" autocomplete="off" placeholder="관리자 비밀번호" style="max-width:none;text-align:left"><button class="btn sm" data-act="adm-pw">${has?'확인':'정하기'}</button><button class="btn line sm" data-act="adm-close">닫기</button></div>
+    ${ADM.err?`<p class="hint" style="color:#c9341c">${esc(ADM.err)}</p>`:''}</div>`;
+  const url=linkFor('admin');
+  return `<div class="card dev adm-gate"><div class="qr">${qrSVG(url)}</div><div><h3>관리자 채널 (나만)</h3><div class="meta">내 폰으로 찍고, 처음 한 번 같은 비밀번호를 넣어요. 다른 기기 목록에는 안 떠요.</div><div class="url">${esc(url)}</div></div>
+    <div class="acts"><button class="btn line sm" data-act="copy" data-url="${esc(url)}">링크 복사</button><button class="btn line sm" data-act="adm-close">가리기</button></div></div>`;
+}
+ACT['adm-open']=()=>{C.admOpen=true;C.admShow=false;ADM.err='';render()};
+ACT['adm-close']=()=>{C.admOpen=false;C.admShow=false;ADM.err='';render()};
+ACT['adm-pw']=async()=>{const el=$('#admpw');const pw=el?el.value:'';if(el)el.blur();
+  if(!S.settings.adminHash){if(pw.length<6){ADM.err='6자 이상으로 정해 주세요';return render()}const h=await admHash(pw);send({type:'settings',patch:{adminHash:h}});C.admShow=true;ADM.err='';toast('관리자 비밀번호를 정했어요');return render()}
+  const h=await admHash(pw);if(h!==S.settings.adminHash){ADM.err='비밀번호가 달라요';return render()}C.admShow=true;ADM.err='';render()};
+// 관리자 화면에서 비밀번호 확인 (이 폰에 기억)
+ACT['adm-login']=async()=>{const el=$('#admlogin');const pw=el?el.value:'';if(el)el.blur();const h=await admHash(pw);if(S&&h===S.settings.adminHash){store.set(admKey(),h);ADM.err=''}else ADM.err='비밀번호가 달라요';render()};
+ACT['adm-logout']=()=>{store.set(admKey(),'');render()};
+const ago=t=>{if(!t)return '';const m=Math.floor((Date.now()-t)/60000);return m<1?'방금':m+'분'};
+function renderAdmin(){
+  if(!admOk()){
+    app.innerHTML=`<div class="setup"><div class="box"><h1>관리자 채널</h1>${S.settings.adminHash?`<p>관리자 비밀번호를 넣어 주세요. 이 폰에 기억돼요.</p>
+      <div class="setrow"><input class="inp" id="admlogin" type="password" autocomplete="off" placeholder="관리자 비밀번호" style="max-width:none;text-align:left"><button class="btn sm" data-act="adm-login">열기</button></div>
+      ${ADM.err?`<p class="hint" style="color:#c9341c">${esc(ADM.err)}</p>`:''}`:'<p>아직 관리자 비밀번호가 없어요. 계산대 <b>기기 연결</b> 탭 맨 아래 <b>관리자 채널</b>에서 먼저 정해 주세요.</p>'}</div></div>`;
+    return;
+  }
+  const O=S.orders,now=Date.now();
+  const pend=O.filter(o=>o.status==='pending'||o.status==='paying').sort((a,b)=>a.createdAt-b.createdAt);
+  const making=O.filter(o=>o.kind==='cafe'&&o.status==='making').sort((a,b)=>a.paidAt-b.paidAt);
+  const ready=O.filter(o=>o.no&&o.status==='ready').sort((a,b)=>(a.callAt||a.readyAt)-(b.callAt||b.readyAt));
+  const fl=O.filter(o=>o.kind==='flower'&&o.no&&o.status!=='cancel');
+  const t=salesTable();
+  const cups=O.filter(o=>o.kind==='cafe'&&o.no&&o.status!=='cancel').reduce((a,o)=>a+o.items.reduce((x,l)=>x+l.qty,0),0);
+  const roses=fl.reduce((a,o)=>a+(o.flower.qty||1),0);
+  const late=(t0,min)=>t0&&now-t0>min*60000;
+  const kpi=(n,l,warn)=>`<div class="ak ${warn?'warn':''}"><b>${n}</b><span>${l}</span></div>`;
+  // 기기 연결 상태
+  const devs=ROLES.filter(r=>r.id!=='admin'&&(!r.hidden||(FB.devices[r.id]&&FB.devices[r.id].online))).map(r=>{const on=DEMO?true:r.id===ROLE?true:FB.on?!!(FB.devices[r.id]&&FB.devices[r.id].online):now-(Net.seen[r.id]||0)<15000;return `<span class="ad ${on?'on':''}"><i></i>${SHORT[r.id]||esc(r.label)}</span>`}).join('');
+  const cupTxt=(o,menus)=>o.items.filter(l=>!menus||menus.includes(l.menu)).map(l=>`<span class="${l.done?'dn':''}">${menuOf(l.menu).name}${l.add?' +'+(ADDON[l.menu]?.name||'토핑'):''} ×${l.qty}</span>`).join('');
+  const scr=(title,role,body,extra='')=>{const on=DEMO||(FB.on?!!(FB.devices[role]&&FB.devices[role].online):now-(Net.seen[role]||0)<15000)||role===null;return `<section class="as"><header><b>${title}</b>${role===null?'':`<span class="ad ${on?'on':''}"><i></i>${on?'켜짐':'꺼짐'}</span>`}${extra}</header><div class="as-b">${body}</div></section>`};
+  const empty=t=>`<p class="as-e">${t}</p>`;
+  const kioskBody=liveCard('kiosk-1');
+  const counterBody=`<div class="as-row"><span>다음 번호표</span><b class="big">${S.seq.cafe+1}</b></div>${pend.length?pend.map(o=>`<div class="as-o ${late(o.createdAt,3)?'warn':''}"><span class="kind ${o.kind}">${o.kind==='cafe'?'카페':'꽃'}</span><span class="tx">${o.kind==='cafe'?cupTxt(o):flowerLine(o)}</span><span class="am">${o.total?won(o.total):''}</span><em>${ago(o.createdAt)}</em></div>`).join(''):empty('결제 기다리는 주문 없음')}`;
+  const barBody=b=>{const B=BARS[b];const mine=making.filter(o=>o.items.some(l=>B.menus.includes(l.menu)&&!l.done));const left=mine.reduce((a,o)=>a+o.items.filter(l=>B.menus.includes(l.menu)&&!l.done).reduce((x,l)=>x+l.qty,0),0);
+    return `<div class="as-row"><span>남은 잔</span><b class="big">${left}</b></div>${mine.length?mine.map(o=>`<div class="as-o ${late(o.paidAt,8)?'warn':''}"><b class="no">${o.no}</b><span class="tx">${cupTxt(o,B.menus)}</span><em>${ago(o.paidAt)}</em></div>`).join(''):empty('만들 음료 없음')}${S.settings.soldout&&B.menus.some(m=>S.settings.soldout[m])?`<p class="as-e warn">품절: ${B.menus.filter(m=>S.settings.soldout[m]).map(m=>menuOf(m).name).join(', ')}</p>`:''}`};
+  const flBody=g=>{const mine=fl.filter(o=>o.flower.way!=='pickup'&&inGrade(o,g));const c=st=>mine.filter(o=>o.status===st).reduce((a,o)=>a+(o.flower.qty||1),0);
+    return `<div class="as-tri"><div><b>${c('prep')}</b><span>준비</span></div><div><b>${c('going')}</b><span>배달 중</span></div><div><b>${c('done')}</b><span>전달</span></div></div>${mine.filter(o=>o.status==='prep').slice(0,6).map(o=>`<div class="as-o"><b class="no">${o.no}</b><span class="tx">${flowerLine(o)}</span><em>${o.round!=null&&S.settings.rounds[o.round]?S.settings.rounds[o.round]:''}</em></div>`).join('')}`};
+  const pk=fl.filter(o=>o.flower.way==='pickup'&&(o.status==='prep'||o.status==='ready'));
+  const pickBody=pk.length?pk.map(o=>`<div class="as-o ${o.status==='ready'&&late(o.callAt||o.readyAt,5)?'warn':''}"><b class="no">${o.no}</b><span class="tx">${flowerLine(o)}</span><em>${o.status==='ready'?'호출 '+ago(o.callAt||o.readyAt):'포장 중'}</em></div>`).join(''):empty('가져갈 꽃 없음');
+  const bmk=O.filter(o=>o.no&&((o.kind==='cafe'&&o.status==='making')||(o.kind==='flower'&&o.flower.way==='pickup'&&o.status==='prep')));
+  const boardBody=`<div class="as-bd"><div><small>준비 중</small><p>${bmk.map(o=>`<span>${o.no}</span>`).join('')||'—'}</p></div><div class="r"><small>준비 완료</small><p>${ready.map(o=>`<span class="${late(o.callAt||o.readyAt,5)?'warn':''}">${o.no}</span>`).join('')||'—'}</p></div></div>`;
+  const msgs=(S.msgs||[]).slice(-8).reverse();
+  const recent=O.filter(o=>o.status!=='pending').sort((a,b)=>(b.paidAt||b.createdAt)-(a.paidAt||a.createdAt)).slice(0,10);
+  app.innerHTML=`<div class="s adm">${staffTop('관리자','실시간 · 보기 전용',DEMO?'':'<button class="btn line sm" data-act="adm-logout">잠그기</button>')}
+    <div class="ak-row">${kpi(won(t.money),'매출 (결제된 것)')}${kpi(t.count,'주문')}${kpi(cups,'음료 잔')}${kpi(roses+' / '+S.settings.flowerStock,'꽃 송이')}${kpi(pend.length,'결제 대기',pend.some(o=>late(o.createdAt,3)))}${kpi(making.length,'제조 중',making.some(o=>late(o.paidAt,8)))}${kpi(ready.length,'호출 대기',ready.some(o=>late(o.callAt||o.readyAt,5)))}</div>
+    <div class="ad-row">${devs}</div>
+    <p class="hint adm-h">빨간 칸은 오래 기다리는 주문이에요 (결제 3분 · 제조 8분 · 호출 뒤 5분 넘음). 이 화면은 보기만 해요. 서버에 아무것도 쓰지 않아요.</p>
+    <div class="as-grid">
+      ${scr('손님 키오스크','kiosk-1',kioskBody)}
+      ${scr('계산대','counter',counterBody)}
+      ${[1,2,3].map(b=>scr(BARS[b].name+' 제조','bar-'+b,barBody(b))).join('')}
+      ${scr('꽃 · 1학년 배달','flower-1',flBody(1))}
+      ${scr('꽃 · 2학년 배달','flower-2',flBody(2))}
+      ${scr('꽃 · 직접 가져가기',null,pickBody)}
+      ${scr('전광판','board',boardBody)}
+      ${scr('직원 메시지',null,msgs.length?msgs.map(m=>`<div class="as-m"><small>${SHORT[m.from]||esc(m.from)} → ${SHORT[m.to]||esc(m.to)} · ${hhmm(new Date(m.at))}</small><span>${esc(m.text)}</span></div>`).join(''):empty('메시지 없음'))}
+      ${scr('최근 주문',null,recent.length?recent.map(o=>`<div class="as-o"><b class="no">${o.no||'-'}</b><span class="tx">${o.kind==='cafe'?cupTxt(o):flowerLine(o)}</span><em>${STATUS[o.kind][o.status]||o.status}</em></div>`).join(''):empty('아직 없음'))}
+    </div></div>`;
+}
+
 /* ═════════ 6. 전광판 (빔프로젝터) ═════════ */
 const CALL={q:[],cur:null,t:0};let lastReady=null,audioOn=false;
 function boardNo(o){return `${o.no}`}
@@ -2393,6 +2510,7 @@ function renderInner(){
   if(!DEMO&&(!ROOM||!ROLES.some(r=>r.id===ROLE)))return renderSetup();
   if(ROLE.startsWith('kiosk'))return renderKiosk();
   if(!S){app.innerHTML=`<div class="setup"><div class="box"><h1>${esc(ROLES.find(r=>r.id===ROLE).label)}</h1><p id="net"></p><p>계산대 화면이 켜져 있으면 곧 연결돼요.</p></div></div>`;netBadge();return}
+  if(ROLE==='admin')return renderAdmin();
   if(ROLE==='counter')return renderCounter();
   if(ROLE.startsWith('bar'))return renderBar();
   if(ROLE.startsWith('flower'))return renderFlower();
@@ -2550,7 +2668,7 @@ if(!BLOCKED&&ROOM&&ROLES.some(r=>r.id===ROLE)){
   }
   if(BACKUP_ROLE())setTimeout(()=>snapshot(true),1500);
   if(!IS_HOST)Net.open=false;
-  setInterval(()=>{if((IS_HOST&&(C.tab==='pay'||C.tab==='devices'))||ROLE==='board')render();netBadge()},5000);
+  setInterval(()=>{if((IS_HOST&&ROLE==='counter'&&(C.tab==='pay'||C.tab==='devices'))||ROLE==='board'||ROLE==='admin')render();netBadge()},5000);
 }
 ACT['fd-to']=d=>{FD.to=d.v;render()};
 ACT['fd-sg']=d=>{FD.sg=+d.v;render()};

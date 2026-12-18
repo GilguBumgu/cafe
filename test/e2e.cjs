@@ -265,6 +265,49 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     if (p.no !== seq0 + 1) throw new Error(`이어 쓴 번호 ${p.no} (기대 ${seq0 + 1})`);
   });
 
+  await test('관리자 채널: 비밀번호 정하기 → 링크로 열기 → 모든 역할 현황, 서버에 안 쓰고 기기 목록에 안 뜸, 키오스크 1대', async () => {
+    const cp = C.page;
+    await click(cp, '[data-act=c-tab][data-k=devices]');
+    await cp.waitForSelector('.card.dev');
+    const labels = await cp.$$eval('.card.dev h3', a => a.map(x => x.textContent));
+    if (labels.some(l => /키오스크 2|관리자/.test(l))) throw new Error('기기 목록에 예비 키오스크·관리자가 보임: ' + labels);
+    await click(cp, '[data-act=adm-open]');
+    await cp.fill('#admpw', '123');
+    await click(cp, '[data-act=adm-pw]');
+    await cp.waitForSelector('text=6자 이상으로 정해 주세요');
+    await cp.fill('#admpw', 'bumsoo-2026');
+    await click(cp, '[data-act=adm-pw]');
+    await cp.waitForSelector('.adm-gate .url');
+    const url = await cp.textContent('.adm-gate .url');
+    if (!/role=admin/.test(url)) throw new Error('관리자 링크 이상: ' + url);
+    const staff0 = Object.keys((await H.db(`rooms/${room}/staff`)) || {}).length;
+    const A = await H.device(browser, 'admin', url.trim() + (url.includes('emu=') ? '' : '&emu=1'));
+    await A.page.waitForSelector('#admlogin', { timeout: 15000 });
+    await A.page.fill('#admlogin', 'wrong-pass');
+    await click(A.page, '[data-act=adm-login]');
+    await A.page.waitForSelector('text=비밀번호가 달라요');
+    await A.page.fill('#admlogin', 'bumsoo-2026');
+    await click(A.page, '[data-act=adm-login]');
+    await A.page.waitForSelector('.as-grid .as', { timeout: 8000 });
+    const n = await A.page.$$eval('.as-grid .as', a => a.length);
+    if (n < 10) throw new Error('현황 칸이 모자람: ' + n);
+    // 새 주문이 실시간으로 계산대 칸에 뜨는지
+    const o = await cafeOrder(K1, 'kiosk-1', ['tea']);
+    await A.page.waitForFunction(() => [...document.querySelectorAll('.as')].find(s => s.textContent.includes('계산대'))?.textContent.includes('아이스티'), null, { timeout: 8000 });
+    const staff1 = Object.keys((await H.db(`rooms/${room}/staff`)) || {}).length;
+    const devs = (await H.db(`rooms/${room}/devices`)) || {};
+    if (staff1 !== staff0) throw new Error('관리자가 직원으로 등록됨');
+    if (devs.admin) throw new Error('관리자가 기기 목록에 기록됨');
+    // 다시 열어도 이 폰에서는 비밀번호를 기억
+    await A.page.reload(); await A.page.waitForSelector('.as-grid .as', { timeout: 15000 });
+    await click(cp, '[data-act=c-tab][data-k=pay]');
+    await cp.waitForFunction(() => [...document.querySelectorAll('[data-act=c-khome][data-to=kiosk-1]')].some(b => b.textContent.includes('주문 취소')), null, { timeout: 8000 });
+    await click(cp, '[data-act=c-khome][data-to=kiosk-1]');   // 시험 주문 취소 + 키오스크 처음 화면으로
+    await K1.waitForSelector('[data-act=k-kind][data-kind=cafe]', { timeout: 8000 });
+    await until(async () => (await order(o.id)).status === 'cancel', 6000, '시험 주문 취소');
+    await A.ctx.close();
+  });
+
   await test('메시지 보내기 → 받는 화면 팝업', async () => {
     const B2 = D['bar-2'].page;
     await click(B2, '[data-act=m-open]');
@@ -406,7 +449,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     if (await p.$('#mapz')) throw new Error('지도 창이 안 닫힘');
     // 저작권 · 사진
     const html = await p.content();
-    if (!/© 2026 박범수/.test(await p.textContent('footer.cr'))) throw new Error('저작권 표시 없음');
+    if (!/© 2026 FlowerCafe-Kiosk · Bumsoo Park - All rights reserved\./.test(await p.textContent('footer.cr'))) throw new Error('저작권 표시 없음');
     if (html.includes('data:image/jpeg')) throw new Error('흰 배경 jpeg 사진이 남아 있음');
     // 음성: 숫자를 한글로, 문장마다 끊어서
     await p.goto(H.BASE + '#demo'); await p.waitForSelector('#demobar button');
