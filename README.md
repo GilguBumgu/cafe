@@ -23,7 +23,7 @@
 
 ## 손님 폰 배달 확인 (`?find=1`)
 
-- 인쇄물 QR은 `https://gilgubumgu.github.io/cafe/?find=1` 로 고정돼 있어요. 계산대를 켜면 그 방이 '지금 방'으로 잡혀서 QR이 자동으로 그 방을 봐요.
+- 인쇄물 QR은 `https://flowercafe-gaon.web.app/?find=1` 로 고정돼 있어요. 계산대를 켜면 그 방이 '지금 방'으로 잡혀서 QR이 자동으로 그 방을 봐요.
 - 키오스크 배달 완료 화면의 QR은 방 코드가 들어간 주소라 언제나 그 방을 봐요.
 - 확인 화면에는 받는 사람(학년·반·이름)으로 찾은 상태·회차·송이만 나오고, 보낸 사람은 서버 사본에도 저장하지 않아요.
 - 배달 시간이 바뀌면 `handouts/find-poster.html` 아래쪽 4개 시간을 고친 뒤 다시 인쇄하세요.
@@ -47,10 +47,18 @@
 
 ## 친구용 안내서 (guide.html)
 
-- 주소: `https://gilgubumgu.github.io/cafe/guide.html`
+- 주소: `https://flowercafe-gaon.web.app/guide.html`
 - 이름을 적으면 1·2교시 / 3·4교시 역할과 "설명 보기", "실제로 해 보기" 버튼이 나온다.
 - 명단은 이름 그대로 넣지 않고 `sha256("gaon-cafe-2026|이름")` 앞 16자리만 넣는다. 명단이 바뀌면 이 표(`ROSTER`)만 바꾸면 된다.
 - "실제로 해 보기"는 `index.html?tour=역할#demo`로 열린다. Firebase를 쓰지 않는 미리보기 위에 할 일을 한 단계씩 짚어 준다.
   역할: `kiosk`(미소지기), `counter`, `bar-1`·`bar-2`·`bar-3`, `flower`(꽃 안내), `d1`·`d2`(배달), `board`
 - 안내서 그림은 `guide/*.jpg` (미리보기 화면을 찍은 것).
 - 스크립트를 고치면 `node tools/csp.cjs` (index.html, guide.html 둘 다 갱신).
+
+## 배포 (Firebase Hosting)
+
+- 주소: `https://flowercafe-gaon.web.app` (프로젝트 `gaon-kiosk`, 사이트 `flowercafe-gaon`)
+- `claude/adoring-bell-sk3oe3` 브랜치에 올리면 `.github/workflows/deploy.yml`이 자동 배포한다.
+  저장소 비밀 값 `FIREBASE_SERVICE_ACCOUNT_GAON_KIOSK`가 있어야 하고, 없으면 배포를 건너뛴다.
+- 손으로 배포: `firebase deploy --only hosting` (보안 규칙은 `firebase deploy --only database`)
+- 올라가는 파일은 `firebase.json`의 `hosting.ignore`로 거른다 (test, tools, 문서, 로그는 안 올라감).

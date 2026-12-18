@@ -1,1 +1,3 @@
-{ "projects": { "default": "demo-gaon-kiosk" } }
+{
+  "projects": { "default": "gaon-kiosk" }
+}
