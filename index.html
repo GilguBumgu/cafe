@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-p9654LakVr83WhCLOJF6ADHtjZ0cT7iBHMiz/1V+NrA=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-PbrOtJOa+LjVe6kpua58AnQ+nCtYrgdWTut7i4ATLSs=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.1.3/index.css">
 <meta name="description" content="2026 가온체험전 꽃이 가는 카페 부스 주문 시스템. 손님 키오스크, 계산대, 제조 화면, 꽃배달 화면이 초대 링크로 연결된다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans/GmarketSans.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/DaehwaNanum/DaehwaNanum.css">
 <style>
 :root{
   color-scheme:light;
@@ -782,6 +784,11 @@ body:has(.bd.show) .cr{display:none}
 .as-m{display:flex;flex-direction:column;font-size:14px;padding:6px 9px;border-radius:10px;background:var(--paper)}.as-m small{color:var(--mute);font-weight:700;font-size:12px}
 .as .live,.as .card{box-shadow:none}
 @media(max-width:520px){.adm .ak-row{grid-template-columns:repeat(3,1fr);gap:6px;padding:12px 14px 4px}.ak{padding:9px 10px;border-radius:12px}.ak b{font-size:17px}.ak span{font-size:11px}.ad-row,.adm-h{padding-left:14px;padding-right:14px}.as-grid{padding:12px 14px 24px;grid-template-columns:1fr}}
+:root{--font-title:'Gmarket Sans',Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--font-body:'Daehwa Nanum',Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+/* 글꼴 (12/19 폰트 조합 점수 100/100): 제목·숫자 G마켓 산스 700 + 본문 대화나눔 본문체 400 */
+body{font-family:var(--font-body);font-weight:400}
+h1,h2,h3,.k-top b,.s-top h1,.mitem .nm,.mitem .pr,.k-start strong,.k-start .go,.opt .nm,.amt,.pay .btn.ok strong,.hand small,.hand b,.nk b,.no,.gno,.qty,.n,.clk,.ak b,.as-row .big,.as-tri b,.as-o .no,.as-bd p,.bd h2,.bd-nums,.tot b,#orderBtn,.btn.big,.mz-top b,.rt-n,.tg-n,.tg-t{font-family:var(--font-title)!important;font-weight:700}
+.tk,.tk *{font-family:"nanum-square-round",sans-serif!important}
 </style>
 <div id="demobar"></div>
 <div id="app"><div style="padding:32px;font:16px/1.6 sans-serif;color:#5a6370">불러오는 중이에요. 화면이 그대로면 이 파일을 웹 주소로 올린 뒤 Safari나 Chrome에서 열어 주세요.</div></div>
@@ -1460,7 +1467,7 @@ function demoBar(){
 }
 ACT['d-role']=d=>{ROLE=d.r;if(d.r==='board')BVIEW='setup';H.q='';H.st='all';MSG.open=false;MSG.pop=null;VPANEL=false;F.grade=null;F.sel.clear();K.touch=Date.now();window.scrollTo(0,0);render()};
 ACT['d-sample']=()=>{
-  const mk=o=>{const id=uid();apply({type:'place',order:{id,total:0,items:[],...o}},'kiosk-2');return id};
+  const mk=o=>{const id=uid();apply({type:'place',order:{id,total:0,items:[],...o}},'kiosk-1');return id};
   const P=S.settings.prices;
   const cafe=(lines,cname='')=>{const items=lines.map(([menu,qty,add])=>({menu,qty,...(add?{add:true}:{}),done:false}));return mk({kind:'cafe',items,total:totalOf(items,P),cname})};
   const flower=(opt,sid,name,from='',qty=1)=>mk({kind:'flower',total:P[opt]*qty,flower:{opt,qty,way:'deliver',to:'student',sid,name,grade:+sid[0],cls:+sid[1],anon:!from,from}});
@@ -2600,7 +2607,7 @@ TOURS.d1.steps=dSteps(1);TOURS.d2.steps=dSteps(2);
 function tourSetup(key,def){
   S=demoState();S.kiosks={};S.msgs=[];kReset();
   const P=S.settings.prices;
-  const mk=o=>{const id=uid();apply({type:'place',order:{id,total:0,items:[],...o}},'kiosk-2');return id};
+  const mk=o=>{const id=uid();apply({type:'place',order:{id,total:0,items:[],...o}},'kiosk-1');return id};
   const cafe=(lines,cname='')=>{const items=lines.map(([menu,qty,add])=>({menu,qty,...(add?{add:true}:{}),done:false}));return mk({kind:'cafe',items,total:totalOf(items,P),cname})};
   const dl=(opt,sid,name,from='',qty=1)=>mk({kind:'flower',total:P[opt]*qty,flower:{opt,qty,way:'deliver',to:'student',sid,name,grade:+sid[0],cls:+sid[1],anon:!from,from}});
   const tch=(opt,name)=>mk({kind:'flower',total:P[opt],flower:{opt,qty:1,way:'deliver',to:'teacher',sid:'',name,grade:0,cls:0,anon:true,from:''}});
