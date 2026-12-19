@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-j52ENdo4B7KFJVsLtYHsMACaKBy+0o0mSgUgwcerlps=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-+QW/ICH+M2jUb7xx1pda6itjjHjaNtG6o8H6sZghmeg=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -790,13 +790,17 @@ body{font-family:var(--font-body);font-weight:400}
 h1,h2,h3,.k-top b,.s-top h1,.mitem .nm,.mitem .pr,.k-start strong,.k-start .go,.opt .nm,.amt,.pay .btn.ok strong,.hand small,.hand b,.nk b,.no,.gno,.qty,.n,.clk,.ak b,.as-row .big,.as-tri b,.as-o .no,.as-bd p,.bd h2,.bd-nums,.tot b,#orderBtn,.btn.big,.mz-top b,.rt-n,.tg-n,.tg-t{font-family:var(--font-title)!important;font-weight:700}
 .tk,.tk *{font-family:"nanum-square-round",sans-serif!important}
 /* 손님 키오스크 번호 부르기 (전광판 대신) */
-#call.kcall{background:rgba(0,0,0,.92);cursor:pointer;z-index:300}
-#call.kcall .ct{order:0;color:#fff;font-family:var(--font-title);font-size:clamp(30px,6vh,64px)}
-#call.kcall .cn{font-family:var(--font-title);font-weight:700;color:#4da3ff}
-#call.kcall .cn small{font-size:.32em;vertical-align:baseline;margin-left:.08em;color:#fff}
-#call.kcall .cs{color:#fff;font-size:clamp(20px,3.4vh,36px);font-weight:700}
-#call.kcall.fl .cn{color:#ff6fa0}
-#call.kcall .cx{margin-top:2vh;font-size:15px;color:#8e8e93}
+#call.pcall{background:rgba(0,0,0,.55);z-index:280;padding:20px}
+#call.pcall .pc-box{background:#fff;color:#1d1d1f;border-radius:28px;padding:28px 32px;max-width:520px;width:100%;display:grid;gap:14px;justify-items:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .3s ease}
+#call.pcall .pc-t{font-family:var(--font-title);font-weight:700;font-size:clamp(22px,3.4vh,30px)}
+#call.pcall .pc-t b{color:#d70015}
+#call.pcall .pc-tk{border:3px dashed #1d1d1f;border-radius:18px;padding:10px 40px 14px;display:grid;justify-items:center;background:#fffdf5}
+#call.pcall .pc-tk span{font-size:15px;color:#6e6e73;font-weight:700}
+#call.pcall .pc-tk b{font-family:var(--font-title);font-weight:700;font-size:clamp(90px,18vh,160px);line-height:1;color:#0066cc}
+#call.pcall.fl .pc-tk b{color:#d6336c}
+#call.pcall .pc-say{font-size:clamp(20px,3vh,26px);font-weight:700;background:#fff3b0;border-radius:12px;padding:8px 14px}
+#call.pcall .pc-s{font-size:15px;color:#6e6e73}
+#call.pcall .pc-ok{min-width:220px;font-size:20px}
 </style>
 <div id="demobar"></div>
 <div id="app"><div style="padding:32px;font:16px/1.6 sans-serif;color:#5a6370">불러오는 중이에요. 화면이 그대로면 이 파일을 웹 주소로 올린 뒤 Safari나 Chrome에서 열어 주세요.</div></div>
@@ -1472,7 +1476,7 @@ function demoBar(){
   const tabs=[['kiosk-1','손님 키오스크',0],['counter','계산대',pend],['bar-1','아이스티 제조',barLeft(1)],['bar-2','아이스초코 제조',barLeft(2)],['bar-3','에이드 제조',barLeft(3)],['flower-1','꽃 1',fl(1)],['flower-2','꽃 2',fl(2)],...(Q.get('admin')?[['admin','관리자',0]]:[])];
   b.innerHTML=`<span class="lb">미리보기</span>${tabs.map(([r,l,n])=>`<button class="${ROLE===r?'on':''}" data-act="d-role" data-r="${r}">${l}${n?`<span class="n">${n}</span>`:''}</button>`).join('')}<span class="sp"></span><button class="lk" data-act="d-sample">샘플 주문 넣기</button><button class="lk" data-act="d-reset">처음부터</button>`;
 }
-ACT['d-role']=d=>{ROLE=d.r;H.q='';H.st='all';MSG.open=false;MSG.pop=null;VPANEL=false;F.grade=null;F.sel.clear();K.touch=Date.now();window.scrollTo(0,0);render()};
+ACT['d-role']=d=>{ROLE=d.r;CALL.q=[];if(CALL.cur){CALL.cur=null;showCall()}H.q='';H.st='all';MSG.open=false;MSG.pop=null;VPANEL=false;F.grade=null;F.sel.clear();K.touch=Date.now();window.scrollTo(0,0);render()};
 ACT['d-sample']=()=>{
   const mk=o=>{const id=uid();apply({type:'place',order:{id,total:0,items:[],...o}},'kiosk-1');return id};
   const P=S.settings.prices;
@@ -1603,7 +1607,7 @@ function renderKiosk(){
       <div class="fset">
         <div class="frow"><div><b>몇 송이 살까요?</b><span class="hint">한 번에 ${max}송이까지 · 남은 꽃 ${left}송이</span></div>
           <span class="stepper big"><button data-act="k-fq" data-d="-1" aria-label="빼기" ${K.fqty<=1?'disabled':''}>−</button><b data-pop="fq=${K.fqty}">${K.fqty}</b><button data-act="k-fq" data-d="1" aria-label="더하기" ${K.fqty>=max?'disabled':''}>+</button></span></div>
-        <div class="frow"><div><b>어떻게 받을까요?</b><span class="hint">${K.fway==='deliver'?'원하는 사람에게 담당 학생이 익명으로 전해 드려요':K.fway==='pickup'?'번호표를 받고, 키오스크 화면에 번호가 뜨면 꽃 판매 구역에서 받아 가요':'하나를 골라 주세요'}</span></div>
+        <div class="frow"><div><b>어떻게 받을까요?</b><span class="hint">${K.fway==='deliver'?'원하는 사람에게 담당 학생이 익명으로 전해 드려요':K.fway==='pickup'?'번호표를 받고, 번호를 부르면 꽃 판매 구역에서 받아 가요':'하나를 골라 주세요'}</span></div>
           <div class="toggle way"><button class="${K.fway==='pickup'?'on':''}" data-act="k-fway" data-v="pickup">직접 가져가기</button><button class="${K.fway==='deliver'?'on':''}" data-act="k-fway" data-v="deliver">대신 전해 주기</button></div></div>
       </div>`,
       `<button class="btn line" data-act="k-home">이전</button><span class="sp"></span>${K.fopt?`<span class="bsum">${K.fqty}송이 · <b>${price?won(price*K.fqty):'가격 미정'}</b></span>`:''}<button class="btn big flower" data-act="k-next" data-from="fopt" ${K.fopt&&K.fway?'':'disabled'}>다음</button>`);
@@ -1699,7 +1703,7 @@ function renderKiosk(){
         <div class="done-kind">주문 번호</div>
         <div class="done-no">${o?.no??''}</div>
         ${f2?`<div class="guide big">${LETTER_GUIDE}</div>`:''}
-        <div class="say" style="font-size:22px">${cafe?'이 화면에 번호가 크게 뜨면 받아 가세요':pick?'이 화면에 번호가 크게 뜨면 꽃 판매 구역에서 받아 가세요':(+o.round+1)+'회차('+esc(S.settings.rounds[o.round])+' 쉬는 시간)에 익명으로 전해 드려요'}</div>
+        <div class="say" style="font-size:22px">${cafe?'번호를 부르면 음료 받는 곳에서 받아 가세요':pick?'번호를 부르면 꽃 판매 구역에서 받아 가세요':(+o.round+1)+'회차('+esc(S.settings.rounds[o.round])+' 쉬는 시간)에 익명으로 전해 드려요'}</div>
         <p class="hint">같은 번호가 적힌 번호표를 받아 주세요 · 5초 뒤 처음 화면으로 돌아가요</p>
       </div></div></div>`;
   }
@@ -1989,7 +1993,7 @@ ACT['copy']=d=>{navigator.clipboard?.writeText(d.url).then(()=>toast('링크를 
 ACT['c-pk']=d=>{C.printKind=d.k;if(d.k==='cafe'){C.printFrom=1;C.printTo=48}else{C.printFrom=101;C.printTo=170}render()};
 ACT['in:pf']=el=>C.printFrom=Math.max(1,+el.value||1);
 ACT['in:pt']=el=>C.printTo=Math.max(1,+el.value||1);
-function ticketHTML(k,i){return `<div class="tk cafe"><div class="tk-h"><span>꽃이 가는 카페</span><em>음료 · 꽃</em></div><b>${i}</b><div class="tk-f">키오스크 화면에 이 번호가 뜨면 받아 가세요</div><i>2026 가온체험전</i></div>`}
+function ticketHTML(k,i){return `<div class="tk cafe"><div class="tk-h"><span>꽃이 가는 카페</span><em>음료 · 꽃</em></div><b>${i}</b><div class="tk-f">번호를 부르면 받아 가세요</div><i>2026 가온체험전</i></div>`}
 ACT['c-print']=()=>{
   const k=C.printKind,from=Math.min(C.printFrom,C.printTo),to=Math.max(C.printFrom,C.printTo);
   let h='';for(let i=from;i<=to;i++)h+=ticketHTML(k,i);
@@ -2013,11 +2017,11 @@ function renderBar(){
   app.innerHTML=`${msgHTML()}<div class="s">${staffTop(B.name+' 제조','',`${viewToggle()}<span class="badge">남은 ${mineLeft}잔</span>${soldBtns}`)}
     <div class="s-body"><div class="cols" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
       <div class="col"><h2>만드는 중 <span class="c">${making.length}건 · 내 메뉴가 든 주문은 굵은 테두리</span></h2><div class="stack" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${making.map(card).join('')||'<div class="empty">들어온 주문이 없어요</div>'}</div></div>
-      <div class="col"><h2>호출 대기 <span class="c">${ready.length}건</span></h2><div class="stack">${ready.map(o=>`<div class="card" data-k="r${o.id}"><div class="hd"><span class="no">${o.no}</span><span class="meta">${o.cname?esc(o.cname):''}</span></div>${itemsHTML(o)}<div class="acts"><button class="btn sm" data-act="b-pick" data-id="${o.id}">수령 완료</button>${o.calls?`<span class="meta">자동으로 ${o.calls}번 다시 불렀어요</span>`:''}</div></div>`).join('')||'<div class="empty">없어요</div>'}</div></div>
+      <div class="col"><h2>호출 대기 <span class="c">${ready.length}건</span></h2><div class="stack">${ready.map(o=>`<div class="card" data-k="r${o.id}"><div class="hd"><span class="no">${o.no}</span><span class="meta">${o.cname?esc(o.cname):''}</span></div>${itemsHTML(o)}<div class="acts"><button class="btn sm" data-act="b-pick" data-id="${o.id}">수령 완료</button>${o.calls?`<span class="meta">다시 부르기 ${o.calls}번</span>`:''}</div></div>`).join('')||'<div class="empty">없어요</div>'}</div></div>
     </div></div></div>`;
   netBadge();
 }
-ACT['b-done']=d=>send({type:'itemDone',id:d.id,bar:+ROLE.split('-')[1],done:d.v==='1'});
+ACT['b-done']=d=>{const o=S.orders.find(x=>x.id===d.id),my=BARS[+ROLE.split('-')[1]];if(d.v==='1'&&o&&my&&o.items.every(l=>l.done||my.menus.includes(l.menu)))MINE[d.id]=1;send({type:'itemDone',id:d.id,bar:+ROLE.split('-')[1],done:d.v==='1'})};
 ACT['b-pick']=d=>send({type:'pickup',id:d.id});
 
 
@@ -2065,7 +2069,7 @@ function renderFlower(){
       <h2 class="blk" style="margin-top:30px">직접 가져가기</h2>
       <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
         <div class="col"><h2>포장 중 <span class="c">${pPrep.length}건</span></h2><div class="stack">${pPrep.map(o=>pcard(o,'prep')).join('')||'<div class="empty">포장할 꽃이 없어요</div>'}</div></div>
-        <div class="col"><h2>수령 대기 <span class="c">${pReady.length}건 · 키오스크가 번호를 불렀어요</span></h2><div class="stack">${pReady.map(o=>pcard(o,'ready')).join('')||'<div class="empty">없어요</div>'}</div></div>
+        <div class="col"><h2>수령 대기 <span class="c">${pReady.length}건 · 번호를 불러 주세요</span></h2><div class="stack">${pReady.map(o=>pcard(o,'ready')).join('')||'<div class="empty">없어요</div>'}</div></div>
       </div></div></div>`;
   netBadge();
 }
@@ -2151,7 +2155,7 @@ function routeHTML(list,title){
     <p class="hint" style="margin:0 0 10px">${M.booth}층 ${M.boothRoom}반 자리 부스에서 출발해, 계단 오르내림까지 따져서 가장 짧게 도는 순서예요</p>
     <div class="rt-wrap"><div class="rt-list">${steps.join('')}${tHTML}</div><div class="rt-maps">${maps}</div></div></div>`;
 }
-ACT['f-ready']=d=>send({type:'fready',id:d.id});
+ACT['f-ready']=d=>{MINE[d.id]=1;send({type:'fready',id:d.id})};
 // 배달 지도 크게 보기: 화면 전체에 띄우고 두 손가락으로 벌리거나 +/− 버튼으로 확대, 끌어서 이동
 // 화면이 다시 그려져도 닫히지 않도록 #app 밖(body)에 붙여요
 ACT['map-zoom']=(d,el)=>{
@@ -2384,7 +2388,7 @@ function renderAdmin(){
   app.innerHTML=`<div class="s adm">${staffTop('관리자','실시간 · 보기 전용'+(teamNow()?' · 지금 '+teamNow():''),DEMO?'':'<button class="btn line sm" data-act="adm-logout">잠그기</button>')}
     <div class="ak-row">${kpi(won(t.money),'매출 (결제된 것)')}${kpi(t.count,'주문')}${kpi(cups,'음료 잔')}${kpi(roses+' / '+S.settings.flowerStock,'꽃 송이')}${kpi(pend.length,'결제 대기',pend.some(o=>late(o.createdAt,3)))}${kpi(making.length,'제조 중',making.some(o=>late(o.paidAt,8)))}${kpi(ready.length,'호출 대기',ready.some(o=>late(o.callAt||o.readyAt,5)))}</div>
     <div class="ad-row">${devs}</div>
-    <p class="hint adm-h">빨간 칸은 오래 기다리는 주문이에요 (결제 3분 · 제조 8분 · 부른 뒤 5분 넘음, 5분마다 키오스크가 다시 불러요). 이 화면은 보기만 해요. 서버에 아무것도 쓰지 않아요.</p>
+    <p class="hint adm-h">빨간 칸은 오래 기다리는 주문이에요 (결제 3분 · 제조 8분 · 부른 뒤 5분 넘음, 5분마다 직원 화면에 다시 불러 달라고 떠요). 이 화면은 보기만 해요. 서버에 아무것도 쓰지 않아요.</p>
     <div class="as-grid">
       ${scr('손님 키오스크','kiosk-1',kioskBody)}
       ${scr('계산대','counter',counterBody)}
@@ -2430,33 +2434,36 @@ ACT['v-open']=()=>{VPANEL=true;render()};
 ACT['v-close']=()=>{VPANEL=false;render()};
 ACT['v-pick']=d=>{VO.engine=d.e;if(d.e==='claude')VO.cv=d.v;else VO.dv=d.v;store.set('gaon-voice',VO);audioOn=true;speak(callName(12)+'. 주문하신 음료가 나왔어요');render()};
 ACT['in:vrate']=el=>{VO.rate=+el.value;store.set('gaon-voice',VO);const b=el.nextElementSibling;if(b)b.textContent=VO.rate.toFixed(2)};
-// 번호 부르기: 음료·꽃이 준비되면 손님 키오스크에 번호가 크게 떴다가 사라지고 소리로 불러요 (전광판 없음)
-const RECALL_MS=(EMU&&+Q.get('recallsec')>0?+Q.get('recallsec')*1000:5*60000),RECALL_MAX=3,CALL_SHOW_MS=6000;
-const isCaller=()=>ROLE==='kiosk-1'||(DEMO&&ROLE.startsWith('kiosk'));
+// 번호 부르기: 사람이 불러요. 완료를 누른 직원 화면에 번호표와 "불러 주세요" 창이 떠요 (키오스크·전광판은 안 부름)
+const RECALL_MS=(EMU&&+Q.get('recallsec')>0?+Q.get('recallsec')*1000:5*60000),RECALL_MAX=3;
+const MINE={};// 이 기기에서 마지막 완료를 누른 주문 → 이 기기가 부를 차례
+const relevant=o=>o.kind==='cafe'?ROLE.startsWith('bar-')&&o.items.some(l=>BARS[+ROLE.split('-')[1]].menus.includes(l.menu)):ROLE.startsWith('flower-')&&o.flower&&o.flower.way==='pickup';
 function checkCalls(){
   const ready=S.orders.filter(o=>o.status==='ready'&&o.no);const ids=new Map(ready.map(o=>[o.id,o.calls||0]));
+  CALL.q=CALL.q.filter(c=>ids.has(c.id));if(CALL.cur&&!ids.has(CALL.cur.id)){CALL.cur=null;showCall();setTimeout(nextCall,300)}
   if(lastReady===null){lastReady=ids;return}
   const fresh=ready.filter(o=>!lastReady.has(o.id)||lastReady.get(o.id)<(o.calls||0));lastReady=ids;
-  if(!fresh.length)return;
-  if(isCaller()){fresh.forEach(o=>CALL.q.push({id:o.id,no:o.no,again:(o.calls||0)>0,text:sayText(o),show:sayText(o,true),kind:o.kind}));nextCall()}
-  else if(DEMO)fresh.forEach(o=>toast('손님 키오스크 · '+sayText(o,true)));
+  fresh.forEach(o=>{const again=(o.calls||0)>0;
+    // 처음: 완료를 누른 그 화면만. 다시 부르기: 그 주문을 맡은 화면 모두
+    if(again?(MINE[o.id]||relevant(o)):MINE[o.id]){CALL.q.push({id:o.id,no:o.no,again,kind:o.kind});nextCall()}
+    else if(DEMO&&ROLE.startsWith('kiosk'))toast((again?'다시 부를 차례 · ':'준비 완료 · ')+o.no+'번 (직원 화면에 "불러 주세요"가 떠요)');
+  });
 }
-function nextCall(){
-  if(CALL.cur||!CALL.q.length)return;
-  CALL.cur=CALL.q.shift();
-  speak(CALL.cur.text);
-  showCall();
-  CALL.t=setTimeout(endCall,CALL_SHOW_MS);
-}
-function endCall(){clearTimeout(CALL.t);CALL.cur=null;showCall();setTimeout(nextCall,400)}
+function nextCall(){if(CALL.cur||!CALL.q.length)return;CALL.cur=CALL.q.shift();showCall()}
+function endCall(){CALL.cur=null;showCall();setTimeout(nextCall,250)}
 function showCall(){
-  let el=$('#call');if(!el){el=document.createElement('div');el.id='call';el.addEventListener('click',endCall);document.body.appendChild(el)}
+  let el=$('#call');if(!el){el=document.createElement('div');el.id='call';el.addEventListener('click',e=>{if(e.target.closest('[data-call-ok]')||e.target===el)endCall()});document.body.appendChild(el)}
   const c=CALL.cur;
-  if(c){el.className='on kcall'+(c.kind==='flower'?' fl':'');el.innerHTML=`<div class="ct">${c.again?'다시 불러요':'준비됐어요'}</div><div class="cn">${c.no}<small>번</small></div><div class="cs">${c.kind==='flower'?'꽃 판매 구역으로 와 주세요':'음료 받는 곳으로 와 주세요'}</div><div class="cx">화면을 누르면 닫혀요</div>`}
+  if(c){const fl=c.kind==='flower';el.className='on pcall'+(fl?' fl':'');
+    el.innerHTML=`<div class="pc-box"><div class="pc-t">${c.again?'5분이 지났어요 · <b>다시</b> 불러 주세요':'다 됐어요 · 번호를 불러 주세요'}</div>
+      <div class="pc-tk"><span>번호표</span><b>${c.no}</b></div>
+      <div class="pc-say">“${c.no}번 고객님, 주문하신 ${fl?'꽃':'음료'} 나왔어요!”</div>
+      <div class="pc-s">손님이 번호표를 보여 주면 건네고 <b>수령 완료</b>를 눌러요</div>
+      <button class="btn pc-ok" data-call-ok>불렀어요</button></div>`}
   else el.className='';
 }
-// 5분 동안 안 가져가면 키오스크가 다시 불러요 (최대 3번). 부르는 기기 하나(키오스크 1)만 보내서 겹치지 않게
-setInterval(()=>{if(!S||!isCaller()||(FB.on&&!Net.open))return;const now=Date.now();
+// 5분 동안 수령 완료가 안 되면 다시 부르라고 알려요 (최대 3번). 알림은 계산대 한 곳만 보내서 겹치지 않게
+setInterval(()=>{if(!S||!(ROLE==='counter'||DEMO)||(FB.on&&!Net.open))return;const now=Date.now();
   S.orders.filter(o=>o.status==='ready'&&o.no&&(o.calls||0)<RECALL_MAX&&now-(o.callAt||o.readyAt||now)>=RECALL_MS).forEach(o=>send({type:'recall',id:o.id}))},15000);
 document.addEventListener('pointerdown',function un(){try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}document.removeEventListener('pointerdown',un)},{passive:true});
 
@@ -2510,7 +2517,7 @@ const TOURS={
     {t:'계산대로 가서 돈 내기',d:'손님에게 "앞 계산대에 현금을 내 주세요"라고 알려 줘요. 체험에서는 파란 버튼을 눌러 <b>계산대 화면</b>으로 가 볼게요.',sel:'.demo-go',done:()=>ROLE==='counter'},
     {t:'계산대가 결제를 확인해요',d:'방금 주문이 <b>결제 대기</b>에 떴어요. <b>현금 받음</b>을 눌러 보세요.',sel:'.card.pay [data-act="c-pay"]',done:tPaid},
     {t:'다시 키오스크로',d:'<b>다음</b>을 누르면 키오스크로 돌아가요. 주문 번호가 떠 있을 거예요.',go:'kiosk-1'},
-    {t:'주문 완료',d:'번호가 나오고 5초 뒤 처음 화면으로 돌아가요. 음료가 다 되면 <b>이 키오스크 화면에 번호가 크게 뜨고 소리로 불러요</b>. 손님은 카페 쪽에서 음료를 받아요.',sel:'.k-main'},
+    {t:'주문 완료',d:'번호가 나오고 5초 뒤 처음 화면으로 돌아가요. 음료가 다 되면 <b>음료 담당이 번호를 직접 불러요</b>. 손님은 번호표를 들고 음료 받는 곳에서 받아요.',sel:'.k-main'},
     {t:'이번엔 꽃 + 손편지',d:'처음 화면에서 <b>꽃</b>을 눌러 보세요.',sel:'.k-start .f',done:()=>K.screen==='fopt'},
     {t:'꽃 고르기',d:'<b>장미 + 손편지</b>를 고르고, 받는 방법은 <b>대신 전해 주기</b>. 그다음 <b>다음</b>을 누르세요.',sel:'.k-main',done:()=>K.screen==='who'},
     {t:'받는 사람 적기',d:'학년·반을 누르고 이름을 적어요. 번호는 몰라도 괜찮아요. 다 적으면 <b>다음</b>.',sel:'.form',done:()=>K.screen==='from'},
@@ -2535,8 +2542,9 @@ const TOURS={
   bar:{role:'bar-1',name:'음료',steps:[
     {t:'만드는 중',d:'결제된 주문이 번호 순서대로 떠요. <b>굵은 테두리</b> 카드에 내가 만들 메뉴가 들어 있어요.',sel:'.card.hl'},
     {t:'토핑 확인',d:'메뉴 옆 <b>노란 표시</b>(+ 망고 추가, + 휘핑+초코시럽 추가)가 있으면 꼭 넣어요.',sel:'.card.hl'},
-    {t:'다 만들면 완료',d:'내 메뉴를 다 만들었으면 <b>완료</b>를 눌러요. 다른 제조 칸까지 다 끝나면 <b>호출 대기</b>로 넘어가고 손님 키오스크가 번호를 크게 띄우고 불러요.',sel:'.card.hl [data-act="b-done"][data-v="1"]',done:()=>tCafe('ready')>0},
-    {t:'음료 건네기',d:'손님이 번호표를 보여 주면 음료를 건네고 <b>수령 완료</b>만 누르면 끝. 5분 동안 안 오면 키오스크가 알아서 다시 불러요.',sel:'[data-act="b-pick"]',done:()=>tCafe('ready')===0},
+    {t:'다 만들면 완료',d:'내 메뉴를 다 만들었으면 <b>완료</b>를 눌러요. 다른 제조 칸까지 다 끝나면 <b>호출 대기</b>로 넘어가요.',sel:'.card.hl [data-act="b-done"][data-v="1"]',done:()=>tCafe('ready')>0},
+    {t:'번호 부르기',d:'마지막으로 완료를 누른 화면에 <b>번호표와 할 말</b>이 떠요. 큰 소리로 "○번 고객님, 주문하신 음료 나왔어요!" 하고 부른 뒤 <b>불렀어요</b>를 누르세요.',sel:'#call .pc-ok',done:()=>!CALL.cur},
+    {t:'음료 건네기',d:'손님이 번호표를 보여 주면 음료를 건네고 <b>수령 완료</b>만 누르면 끝. 5분 동안 안 오면 화면에 <b>다시 불러 주세요</b>가 떠요.',sel:'[data-act="b-pick"]',done:()=>tCafe('ready')===0},
     {t:'재료가 떨어지면',d:'<b>재료 소진 · 품절</b>을 누르면 키오스크에서 그 메뉴를 못 골라요. 다시 채우면 한 번 더 눌러 풀어요.',sel:'[data-act="c-sold"]'},
     {t:'지난 주문 보기',d:'<b>전체 주문</b>을 누르면 지난 주문을 찾아볼 수 있어요.',sel:'[data-act="v-set"]'},
     {t:'메시지',d:'얼음·컵이 모자라면 메시지로 계산대에 알려요.',sel:'.msg-fab'},
@@ -2544,7 +2552,8 @@ const TOURS={
   flower:{role:'flower-1',grade:0,name:'꽃 안내',steps:[
     {t:'꽃 화면',d:'위쪽은 <b>대신 전해 주기</b>(배달), 아래쪽은 <b>직접 가져가기</b>예요. 꽃 안내는 주로 아래를 봐요.',sel:'.s-top'},
     {t:'포장하기',d:'번호와 송이 수를 보고 꽃을 포장해요. 다 되면 <b>포장 완료 · 번호 부르기</b>를 누르세요.',sel:'[data-act="f-ready"]',done:()=>tFl('pickup','ready')>0},
-    {t:'키오스크가 불러요',d:'손님 키오스크에 번호가 크게 뜨고 "N번 고객님, 꽃 판매 구역으로 와 주세요" 하고 불러요. 손님이 번호표를 보여 주면 꽃을 건네고 <b>수령 완료</b>를 누르세요.',sel:'[data-act="f-pick"]',done:()=>tFl('pickup','done')>0||!!F.ask},
+    {t:'번호 부르기',d:'포장 완료를 누르면 <b>번호표와 할 말</b>이 떠요. "○번 고객님, 주문하신 꽃 나왔어요!" 하고 부른 뒤 <b>불렀어요</b>를 누르세요.',sel:'#call .pc-ok',done:()=>!CALL.cur},
+    {t:'꽃 건네기',d:'손님이 번호표를 보여 주면 꽃을 건네고 <b>수령 완료</b>를 누르세요. 5분 동안 안 오면 <b>다시 불러 주세요</b>가 떠요.',sel:'[data-act="f-pick"]',done:()=>tFl('pickup','done')>0||!!F.ask},
     {t:'편지 꽃은 한 번 더',d:'손편지 꽃이면 "편지도 같이 건넸나요?"를 물어봐요. 확인하고 눌러요.',sel:'.lcheck',done:()=>!F.ask},
     {t:'편지 받아 두기',d:'편지 손님은 편지 쓰는 곳에서 다 쓴 편지를 꽃 판매 구역에 내요. 봉투에 <b>받는 사람 이름</b>이 있는지 보고, 그 사람 꽃 옆에 같이 둬요.',sel:'.rc-row'},
     {t:'끝! 꽃 안내가 할 일',d:'① 포장 → 포장 완료 ② 번호표 보고 꽃 건네기 → 수령 완료 ③ 편지 받아 받는 사람 꽃과 짝짓기 ④ 배달 담당에게 꽃 넘기기',end:1}]},

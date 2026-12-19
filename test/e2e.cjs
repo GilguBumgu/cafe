@@ -25,17 +25,15 @@ const text = (p, sel) => p.locator(sel).first().textContent();
   const order = id => H.db(`rooms/${room}/orders/${id}`);
   const latest = async kiosk => (await orders()).filter(o => o.kiosk === kiosk).sort((a, b) => b.createdAt - a.createdAt)[0];
 
-  // 기기 8대 (컨텍스트 8개 · 전광판 없음, 번호는 손님 키오스크가 부름)
-  let C = await H.device(browser, 'counter', L('counter'));
+  // 기기 8대 (컨텍스트 8개 · 전광판 없음, 번호는 직원이 직접 부름). 5분 다시 부르기는 시험에서 6초 (계산대가 보냄)
+  let C = await H.device(browser, 'counter', L('counter') + '&recallsec=6');
   await C.page.waitForSelector('text=기기 0대 연결됨', { timeout: 20000 });
   const D = {};
   for (const r of ['kiosk-1', 'kiosk-2', 'bar-1', 'bar-2', 'bar-3', 'flower-1', 'flower-2'])
     D[r] = await H.device(browser, r, L(r));
   const K1 = D['kiosk-1'].page, K2 = D['kiosk-2'].page;
-  // 키오스크 1이 소리로 부른 문장을 모은다 (5분 다시 부르기는 시험에서 6초로 줄임)
-  await K1.addInitScript(() => { window.__said = []; try { speechSynthesis.speak = u => { if (u.text) window.__said.push(u.text); }; speechSynthesis.cancel = () => {}; } catch (e) {} });
-  await K1.goto(L('kiosk-1') + '&recallsec=6');
-  const said = () => K1.evaluate(() => window.__said.slice());
+  const callNo = pg => pg.evaluate(() => document.querySelector('#call.pcall.on .pc-tk b')?.textContent || '');
+  const callOk = pg => pg.locator('#call.pcall.on [data-call-ok]').click({ timeout: 6000 });
   await test('기기 8대 연결 표시 (devices + onDisconnect)', async () => {
     await C.page.waitForSelector('text=기기 7대 연결됨', { timeout: 20000 });
   });
@@ -107,7 +105,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await setStock(70);
   });
 
-  await test('카페 주문 (아이스초코 + 휘핑·초코시럽) → 결제 → 번호 1 → 제조 1·2·3 완료 → 키오스크가 번호 크게 띄우고 부름 → 6초 뒤 자동 다시 부름 → 수령 완료', async () => {
+  await test('카페 주문 (아이스초코 + 휘핑·초코시럽) → 결제 → 번호 1 → 제조 1·2·3 완료 → 마지막 완료 화면에 번호표·부를 말 → 6초 뒤 "다시 불러 주세요" → 수령 완료', async () => {
     const o = await cafeOrder(K1, 'kiosk-1', ['tea', 'choco+', 'ade']);
     if (o.total !== 1000 + 2000 + 1500) throw new Error('합계 ' + o.total);
     if (!o.items.some(l => l.menu === 'choco' && l.add)) throw new Error('토핑 저장 안 됨');
@@ -120,15 +118,23 @@ const text = (p, sel) => p.locator(sel).first().textContent();
       await pg.locator(`[data-act=b-done][data-id="${o.id}"][data-v="1"]`).click({ timeout: 8000 });
     }
     await until(async () => (await order(o.id)).status === 'ready', 6000, 'ready');
-    await K1.waitForFunction(() => document.querySelector('#call.kcall .cn')?.textContent.startsWith('1'), null, { timeout: 8000 });
-    await K1.waitForFunction(() => window.__said.includes('일번 고객님') && window.__said.includes('주문하신 음료가 나왔어요'), null, { timeout: 6000 });
-    await K1.waitForFunction(() => !document.querySelector('#call.on'), null, { timeout: 9000 });   // 6초 뒤 저절로 사라짐
+    // 마지막으로 완료를 누른 음료 화면(bar-3)에만 번호표 + 부를 말이 뜸. 키오스크·다른 제조 화면엔 안 뜸
+    await D['bar-3'].page.waitForSelector('#call.pcall.on', { timeout: 6000 });
+    if ((await callNo(D['bar-3'].page)) !== '1') throw new Error('번호표 ' + (await callNo(D['bar-3'].page)));
+    const say = await D['bar-3'].page.innerText('#call .pc-say');
+    if (!say.includes('1번 고객님, 주문하신 음료 나왔어요')) throw new Error('부를 말: ' + say);
+    for (const r of ['bar-1', 'bar-2', 'kiosk-1']) if (await D[r].page.locator('#call.on').count()) throw new Error(r + '에도 호출 창이 뜸');
+    await callOk(D['bar-3'].page);
+    await D['bar-3'].page.waitForFunction(() => !document.querySelector('#call.on'), null, { timeout: 3000 });
     if (await D['bar-1'].page.locator('[data-act=recall]').count()) throw new Error('다시 호출 버튼이 남아 있음');
-    // 시험에서는 6초 (실제 5분) 동안 안 가져가면 키오스크가 다시 부름
-    await until(async () => ((await order(o.id)).calls || 0) >= 1, 25000, '자동 다시 부르기');
-    await K1.waitForFunction(() => document.querySelector('#call.kcall .ct')?.textContent.includes('다시 불러요'), null, { timeout: 8000 });
+    // 시험에서는 6초 (실제 5분) 동안 안 가져가면 그 주문을 맡은 음료 화면 모두에 "다시 불러 주세요"
+    await until(async () => ((await order(o.id)).calls || 0) >= 1, 25000, '자동 다시 부르기 알림');
+    for (const b of [1, 2, 3]) await D['bar-' + b].page.waitForFunction(() => document.querySelector('#call.pcall.on .pc-t')?.textContent.includes('다시'), null, { timeout: 8000 });
+    if (await K1.locator('#call.on').count()) throw new Error('키오스크에 호출 창이 뜸');
+    await callOk(D['bar-1'].page);
     await D['bar-1'].page.locator(`[data-act=b-pick][data-id="${o.id}"]`).click({ timeout: 6000 });
     await until(async () => (await order(o.id)).status === 'done', 6000, '수령 완료');
+    for (const b of [2, 3]) await D['bar-' + b].page.waitForFunction(() => !document.querySelector('#call.on'), null, { timeout: 5000 });   // 받아 가면 다른 화면 창도 닫힘
   });
 
   await test('아망추 망고 추가 1 + 기본 1 → 3,500원 · 장바구니 두 줄 · 제조 화면 표시', async () => {
@@ -145,11 +151,13 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     const B1 = D['bar-1'].page;
     await B1.waitForFunction(() => document.body.innerText.includes('망고 추가'), null, { timeout: 6000 });
     await B1.locator(`[data-act=b-done][data-id="${o.id}"][data-v="1"]`).click({ timeout: 6000 });
+    await B1.waitForFunction(() => document.querySelector('#call.pcall.on .pc-tk b')?.textContent === '2', null, { timeout: 6000 });
+    await callOk(B1);
     await B1.locator(`[data-act=b-pick][data-id="${o.id}"]`).click({ timeout: 6000 });
     await until(async () => (await order(o.id)).status === 'done', 6000, '수령');
   });
 
-  await test('꽃 직접 가져가기 + 손편지 2송이 → 음료와 이어진 번호 3 → 편지지 안내 → 키오스크가 꽃 판매 구역으로 부름 → 가져감', async () => {
+  await test('꽃 직접 가져가기 + 손편지 2송이 → 음료와 이어진 번호 3 → 편지지 안내 → 꽃 화면에 번호표·부를 말 → 가져감', async () => {
     const o = await flowerOrder(K1, 'kiosk-1', { opt: 'f2', qty: 2 });
     if (o.total !== 4000) throw new Error('금액 ' + o.total);
     await C.page.waitForFunction(id => document.querySelector(`[data-act=c-pay][data-id="${id}"]`)?.textContent.includes('3번 번호표 + 편지지·봉투'), o.id, { timeout: 6000 });
@@ -159,7 +167,8 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await C.page.waitForFunction(() => document.querySelector('.hand')?.textContent.includes('편지지·봉투도 함께'), null, { timeout: 6000 });
     const F = D['flower-1'].page;
     await F.locator(`[data-act=f-ready][data-id="${o.id}"]`).click({ timeout: 6000 });
-    await K1.waitForFunction(() => document.querySelector('#call.kcall.fl .cs')?.textContent.includes('꽃 판매 구역으로 와 주세요'), null, { timeout: 15000 });
+    await F.waitForFunction(() => document.querySelector('#call.pcall.fl.on .pc-say')?.textContent.includes('3번 고객님, 주문하신 꽃 나왔어요'), null, { timeout: 8000 });
+    await callOk(F);
     await until(async () => (await order(o.id)).status === 'ready', 5000, '포장 완료');
     await F.locator(`[data-act=f-pick][data-id="${o.id}"]`).click({ timeout: 6000 });
     await F.locator(`[data-act=f-pick-ok][data-id="${o.id}"]`).click({ timeout: 4000 });   // 손편지 확인 팝업
@@ -497,8 +506,8 @@ const text = (p, sel) => p.locator(sel).first().textContent();
       await nx(); await p.waitForSelector('.dl-done'); await nx();
     }, '18 / 18');
     await tour('counter', async () => { await nx(); await nx(); await tap('.calc-fab'); await nx(); if (await p.evaluate(() => !!document.querySelector('.calc'))) throw new Error('다음 단계에서 계산기가 안 닫힘'); await tap('.card.pay [data-act=c-pay]'); await nx(); await tap('.card.pay [data-act=c-pay]'); await nx(); await nx(); await nx(); }, '11 / 11');
-    await tour('bar-2', async () => { await nx(); await nx(); await tap('.card.hl [data-act=b-done][data-v="1"]'); await tap('[data-act=b-pick]'); await nx(); await nx(); await nx(); }, '8 / 8');
-    await tour('flower', async () => { await nx(); await tap('[data-act=f-ready]'); await tap('[data-act=f-pick]'); await p.waitForFunction(() => document.querySelector('#tour .tg-n').textContent.startsWith('5')); await nx(); }, '6 / 6');
+    await tour('bar-2', async () => { await nx(); await nx(); await tap('.card.hl [data-act=b-done][data-v="1"]'); await p.waitForSelector('#call.pcall.on', { timeout: 3000 }); await tap('#call [data-call-ok]'); await tap('[data-act=b-pick]'); await nx(); await nx(); await nx(); }, '9 / 9');
+    await tour('flower', async () => { await nx(); await tap('[data-act=f-ready]'); await p.waitForSelector('#call.pcall.on', { timeout: 3000 }); await tap('#call [data-call-ok]'); await tap('[data-act=f-pick]'); await p.waitForFunction(() => document.querySelector('#tour .tg-n').textContent.startsWith('6')); await nx(); }, '7 / 7');
     await tour('d1', async () => { await nx(); await nx(); await tap('[data-act=f-selround]'); await nx(); await tap('[data-act=f-go]'); await tap('[data-act=f-done]'); await tap('[data-act=f-done-ok]'); await nx(); }, '8 / 8');
     if (fbReq.length) throw new Error('체험에서 Firebase를 불렀음');
     await d.ctx.close();
