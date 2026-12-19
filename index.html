@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-PbrOtJOa+LjVe6kpua58AnQ+nCtYrgdWTut7i4ATLSs=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-j52ENdo4B7KFJVsLtYHsMACaKBy+0o0mSgUgwcerlps=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -789,6 +789,14 @@ body:has(.bd.show) .cr{display:none}
 body{font-family:var(--font-body);font-weight:400}
 h1,h2,h3,.k-top b,.s-top h1,.mitem .nm,.mitem .pr,.k-start strong,.k-start .go,.opt .nm,.amt,.pay .btn.ok strong,.hand small,.hand b,.nk b,.no,.gno,.qty,.n,.clk,.ak b,.as-row .big,.as-tri b,.as-o .no,.as-bd p,.bd h2,.bd-nums,.tot b,#orderBtn,.btn.big,.mz-top b,.rt-n,.tg-n,.tg-t{font-family:var(--font-title)!important;font-weight:700}
 .tk,.tk *{font-family:"nanum-square-round",sans-serif!important}
+/* 손님 키오스크 번호 부르기 (전광판 대신) */
+#call.kcall{background:rgba(0,0,0,.92);cursor:pointer;z-index:300}
+#call.kcall .ct{order:0;color:#fff;font-family:var(--font-title);font-size:clamp(30px,6vh,64px)}
+#call.kcall .cn{font-family:var(--font-title);font-weight:700;color:#4da3ff}
+#call.kcall .cn small{font-size:.32em;vertical-align:baseline;margin-left:.08em;color:#fff}
+#call.kcall .cs{color:#fff;font-size:clamp(20px,3.4vh,36px);font-weight:700}
+#call.kcall.fl .cn{color:#ff6fa0}
+#call.kcall .cx{margin-top:2vh;font-size:15px;color:#8e8e93}
 </style>
 <div id="demobar"></div>
 <div id="app"><div style="padding:32px;font:16px/1.6 sans-serif;color:#5a6370">불러오는 중이에요. 화면이 그대로면 이 파일을 웹 주소로 올린 뒤 Safari나 Chrome에서 열어 주세요.</div></div>
@@ -850,7 +858,6 @@ const ROLES=[
   {id:'bar-3',   label:'청포도 에이드 제조'},
   {id:'flower-1',label:'꽃 · 1학년 구역'},
   {id:'flower-2',label:'꽃 · 2학년 구역'},
-  {id:'board',   label:'전광판 (빔프로젝터)'},
   {id:'admin',   label:'관리자 · 실시간 현황',hidden:true}// 주인만: 보기 전용, 기기 목록에 안 뜸
 ];
 const LETTER_MAX=60, IDLE_MS=10000, IDLE_WARN=5000, DONE_MS=5000, DELIVER_DONE_MS=10000;
@@ -863,8 +870,8 @@ const FMAX=5;
 const DEFAULT_STATE=()=>({
   v:0,
   schema:7,
-  settings:{prices:{tea:1000,mango:1500,mangoX:500,choco:1500,chocoX:500,ade:1500,f1:1500,f2:2000},soldout:{},flowerStock:70,rounds:['10:50','11:50','12:50','13:50'],grades:[1,2],pin:'0000',
-    shift:{start:'10:00',slot:60,count:4},map:{booth:3,boothRoom:'2',g1:2,g2:3},closed:false},
+  settings:{prices:{tea:1000,mango:1500,mangoX:500,choco:1500,chocoX:500,ade:1500,f1:1500,f2:2000},soldout:{},flowerStock:70,rounds:['09:35','10:35','11:35','12:35'],grades:[1,2],pin:'0000',
+    shift:{periods:['08:45-09:35','09:45-10:35','10:45-11:35','11:45-12:35']},map:{booth:3,boothRoom:'2',g1:2,g2:3},closed:false},
   seq:{cafe:0,flower:0,deliver:0},
   orders:[],
   msgs:[],
@@ -1120,7 +1127,7 @@ function normSettings(v){
   const rounds=asArr(v.rounds).map(hm).filter(Boolean).slice(0,8),grades=asArr(v.grades).map(Number).filter(g=>Number.isInteger(g)&&g>=1&&g<=6).slice(0,6);
   const map={...d.map};for(const k in d.map)if(M[k]!=null)map[k]=k==='boothRoom'?String(M[k]).replace(/[^0-9A-Za-z_-]/g,'').slice(0,6)||d.map[k]:int(M[k],1,20,d.map[k]);
   return {prices:pr,soldout:so,flowerStock:int(v.flowerStock,0,9999,d.flowerStock),rounds:rounds.length?rounds:d.rounds,grades:grades.length?grades:d.grades,
-    pin:/^\d{4,8}$/.test(String(v.pin??''))?String(v.pin):d.pin,shift:{start:hm(SH.start)||d.shift.start,slot:int(SH.slot,10,240,d.shift.slot),count:int(SH.count,1,12,d.shift.count)},
+    pin:/^\d{4,8}$/.test(String(v.pin??''))?String(v.pin):d.pin,shift:{periods:d.shift.periods.map((x,i)=>{const v=String(asArr(SH.periods)[i]??'');return /^\d{1,2}:\d{2}-\d{1,2}:\d{2}$/.test(v)?v:x})},
     map,closed:!!v.closed,...(tnum(v.closedAt)?{closedAt:tnum(v.closedAt)}:{}),...(/^[0-9a-f]{64}$/.test(String(v.adminHash||''))?{adminHash:String(v.adminHash)}:{})};
 }
 const fbRef=p=>FB.api.ref(FB.db,FB.P+p);
@@ -1446,7 +1453,7 @@ function demoState(){
   const st=DEFAULT_STATE();
   
   const t=Date.now();st.settings.rounds=[15,35,55,75].map(m=>hhmm(new Date(t+m*60000)));
-  st.settings.shift={start:hhmm(new Date(t-57*60000)),slot:60,count:4};
+  {const at=m=>hhmm(new Date(t+m*60000));st.settings.shift={periods:[at(-107)+'-'+at(-57),at(-47)+'-'+at(3),at(13)+'-'+at(63),at(73)+'-'+at(123)]}}// 미리보기: 2교시가 3분 뒤 끝남 → 교대 알림
   return st;
 }
 function migrate(x){if(!x||x.schema!==7)return null;const d=DEFAULT_STATE().settings;x.settings={...d,...x.settings,map:{...d.map,...(x.settings.map||{})}};return x}
@@ -1462,10 +1469,10 @@ function demoBar(){
   const pend=S.orders.filter(o=>o.status==='pending').length;
   const barLeft=n=>S.orders.filter(o=>o.status==='making').reduce((a,o)=>a+o.items.filter(l=>BARS[n].menus.includes(l.menu)&&!l.done).reduce((x,l)=>x+l.qty,0),0);
   const fl=g=>S.orders.filter(o=>o.kind==='flower'&&o.status==='prep'&&inGrade(o,g)).length;
-  const tabs=[['kiosk-1','손님 키오스크',0],['counter','계산대',pend],['bar-1','아이스티 제조',barLeft(1)],['bar-2','아이스초코 제조',barLeft(2)],['bar-3','에이드 제조',barLeft(3)],['flower-1','꽃 1',fl(1)],['flower-2','꽃 2',fl(2)],['board','전광판',0],...(Q.get('admin')?[['admin','관리자',0]]:[])];
+  const tabs=[['kiosk-1','손님 키오스크',0],['counter','계산대',pend],['bar-1','아이스티 제조',barLeft(1)],['bar-2','아이스초코 제조',barLeft(2)],['bar-3','에이드 제조',barLeft(3)],['flower-1','꽃 1',fl(1)],['flower-2','꽃 2',fl(2)],...(Q.get('admin')?[['admin','관리자',0]]:[])];
   b.innerHTML=`<span class="lb">미리보기</span>${tabs.map(([r,l,n])=>`<button class="${ROLE===r?'on':''}" data-act="d-role" data-r="${r}">${l}${n?`<span class="n">${n}</span>`:''}</button>`).join('')}<span class="sp"></span><button class="lk" data-act="d-sample">샘플 주문 넣기</button><button class="lk" data-act="d-reset">처음부터</button>`;
 }
-ACT['d-role']=d=>{ROLE=d.r;if(d.r==='board')BVIEW='setup';H.q='';H.st='all';MSG.open=false;MSG.pop=null;VPANEL=false;F.grade=null;F.sel.clear();K.touch=Date.now();window.scrollTo(0,0);render()};
+ACT['d-role']=d=>{ROLE=d.r;H.q='';H.st='all';MSG.open=false;MSG.pop=null;VPANEL=false;F.grade=null;F.sel.clear();K.touch=Date.now();window.scrollTo(0,0);render()};
 ACT['d-sample']=()=>{
   const mk=o=>{const id=uid();apply({type:'place',order:{id,total:0,items:[],...o}},'kiosk-1');return id};
   const P=S.settings.prices;
@@ -1596,7 +1603,7 @@ function renderKiosk(){
       <div class="fset">
         <div class="frow"><div><b>몇 송이 살까요?</b><span class="hint">한 번에 ${max}송이까지 · 남은 꽃 ${left}송이</span></div>
           <span class="stepper big"><button data-act="k-fq" data-d="-1" aria-label="빼기" ${K.fqty<=1?'disabled':''}>−</button><b data-pop="fq=${K.fqty}">${K.fqty}</b><button data-act="k-fq" data-d="1" aria-label="더하기" ${K.fqty>=max?'disabled':''}>+</button></span></div>
-        <div class="frow"><div><b>어떻게 받을까요?</b><span class="hint">${K.fway==='deliver'?'원하는 사람에게 담당 학생이 익명으로 전해 드려요':K.fway==='pickup'?'번호표를 받고, 전광판에 번호가 뜨면 꽃 판매 구역에서 받아 가요':'하나를 골라 주세요'}</span></div>
+        <div class="frow"><div><b>어떻게 받을까요?</b><span class="hint">${K.fway==='deliver'?'원하는 사람에게 담당 학생이 익명으로 전해 드려요':K.fway==='pickup'?'번호표를 받고, 키오스크 화면에 번호가 뜨면 꽃 판매 구역에서 받아 가요':'하나를 골라 주세요'}</span></div>
           <div class="toggle way"><button class="${K.fway==='pickup'?'on':''}" data-act="k-fway" data-v="pickup">직접 가져가기</button><button class="${K.fway==='deliver'?'on':''}" data-act="k-fway" data-v="deliver">대신 전해 주기</button></div></div>
       </div>`,
       `<button class="btn line" data-act="k-home">이전</button><span class="sp"></span>${K.fopt?`<span class="bsum">${K.fqty}송이 · <b>${price?won(price*K.fqty):'가격 미정'}</b></span>`:''}<button class="btn big flower" data-act="k-next" data-from="fopt" ${K.fopt&&K.fway?'':'disabled'}>다음</button>`);
@@ -1692,7 +1699,7 @@ function renderKiosk(){
         <div class="done-kind">주문 번호</div>
         <div class="done-no">${o?.no??''}</div>
         ${f2?`<div class="guide big">${LETTER_GUIDE}</div>`:''}
-        <div class="say" style="font-size:22px">${cafe?'전광판에 번호가 뜨면 받아 가세요':pick?'전광판에 번호가 뜨면 꽃 판매 구역에서 받아 가세요':(+o.round+1)+'회차('+esc(S.settings.rounds[o.round])+' 쉬는 시간)에 익명으로 전해 드려요'}</div>
+        <div class="say" style="font-size:22px">${cafe?'이 화면에 번호가 크게 뜨면 받아 가세요':pick?'이 화면에 번호가 크게 뜨면 꽃 판매 구역에서 받아 가세요':(+o.round+1)+'회차('+esc(S.settings.rounds[o.round])+' 쉬는 시간)에 익명으로 전해 드려요'}</div>
         <p class="hint">같은 번호가 적힌 번호표를 받아 주세요 · 5초 뒤 처음 화면으로 돌아가요</p>
       </div></div></div>`;
   }
@@ -1796,18 +1803,16 @@ setInterval(()=>{const t=clockText();document.querySelectorAll('[data-clock]').f
 function staffTop(title,badge,extra=''){
   return `<div class="s-top"><h1>${title}</h1>${badge?`<span class="badge">${badge}</span>`:''}<span class="sp"></span>${extra}${clockHTML()}<span class="net" id="net"></span></div>${shiftBanner()}`;
 }
-function shiftInfo(now=new Date()){
-  const sh=S.settings.shift;if(!sh||!sh.start)return null;
-  const [h,m]=sh.start.split(':').map(Number);const st=new Date(now);st.setHours(h,m,0,0);
-  const mins=(now-st)/60000;if(mins<0||mins>=sh.slot*sh.count)return null;
-  const slot=Math.floor(mins/sh.slot),into=mins-slot*sh.slot,left=sh.slot-into;
-  const team=i=>i%2===0?'A·B':'C·D';
-  return {slot,into,left,cur:team(slot),next:team(slot+1),last:slot+1>=sh.count};
-}
+// 교시 시간표 (학교 시간표 그대로): 1·2교시 팀 → 쉬는 시간에 교대 → 3·4교시 팀
+function periods(now=new Date()){const P=(S.settings.shift&&S.settings.shift.periods)||[];return P.map(x=>x.split('-').map(t=>{const [h,m]=t.split(':').map(Number);const d=new Date(now);d.setHours(h,m,0,0);return d}))}
+function teamNow(now=new Date()){const P=periods(now);if(P.length<4)return '';if(now<P[0][0])return '시작 전';if(now<P[2][0])return now<P[1][1]?'1·2교시 팀':'교대 중';if(now<P[3][1])return '3·4교시 팀';return '끝'}
 function shiftBanner(){
-  const i=shiftInfo();if(!i)return '';
-  if(!i.last&&i.left<=5)return `<div class="shift soon">곧 교대해요 · ${Math.ceil(i.left)}분 뒤 ${i.slot+2}타임 ${i.next}조 차례예요. 하던 주문을 정리하고 인수인계해 주세요.</div>`;
-  if(i.slot>0&&i.into<2)return `<div class="shift">교대 시간이에요 · 지금은 ${i.slot+1}타임 ${i.cur}조</div>`;
+  const now=new Date(),P=periods(now);if(P.length<4)return '';
+  const mins=d=>(d-now)/60000,hm=d=>hhmm(d);
+  const toEnd2=mins(P[1][1]),toEnd4=mins(P[3][1]);
+  if(toEnd2>0&&toEnd2<=5)return `<div class="shift soon">곧 교대해요 · ${Math.ceil(toEnd2)}분 뒤(${hm(P[1][1])}) 2교시가 끝나면 3·4교시 팀 차례예요. 하던 주문을 정리하고 인수인계해 주세요.</div>`;
+  if(toEnd2<=0&&mins(P[2][0])>-3)return `<div class="shift">교대 시간이에요 · 3·4교시 팀이 들어와요 (3교시 ${hm(P[2][0])} 시작)</div>`;
+  if(toEnd4>0&&toEnd4<=5)return `<div class="shift soon">곧 끝나요 · ${hm(P[3][1])}에 4교시가 끝나요. 남은 주문을 마무리해 주세요.</div>`;
   return '';
 }
 function itemsHTML(o,bar){
@@ -1874,10 +1879,9 @@ function renderCounter(){
         ${st.rounds.map((t,i)=>`<div class="setrow"><span>${i+1}회차 · ${i+1}교시 뒤</span><input class="inp" type="time" data-in="round" data-i="${i}" value="${t}"></div>`).join('')}
         <p class="hint">주문은 지금 시각 뒤에 오는 첫 회차로 들어가요.</p>
       </div>
-      <div class="card"><div class="sec">교대 알림</div>
-        <div class="setrow"><span>1타임 시작</span><input class="inp" type="time" data-in="shs" value="${st.shift.start}"></div>
-        <div class="setrow"><span>한 타임 길이 (분)</span><input class="inp" type="number" min="10" data-in="shl" value="${st.shift.slot}"></div>
-        <p class="hint">교대 5분 전부터 직원 화면 맨 위에 알림이 떠요. 1·3타임 A·B조, 2·4타임 C·D조.</p></div>
+      <div class="card"><div class="sec">교시 시간표 · 교대 알림</div>
+        ${st.shift.periods.map((x,i)=>{const [a,b]=x.split('-');return `<div class="setrow"><span>${i+1}교시</span><input class="inp" type="time" data-in="per" data-i="${i}" data-k="0" value="${a.padStart(5,'0')}"><span>~</span><input class="inp" type="time" data-in="per" data-i="${i}" data-k="1" value="${b.padStart(5,'0')}"></div>`}).join('')}
+        <p class="hint">1·2교시 팀이 2교시 끝나고 3·4교시 팀과 교대해요. 2교시·4교시 끝나기 5분 전에 직원 화면 맨 위에 알림이 떠요.</p></div>
       <div class="card"><div class="sec">배달 경로 계산 기준 (학교 배치도)</div>
         <div class="setrow"><span>1학년 교실 층</span><input class="inp" type="number" min="1" data-in="map" data-k="g1" value="${st.map.g1}"></div>
         <div class="setrow"><span>2학년 교실 층</span><input class="inp" type="number" min="1" data-in="map" data-k="g2" value="${st.map.g2}"></div>
@@ -1975,8 +1979,7 @@ ACT['c-back']=d=>send({type:'back',id:d.id});
 ACT['c-sold']=d=>{const so={...S.settings.soldout,[d.id]:!S.settings.soldout[d.id]};send({type:'settings',patch:{soldout:so}})};
 ACT['in:price']=el=>{const p={...S.settings.prices,[el.dataset.id]:Math.max(0,+el.value||0)};send({type:'settings',patch:{prices:p}})};
 ACT['in:stock']=el=>send({type:'settings',patch:{flowerStock:Math.max(0,+el.value||0)}});
-ACT['in:shs']=el=>send({type:'settings',patch:{shift:{...S.settings.shift,start:el.value}}});
-ACT['in:shl']=el=>send({type:'settings',patch:{shift:{...S.settings.shift,slot:Math.max(10,+el.value||60)}}});
+ACT['in:per']=el=>{if(!/^\d{1,2}:\d{2}$/.test(el.value))return;const P=S.settings.shift.periods.slice();const ab=P[+el.dataset.i].split('-');ab[+el.dataset.k]=el.value;P[+el.dataset.i]=ab.join('-');send({type:'settings',patch:{shift:{periods:P}}})};
 ACT['in:map']=el=>send({type:'settings',patch:{map:{...S.settings.map,[el.dataset.k]:Math.max(1,+el.value||1)}}});
 ACT['in:mapsel']=el=>send({type:'settings',patch:{map:{...S.settings.map,[el.dataset.k]:el.value}}});
 ACT['in:round']=el=>{const r=S.settings.rounds.slice();r[+el.dataset.i]=el.value;send({type:'settings',patch:{rounds:r}})};
@@ -1986,7 +1989,7 @@ ACT['copy']=d=>{navigator.clipboard?.writeText(d.url).then(()=>toast('링크를 
 ACT['c-pk']=d=>{C.printKind=d.k;if(d.k==='cafe'){C.printFrom=1;C.printTo=48}else{C.printFrom=101;C.printTo=170}render()};
 ACT['in:pf']=el=>C.printFrom=Math.max(1,+el.value||1);
 ACT['in:pt']=el=>C.printTo=Math.max(1,+el.value||1);
-function ticketHTML(k,i){return `<div class="tk cafe"><div class="tk-h"><span>꽃이 가는 카페</span><em>음료 · 꽃</em></div><b>${i}</b><div class="tk-f">전광판에 이 번호가 뜨면 받아 가세요</div><i>2026 가온체험전</i></div>`}
+function ticketHTML(k,i){return `<div class="tk cafe"><div class="tk-h"><span>꽃이 가는 카페</span><em>음료 · 꽃</em></div><b>${i}</b><div class="tk-f">키오스크 화면에 이 번호가 뜨면 받아 가세요</div><i>2026 가온체험전</i></div>`}
 ACT['c-print']=()=>{
   const k=C.printKind,from=Math.min(C.printFrom,C.printTo),to=Math.max(C.printFrom,C.printTo);
   let h='';for(let i=from;i<=to;i++)h+=ticketHTML(k,i);
@@ -2010,13 +2013,13 @@ function renderBar(){
   app.innerHTML=`${msgHTML()}<div class="s">${staffTop(B.name+' 제조','',`${viewToggle()}<span class="badge">남은 ${mineLeft}잔</span>${soldBtns}`)}
     <div class="s-body"><div class="cols" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
       <div class="col"><h2>만드는 중 <span class="c">${making.length}건 · 내 메뉴가 든 주문은 굵은 테두리</span></h2><div class="stack" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${making.map(card).join('')||'<div class="empty">들어온 주문이 없어요</div>'}</div></div>
-      <div class="col"><h2>호출 대기 <span class="c">${ready.length}건</span></h2><div class="stack">${ready.map(o=>`<div class="card" data-k="r${o.id}"><div class="hd"><span class="no">${o.no}</span><span class="meta">${o.cname?esc(o.cname):''}</span></div>${itemsHTML(o)}<div class="acts"><button class="btn sm" data-act="b-pick" data-id="${o.id}">수령 완료</button><button class="btn line sm" data-act="recall" data-id="${o.id}">다시 호출${o.calls?` (${o.calls+1}번째)`:''}</button></div></div>`).join('')||'<div class="empty">없어요</div>'}</div></div>
+      <div class="col"><h2>호출 대기 <span class="c">${ready.length}건</span></h2><div class="stack">${ready.map(o=>`<div class="card" data-k="r${o.id}"><div class="hd"><span class="no">${o.no}</span><span class="meta">${o.cname?esc(o.cname):''}</span></div>${itemsHTML(o)}<div class="acts"><button class="btn sm" data-act="b-pick" data-id="${o.id}">수령 완료</button>${o.calls?`<span class="meta">자동으로 ${o.calls}번 다시 불렀어요</span>`:''}</div></div>`).join('')||'<div class="empty">없어요</div>'}</div></div>
     </div></div></div>`;
   netBadge();
 }
 ACT['b-done']=d=>send({type:'itemDone',id:d.id,bar:+ROLE.split('-')[1],done:d.v==='1'});
 ACT['b-pick']=d=>send({type:'pickup',id:d.id});
-ACT.recall=d=>{send({type:'recall',id:d.id});toast('전광판에서 번호를 다시 불러요')};
+
 
 /* ═════════ 5. 꽃 직원 화면 ═════════ */
 const F={grade:null,sel:new Set()};
@@ -2043,7 +2046,7 @@ function renderFlower(){
         ${mode==='done'?`<button class="btn line sm" data-act="f-back" data-ids="${ids.join(',')}">되돌리기</button>`:''}
       </div></div>`};
   const pcard=(o,mode)=>`<div class="card ${mode==='ready'?'hl':''}" data-k="p${mode}${o.id}"><div class="hd"><span class="no">${o.no}</span><span class="meta">${foptOf(o.flower.opt).name} · <b>${o.flower.qty||1}송이</b></span>${o.flower.opt==='f2'?'<span class="hl-pen">손편지</span>':''}</div><div class="acts">
-      ${mode==='prep'?`<button class="btn" style="flex:1" data-act="f-ready" data-id="${o.id}">포장 완료 · 번호 부르기</button>`:F.ask===o.id?`<div class="lcheck"><b>손편지도 같이 건넸나요?</b><div class="acts"><button class="btn sm" data-act="f-pick-ok" data-id="${o.id}">네, 같이 건넸어요</button><button class="btn line sm" data-act="f-ask-x">아직이요</button></div></div>`:`<button class="btn sm" data-act="f-pick" data-id="${o.id}" data-letter="${o.flower.opt==='f2'?1:0}">가져감</button><button class="btn line sm" data-act="recall" data-id="${o.id}">다시 호출</button><button class="btn line sm" data-act="f-back" data-ids="${o.id}">포장 중으로</button>`}
+      ${mode==='prep'?`<button class="btn" style="flex:1" data-act="f-ready" data-id="${o.id}">포장 완료 · 번호 부르기</button>`:F.ask===o.id?`<div class="lcheck"><b>손편지도 같이 건넸나요?</b><div class="acts"><button class="btn sm" data-act="f-pick-ok" data-id="${o.id}">네, 같이 건넸어요</button><button class="btn line sm" data-act="f-ask-x">아직이요</button></div></div>`:`<button class="btn sm" data-act="f-pick" data-id="${o.id}" data-letter="${o.flower.opt==='f2'?1:0}">가져감</button><button class="btn line sm" data-act="f-back" data-ids="${o.id}">포장 중으로</button>`}
     </div></div>`;
   const routeSrc=F.sel.size?prepL.filter(o=>F.sel.has(o.id)):goingL;
   if((VIEW[ROLE]||'work')==='hist'){app.innerHTML=`${msgHTML()}<div class="s">${staffTop('꽃',(F.grade?F.grade+'학년 담당':'전체'),viewToggle())}<div class="s-body">${historyHTML('flower')}</div></div>`;return netBadge()}
@@ -2062,7 +2065,7 @@ function renderFlower(){
       <h2 class="blk" style="margin-top:30px">직접 가져가기</h2>
       <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
         <div class="col"><h2>포장 중 <span class="c">${pPrep.length}건</span></h2><div class="stack">${pPrep.map(o=>pcard(o,'prep')).join('')||'<div class="empty">포장할 꽃이 없어요</div>'}</div></div>
-        <div class="col"><h2>수령 대기 <span class="c">${pReady.length}건 · 전광판에 번호가 떠 있어요</span></h2><div class="stack">${pReady.map(o=>pcard(o,'ready')).join('')||'<div class="empty">없어요</div>'}</div></div>
+        <div class="col"><h2>수령 대기 <span class="c">${pReady.length}건 · 키오스크가 번호를 불렀어요</span></h2><div class="stack">${pReady.map(o=>pcard(o,'ready')).join('')||'<div class="empty">없어요</div>'}</div></div>
       </div></div></div>`;
   netBadge();
 }
@@ -2221,7 +2224,7 @@ ACT['in:hq']=el=>{H.q=el.value;clearTimeout(H.t);H.t=setTimeout(()=>{const pos=e
 
 /* ═════════ 직원끼리 메시지 ═════════ */
 const STAFF=['counter','bar-1','bar-2','bar-3','flower-1','flower-2'];
-const SHORT={board:'전광판','kiosk-1':'키오스크 1','kiosk-2':'키오스크 2',counter:'계산대','bar-1':'아이스티 제조','bar-2':'아이스초코 제조','bar-3':'에이드 제조','flower-1':'꽃 1','flower-2':'꽃 2',all:'모두'};
+const SHORT={'kiosk-1':'키오스크 1','kiosk-2':'키오스크 2',counter:'계산대','bar-1':'아이스티 제조','bar-2':'아이스초코 제조','bar-3':'에이드 제조','flower-1':'꽃 1','flower-2':'꽃 2',all:'모두'};
 const QUICK=['얼음이 부족해요','컵·빨대 가져다주세요','잠깐 와 주세요','주문 확인해 주세요','꽃 포장 도와주세요','조금만 기다려 주세요','확인했어요'];
 const MSG={open:false,to:'all',draft:'',popped:new Set(),pop:null};
 const readKey=r=>'gaon-read-'+(DEMO?'demo-':ROOM)+r;
@@ -2277,7 +2280,7 @@ function postRender(){
 const BKKEY=()=>'gaon-bk-'+(DEMO?'demo':ROOM);
 let CAND=null;// 다른 기기에서 받은 더 많은 기록
 function gotMine(from,st){if(!st||!st.orders||st.schema!==S.schema)return;if(st.orders.length>S.orders.length){CAND={from,s:st};render()}}
-const BACKUP_ROLE=()=>IS_HOST||(FB.on&&ROLE==='board');
+const BACKUP_ROLE=()=>IS_HOST;
 function snapshot(force){
   if(!BACKUP_ROLE()||!S)return;const list=store.get(BKKEY())||[];
   if(!force&&list.length&&list[list.length-1].v===S.v)return;
@@ -2310,7 +2313,7 @@ function backupCard(){
   const l=(store.get(BKKEY())||[]).slice().reverse().slice(0,8);const total=(store.get(BKKEY())||[]).length;
   return `<div class="card"><div class="sec">백업과 복구</div>
     <p class="hint" style="margin-top:0">이 기기에 1분마다 자동으로 남겨요 (최근 30개). 마지막 자동 백업 ${BKF.lastLocal?hhmm(new Date(BKF.lastLocal)):'아직 없음'}.</p>
-    <div class="acts"><button class="btn sm" data-act="bk-now">지금 백업 파일 저장</button><label class="btn line sm">백업 파일로 복구<input type="file" id="bkFile" accept=".json,application/json" hidden></label></div>
+    <div class="acts"><button class="btn sm" data-act="bk-now">지금 백업 파일 저장</button><button class="btn line sm" data-act="bk-file">${BKF.fh?'파일에 1분마다 저장 중':BKF.auto?'1분마다 내려받기 끄기':'1분마다 파일로 저장 (노트북)'}</button><label class="btn line sm">백업 파일로 복구<input type="file" id="bkFile" accept=".json,application/json" hidden></label></div>
     ${C.bkAsk!=null?`<div class="lcheck" style="margin-top:10px"><b>${hhmm(new Date((store.get(BKKEY())||[])[C.bkAsk].at))} 기록으로 되돌릴까요?</b><span>지금 기록은 백업으로 한 번 더 남겨 둬요.</span><div class="acts"><button class="btn sm" data-act="bk-restore-ok">되돌리기</button><button class="btn line sm" data-act="bk-restore-x">취소</button></div></div>`:''}
     <div class="bk-list">${l.map((b,k)=>`<div class="setrow"><span>${hhmm(new Date(b.at))} · 주문 ${b.n}건</span><button class="btn line sm" data-act="bk-restore" data-i="${total-1-k}">이 기록으로</button></div>`).join('')||'<p class="meta">아직 백업이 없어요</p>'}</div></div>`;
 }
@@ -2375,14 +2378,13 @@ function renderAdmin(){
     return `<div class="as-tri"><div><b>${c('prep')}</b><span>준비</span></div><div><b>${c('going')}</b><span>배달 중</span></div><div><b>${c('done')}</b><span>전달</span></div></div>${mine.filter(o=>o.status==='prep').slice(0,6).map(o=>`<div class="as-o"><b class="no">${o.no}</b><span class="tx">${flowerLine(o)}</span><em>${o.round!=null&&S.settings.rounds[o.round]?S.settings.rounds[o.round]:''}</em></div>`).join('')}`};
   const pk=fl.filter(o=>o.flower.way==='pickup'&&(o.status==='prep'||o.status==='ready'));
   const pickBody=pk.length?pk.map(o=>`<div class="as-o ${o.status==='ready'&&late(o.callAt||o.readyAt,5)?'warn':''}"><b class="no">${o.no}</b><span class="tx">${flowerLine(o)}</span><em>${o.status==='ready'?'호출 '+ago(o.callAt||o.readyAt):'포장 중'}</em></div>`).join(''):empty('가져갈 꽃 없음');
-  const bmk=O.filter(o=>o.no&&((o.kind==='cafe'&&o.status==='making')||(o.kind==='flower'&&o.flower.way==='pickup'&&o.status==='prep')));
-  const boardBody=`<div class="as-bd"><div><small>준비 중</small><p>${bmk.map(o=>`<span>${o.no}</span>`).join('')||'—'}</p></div><div class="r"><small>준비 완료</small><p>${ready.map(o=>`<span class="${late(o.callAt||o.readyAt,5)?'warn':''}">${o.no}</span>`).join('')||'—'}</p></div></div>`;
+  const callBody=ready.length?ready.map(o=>`<div class="as-o ${late(o.callAt||o.readyAt,5)?'warn':''}"><b class="no">${o.no}</b><span class="tx">${o.kind==='cafe'?cupTxt(o):flowerLine(o)}</span><em>${o.calls?'다시 '+o.calls+'번 · ':''}${ago(o.callAt||o.readyAt)}</em></div>`).join(''):empty('부른 번호 없음');
   const msgs=(S.msgs||[]).slice(-8).reverse();
   const recent=O.filter(o=>o.status!=='pending').sort((a,b)=>(b.paidAt||b.createdAt)-(a.paidAt||a.createdAt)).slice(0,10);
-  app.innerHTML=`<div class="s adm">${staffTop('관리자','실시간 · 보기 전용',DEMO?'':'<button class="btn line sm" data-act="adm-logout">잠그기</button>')}
+  app.innerHTML=`<div class="s adm">${staffTop('관리자','실시간 · 보기 전용'+(teamNow()?' · 지금 '+teamNow():''),DEMO?'':'<button class="btn line sm" data-act="adm-logout">잠그기</button>')}
     <div class="ak-row">${kpi(won(t.money),'매출 (결제된 것)')}${kpi(t.count,'주문')}${kpi(cups,'음료 잔')}${kpi(roses+' / '+S.settings.flowerStock,'꽃 송이')}${kpi(pend.length,'결제 대기',pend.some(o=>late(o.createdAt,3)))}${kpi(making.length,'제조 중',making.some(o=>late(o.paidAt,8)))}${kpi(ready.length,'호출 대기',ready.some(o=>late(o.callAt||o.readyAt,5)))}</div>
     <div class="ad-row">${devs}</div>
-    <p class="hint adm-h">빨간 칸은 오래 기다리는 주문이에요 (결제 3분 · 제조 8분 · 호출 뒤 5분 넘음). 이 화면은 보기만 해요. 서버에 아무것도 쓰지 않아요.</p>
+    <p class="hint adm-h">빨간 칸은 오래 기다리는 주문이에요 (결제 3분 · 제조 8분 · 부른 뒤 5분 넘음, 5분마다 키오스크가 다시 불러요). 이 화면은 보기만 해요. 서버에 아무것도 쓰지 않아요.</p>
     <div class="as-grid">
       ${scr('손님 키오스크','kiosk-1',kioskBody)}
       ${scr('계산대','counter',counterBody)}
@@ -2390,7 +2392,7 @@ function renderAdmin(){
       ${scr('꽃 · 1학년 배달','flower-1',flBody(1))}
       ${scr('꽃 · 2학년 배달','flower-2',flBody(2))}
       ${scr('꽃 · 직접 가져가기',null,pickBody)}
-      ${scr('전광판','board',boardBody)}
+      ${scr('번호 부르기 · 수령 대기',null,callBody)}
       ${scr('직원 메시지',null,msgs.length?msgs.map(m=>`<div class="as-m"><small>${SHORT[m.from]||esc(m.from)} → ${SHORT[m.to]||esc(m.to)} · ${hhmm(new Date(m.at))}</small><span>${esc(m.text)}</span></div>`).join(''):empty('메시지 없음'))}
       ${scr('최근 주문',null,recent.length?recent.map(o=>`<div class="as-o"><b class="no">${o.no||'-'}</b><span class="tx">${o.kind==='cafe'?cupTxt(o):flowerLine(o)}</span><em>${STATUS[o.kind][o.status]||o.status}</em></div>`).join(''):empty('아직 없음'))}
     </div></div>`;
@@ -2406,14 +2408,13 @@ function callName(no,show){return show?`${no}번 고객님`:`${koNum(no)}번 고
 function sayText(o,show){return o.kind==='cafe'?`${callName(o.no,show)}${show?', ':'. '}주문하신 ${o.items.some(l=>menuOf(l.menu).cat==='drink')?'음료가':'메뉴가'} 나왔어요`:`${callName(o.no,show)}${show?', ':'. '}주문하신 꽃이 준비됐어요. 꽃 판매 구역으로 와 주세요`}
 // 기기에 있는 한국어 목소리 중 가장 자연스러운 것을 고른다 (고급·향상된 음성 > 구글 > 기본)
 function bestVoice(){const vs=speechSynthesis.getVoices().filter(v=>/ko/i.test(v.lang));const score=v=>(/natural/i.test(v.name)?10:0)+(/sunhi|선희|injoon|인준|hyunsu|현수/i.test(v.name)?4:0)+(/premium|enhanced|고급|향상/i.test(v.name)?4:0)+(/yuna|유나|sora|jian/i.test(v.name)?2:0)+(/google|natural|online/i.test(v.name)?3:0);return vs.sort((a,b)=>score(b)-score(a))[0]}
-let TTS=null;try{if(window.claude&&window.claude.use)window.claude.use('tts').then(t=>{TTS=t;if(ROLE==='board')render()}).catch(()=>{})}catch(e){}
+let TTS=null;try{if(window.claude&&window.claude.use)window.claude.use('tts').then(t=>{TTS=t}).catch(()=>{})}catch(e){}
 const VO=Object.assign({engine:'claude',cv:'rounded',dv:'',rate:1},store.get('gaon-voice')||{});
 const CVOICES=[['rounded','둥글고 따뜻한'],['buttery','부드럽고 차분한'],['airy','가볍고 산뜻한'],['glassy','맑고 또렷한']];
 function koVoices(){try{return speechSynthesis.getVoices().filter(v=>/ko/i.test(v.lang))}catch(e){return[]}}
 function autoVoice(){if(VO.engine==='claude'&&TTS)return;if(!VO.dv){const b=bestVoice();if(b){VO.engine='device';VO.dv=b.name}}}
 function deviceSpeak(text){autoVoice();try{if(!('speechSynthesis' in window)||!text)return;speechSynthesis.cancel();const v=koVoices().find(v=>v.name===VO.dv)||bestVoice();text.split(/\.\s+/).filter(Boolean).forEach(part=>{const u=new SpeechSynthesisUtterance(part);u.lang='ko-KR';u.rate=VO.rate;u.pitch=1.05;if(v)u.voice=v;speechSynthesis.speak(u)})}catch(e){}}
 function speak(text){if(!text)return;if(VO.engine==='claude'&&TTS){TTS.speak(text,{voice:VO.cv,rate:VO.rate,language:'ko'}).catch(()=>deviceSpeak(text))}else deviceSpeak(text)}
-try{speechSynthesis.onvoiceschanged=()=>{if(ROLE==='board'&&VPANEL)render()}}catch(e){}
 let VPANEL=false;
 function voiceHTML(){
   if(!VPANEL)return '';
@@ -2429,69 +2430,34 @@ ACT['v-open']=()=>{VPANEL=true;render()};
 ACT['v-close']=()=>{VPANEL=false;render()};
 ACT['v-pick']=d=>{VO.engine=d.e;if(d.e==='claude')VO.cv=d.v;else VO.dv=d.v;store.set('gaon-voice',VO);audioOn=true;speak(callName(12)+'. 주문하신 음료가 나왔어요');render()};
 ACT['in:vrate']=el=>{VO.rate=+el.value;store.set('gaon-voice',VO);const b=el.nextElementSibling;if(b)b.textContent=VO.rate.toFixed(2)};
+// 번호 부르기: 음료·꽃이 준비되면 손님 키오스크에 번호가 크게 떴다가 사라지고 소리로 불러요 (전광판 없음)
+const RECALL_MS=(EMU&&+Q.get('recallsec')>0?+Q.get('recallsec')*1000:5*60000),RECALL_MAX=3,CALL_SHOW_MS=6000;
+const isCaller=()=>ROLE==='kiosk-1'||(DEMO&&ROLE.startsWith('kiosk'));
 function checkCalls(){
   const ready=S.orders.filter(o=>o.status==='ready'&&o.no);const ids=new Map(ready.map(o=>[o.id,o.calls||0]));
   if(lastReady===null){lastReady=ids;return}
   const fresh=ready.filter(o=>!lastReady.has(o.id)||lastReady.get(o.id)<(o.calls||0));lastReady=ids;
-  if(!(DEMO||ROLE==='board'))return;
-  fresh.forEach(o=>{CALL.q.push({id:o.id,html:boardNo(o),text:sayText(o),show:sayText(o,true),kind:o.kind})});
-  if(fresh.length)nextCall();
+  if(!fresh.length)return;
+  if(isCaller()){fresh.forEach(o=>CALL.q.push({id:o.id,no:o.no,again:(o.calls||0)>0,text:sayText(o),show:sayText(o,true),kind:o.kind}));nextCall()}
+  else if(DEMO)fresh.forEach(o=>toast('손님 키오스크 · '+sayText(o,true)));
 }
 function nextCall(){
   if(CALL.cur||!CALL.q.length)return;
   CALL.cur=CALL.q.shift();
   speak(CALL.cur.text);
-  if(ROLE!=='board'||BVIEW!=='show')toast('전광판 · '+(CALL.cur.show||CALL.cur.text||CALL.cur.html+'번 호출'));
   showCall();
-  setTimeout(()=>{CALL.cur=null;showCall();nextCall()},6000);
+  CALL.t=setTimeout(endCall,CALL_SHOW_MS);
 }
+function endCall(){clearTimeout(CALL.t);CALL.cur=null;showCall();setTimeout(nextCall,400)}
 function showCall(){
-  let el=$('#call');if(!el){el=document.createElement('div');el.id='call';document.body.appendChild(el)}
-  if(ROLE==='board'&&BVIEW==='show'&&CALL.cur){el.className='on';el.innerHTML=`<div class="ct">준비 완료</div><div class="cn">${CALL.cur.html}</div>${CALL.cur.kind==='flower'?'<div class="cs fl-call">꽃 판매 구역으로 와 주세요</div>':''}`}
+  let el=$('#call');if(!el){el=document.createElement('div');el.id='call';el.addEventListener('click',endCall);document.body.appendChild(el)}
+  const c=CALL.cur;
+  if(c){el.className='on kcall'+(c.kind==='flower'?' fl':'');el.innerHTML=`<div class="ct">${c.again?'다시 불러요':'준비됐어요'}</div><div class="cn">${c.no}<small>번</small></div><div class="cs">${c.kind==='flower'?'꽃 판매 구역으로 와 주세요':'음료 받는 곳으로 와 주세요'}</div><div class="cx">화면을 누르면 닫혀요</div>`}
   else el.className='';
 }
-let BVIEW='setup';// 전광판: 'setup' 노트북 앞 준비 화면 / 'show' 빔으로 보여 주는 화면
-function renderBoard(){
-  const making=S.orders.filter(o=>o.no&&((o.kind==='cafe'&&o.status==='making')||(o.kind==='flower'&&o.flower.way==='pickup'&&o.status==='prep'))).sort((a,b)=>a.paidAt-b.paidAt);
-  const ready=S.orders.filter(o=>o.no&&o.status==='ready').sort((a,b)=>(b.callAt||b.readyAt)-(a.callAt||a.readyAt));
-  const newest=ready[0];
-  if(BVIEW==='show'){
-    app.innerHTML=`<div class="bd show" data-act="b-back-dbl"><span class="clk bd-clk" data-clock>${clockText()}</span>
-      <div class="bd-cols">
-        <section class="bd-prep"><h2>준비 중</h2><div class="bd-nums">${making.map(o=>`<span data-k="bm${o.id}">${boardNo(o)}</span>`).join('')}</div></section>
-        <section class="bd-ready"><h2>준비 완료</h2><div class="bd-nums">${ready.map(o=>`<span data-k="br${o.id}${o.calls||0}" class="${o===newest&&Date.now()-(o.callAt||o.readyAt)<60000?'new':''} ${o.kind==='flower'?'fl':''}">${boardNo(o)}</span>`).join('')}</div></section>
-      </div></div>`;
-    showCall();return;
-  }
-  const kv=koVoices(),cur=VO.engine==='claude'&&TTS?(CVOICES.find(c=>c[0]===VO.cv)||[])[1]+' (Claude)':(VO.dv||(bestVoice()||{}).name||'기본 목소리');
-  app.innerHTML=`${voiceHTML()}<div class="s bset">${staffTop('전광판 준비','노트북에서만 보여요')}
-    <div class="s-body"><div class="bs-wrap">
-      <div class="bs-main">
-        <p class="hint" style="margin:0 0 18px">빔으로 띄우기 전에 아래를 차례로 끝내 주세요. '보여 주는 화면'에는 준비 중·준비 완료와 번호만 나와요.</p>
-        <div class="bs-step ${audioOn?'ok':''}"><span class="bn">1</span><div><b>소리 켜기</b><span>이걸 눌러야 번호를 불러 줘요.</span></div>${audioOn?'<em>켜짐</em>':'<button class="btn" data-act="b-sound">소리 켜기</button>'}</div>
-        <div class="bs-step ${VO.dv||VO.engine==='claude'&&TTS?'ok':''}"><span class="bn">2</span><div><b>목소리 고르기</b><span>지금: ${esc(cur)}</span></div><button class="btn line" data-act="v-open">목소리 바꾸기</button></div>
-        <div class="bs-step ${BKF.fh||BKF.auto?'ok':''}"><span class="bn">3</span><div><b>백업 파일 연결</b><span>${BKF.fh||BKF.auto?'1분마다 저장 중 · 마지막 '+(BKF.last?hhmm(new Date(BKF.last)):'곧'):'파일 하나를 고르면 1분마다 최신 주문을 덮어써요.'}${BKF.err?' · '+BKF.err:''}</span></div><button class="btn line" data-act="bk-file">${BKF.fh||BKF.auto?'다시 연결':'파일 고르기'}</button></div>
-        <div class="bs-step"><span class="bn">4</span><div><b>보여 주는 화면 띄우기</b><span>전체 화면으로 바뀌어요. 돌아오려면 Esc를 누르거나 화면을 두 번 클릭하세요.</span></div><button class="btn big" data-act="b-show">띄우기</button></div>
-      </div>
-      <div class="bs-side">
-        <div class="sec">지금 상태</div>
-        <div class="setrow"><span>준비 중</span><b>${making.length}건</b></div>
-        <div class="setrow"><span>준비 완료</span><b>${ready.length}건</b></div>
-        <div class="sec" style="margin-top:16px">미리 보기</div>
-        <div class="bs-prev" data-act="b-show"><div class="bd show mini"><div class="bd-cols"><section class="bd-prep"><h2>준비 중</h2><div class="bd-nums">${making.slice(0,8).map(o=>`<span>${boardNo(o)}</span>`).join('')}</div></section><section class="bd-ready"><h2>준비 완료</h2><div class="bd-nums">${ready.slice(0,6).map(o=>`<span>${boardNo(o)}</span>`).join('')}</div></section></div></div></div>
-        <button class="btn line sm" style="margin-top:10px" data-act="b-test">테스트로 한 번 불러 보기</button>
-      </div>
-    </div></div></div>`;
-  netBadge();showCall();
-}
-ACT['b-show']=()=>{BVIEW='show';VPANEL=false;if(!audioOn){audioOn=true}try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)?.catch?.(()=>{})}catch(e){}window.scrollTo(0,0);render()};
-ACT['b-test']=()=>{audioOn=true;speak(callName(12)+'. 주문하신 음료가 나왔어요');CALL.q.push({id:'test',html:'12',text:'',kind:'cafe'});nextCall()};
-document.addEventListener('dblclick',e=>{if(ROLE==='board'&&BVIEW==='show'&&e.target.closest('.bd')){BVIEW='setup';try{document.fullscreenElement&&document.exitFullscreen()}catch(_){}render()}});
-document.addEventListener('fullscreenchange',()=>{if(ROLE==='board'&&BVIEW==='show'&&!document.fullscreenElement){BVIEW='setup';render()}});
-document.addEventListener('keydown',e=>{if(ROLE==='board'&&BVIEW==='show'&&e.key==='Escape'){BVIEW='setup';render()}});
-function tickerHTML(){const P=S.settings.prices;const it=[...MENU.map(m=>[m.name,P[m.id]]),...FOPT.map(f=>[f.name,P[f.id]])].map(([n,p])=>`<span><b>${n}</b> ${p?won(p):'가격 미정'}</span>`).join('<i>·</i>');
-  return `<div class="bd-tick"><div class="tk-in">${it}<i>·</i>${it}<i>·</i></div></div>`}
-ACT['b-sound']=()=>{audioOn=true;speak('소리가 켜졌어요');render()};
+// 5분 동안 안 가져가면 키오스크가 다시 불러요 (최대 3번). 부르는 기기 하나(키오스크 1)만 보내서 겹치지 않게
+setInterval(()=>{if(!S||!isCaller()||(FB.on&&!Net.open))return;const now=Date.now();
+  S.orders.filter(o=>o.status==='ready'&&o.no&&(o.calls||0)<RECALL_MAX&&now-(o.callAt||o.readyAt||now)>=RECALL_MS).forEach(o=>send({type:'recall',id:o.id}))},15000);
 document.addEventListener('pointerdown',function un(){try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}document.removeEventListener('pointerdown',un)},{passive:true});
 
 /* ═════════ 렌더 · 시작 ═════════ */
@@ -2521,7 +2487,6 @@ function renderInner(){
   if(ROLE==='counter')return renderCounter();
   if(ROLE.startsWith('bar'))return renderBar();
   if(ROLE.startsWith('flower'))return renderFlower();
-  if(ROLE==='board')return renderBoard();
 }
 document.addEventListener('focusout',()=>setTimeout(()=>{if(dirty&&!(document.activeElement&&app.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render()},0));
 document.addEventListener('change',e=>{if(e.target.tagName==='SELECT')setTimeout(()=>{e.target.blur()},0)});
@@ -2545,7 +2510,7 @@ const TOURS={
     {t:'계산대로 가서 돈 내기',d:'손님에게 "앞 계산대에 현금을 내 주세요"라고 알려 줘요. 체험에서는 파란 버튼을 눌러 <b>계산대 화면</b>으로 가 볼게요.',sel:'.demo-go',done:()=>ROLE==='counter'},
     {t:'계산대가 결제를 확인해요',d:'방금 주문이 <b>결제 대기</b>에 떴어요. <b>현금 받음</b>을 눌러 보세요.',sel:'.card.pay [data-act="c-pay"]',done:tPaid},
     {t:'다시 키오스크로',d:'<b>다음</b>을 누르면 키오스크로 돌아가요. 주문 번호가 떠 있을 거예요.',go:'kiosk-1'},
-    {t:'주문 완료',d:'번호가 나오고 5초 뒤 처음 화면으로 돌아가요. 손님은 <b>전광판에 번호가 뜨면</b> 카페 쪽에서 음료를 받아요.',sel:'.k-main'},
+    {t:'주문 완료',d:'번호가 나오고 5초 뒤 처음 화면으로 돌아가요. 음료가 다 되면 <b>이 키오스크 화면에 번호가 크게 뜨고 소리로 불러요</b>. 손님은 카페 쪽에서 음료를 받아요.',sel:'.k-main'},
     {t:'이번엔 꽃 + 손편지',d:'처음 화면에서 <b>꽃</b>을 눌러 보세요.',sel:'.k-start .f',done:()=>K.screen==='fopt'},
     {t:'꽃 고르기',d:'<b>장미 + 손편지</b>를 고르고, 받는 방법은 <b>대신 전해 주기</b>. 그다음 <b>다음</b>을 누르세요.',sel:'.k-main',done:()=>K.screen==='who'},
     {t:'받는 사람 적기',d:'학년·반을 누르고 이름을 적어요. 번호는 몰라도 괜찮아요. 다 적으면 <b>다음</b>.',sel:'.form',done:()=>K.screen==='from'},
@@ -2559,19 +2524,19 @@ const TOURS={
     {t:'계산대 화면이에요',d:'손님이 키오스크에서 주문하면 <b>결제 대기</b>에 카드가 떠요. 카드에 적힌 금액을 말하고 현금을 받아요.',sel:'.card.pay'},
     {t:'주문 거절',d:'돈이 모자라거나 잘못 누른 주문은 <b>주문 거절</b>을 눌러 이유를 골라요. 키오스크에 그 이유가 떠요. 지금은 누르지 말고 <b>다음</b>.',sel:'.card.pay [data-act="c-rej"]'},
     {t:'거스름돈 계산기',d:'오른쪽 아래 <b>거스름돈</b>을 누르면 받은 돈을 넣어 거스름돈을 계산해 줘요. 눌러 보세요.',sel:'.calc-fab',done:()=>CALC.open},
-    {t:'계산기 써 보기',d:'받은 돈 버튼을 눌러 보고, 다 보면 <b>닫기</b>를 누르세요.',sel:'.calc',done:()=>!CALC.open},
+    {t:'계산기 써 보기',d:'받은 돈 버튼을 눌러 보세요. <b>다음</b>을 누르면 계산기는 저절로 닫혀요.',sel:'.calc'},
     {t:'현금 받음',d:'돈을 받았으면 <b>현금 받음</b>을 눌러요. 버튼에 적힌 번호의 번호표를 손님에게 건네요.',sel:'.card.pay [data-act="c-pay"]',done:()=>tPend()<2},
     {t:'번호표 확인',d:'<b>지금 건넬 번호표</b>와 <b>다음 번호표</b>가 커다랗게 보여요. 손에 든 번호표 맨 위 숫자와 같은지 확인해요. 음료와 꽃(직접 가져가기)이 번호를 같이 써요.',sel:'.nextk'},
     {t:'편지 꽃 결제',d:'장미 + 손편지 <b>배달</b> 주문은 번호표가 없어요. 대신 <b>편지지·봉투</b>를 건네고 "왼쪽 편지 쓰는 곳에서 써 주세요"라고 말해요. 눌러 보세요.',sel:'.card.pay [data-act="c-pay"]',done:()=>tPend()===0},
     {t:'키오스크 실시간',d:'손님이 키오스크 어디쯤인지 보여요. 키오스크가 멈춘 것 같으면 여기서 처음 화면으로 돌려요.',sel:'.live'},
-    {t:'메시지',d:'제조·꽃 자리와 짧은 메시지를 주고받아요. 숫자가 뜨면 눌러서 확인해요.',sel:'.msg-fab'},
+    {t:'메시지',d:'제조·꽃 자리와 짧은 메시지를 주고받아요. 숫자가 뜨면 눌러서 확인해요. 열어 봐도 <b>다음</b>을 누르면 저절로 닫혀요.',sel:'.msg-fab'},
     {t:'위쪽 탭',d:'축제 날엔 <b>결제</b> 탭만 쓰면 돼요. 전체 주문(찾기·취소), 기기 연결(QR), 설정(가격·품절), 정산(매출), 번호표(인쇄)는 필요할 때만.',sel:'.tabs'},
     {t:'끝! 계산이 할 일',d:'① 금액 말하고 현금 받기 ② 현금 받음 → 번호표 건네기 ③ 편지 꽃은 편지지·봉투 ④ 메시지 확인',end:1}]},
   bar:{role:'bar-1',name:'음료',steps:[
     {t:'만드는 중',d:'결제된 주문이 번호 순서대로 떠요. <b>굵은 테두리</b> 카드에 내가 만들 메뉴가 들어 있어요.',sel:'.card.hl'},
     {t:'토핑 확인',d:'메뉴 옆 <b>노란 표시</b>(+ 망고 추가, + 휘핑+초코시럽 추가)가 있으면 꼭 넣어요.',sel:'.card.hl'},
-    {t:'다 만들면 완료',d:'내 메뉴를 다 만들었으면 <b>완료</b>를 눌러요. 다른 제조 칸까지 다 끝나면 <b>호출 대기</b>로 넘어가고 전광판이 번호를 불러요.',sel:'.card.hl [data-act="b-done"][data-v="1"]',done:()=>tCafe('ready')>0},
-    {t:'음료 건네기',d:'손님이 번호표를 보여 주면 음료를 건네고 <b>수령 완료</b>. 한참 안 오면 <b>다시 호출</b>.',sel:'[data-act="b-pick"]',done:()=>tCafe('ready')===0},
+    {t:'다 만들면 완료',d:'내 메뉴를 다 만들었으면 <b>완료</b>를 눌러요. 다른 제조 칸까지 다 끝나면 <b>호출 대기</b>로 넘어가고 손님 키오스크가 번호를 크게 띄우고 불러요.',sel:'.card.hl [data-act="b-done"][data-v="1"]',done:()=>tCafe('ready')>0},
+    {t:'음료 건네기',d:'손님이 번호표를 보여 주면 음료를 건네고 <b>수령 완료</b>만 누르면 끝. 5분 동안 안 오면 키오스크가 알아서 다시 불러요.',sel:'[data-act="b-pick"]',done:()=>tCafe('ready')===0},
     {t:'재료가 떨어지면',d:'<b>재료 소진 · 품절</b>을 누르면 키오스크에서 그 메뉴를 못 골라요. 다시 채우면 한 번 더 눌러 풀어요.',sel:'[data-act="c-sold"]'},
     {t:'지난 주문 보기',d:'<b>전체 주문</b>을 누르면 지난 주문을 찾아볼 수 있어요.',sel:'[data-act="v-set"]'},
     {t:'메시지',d:'얼음·컵이 모자라면 메시지로 계산대에 알려요.',sel:'.msg-fab'},
@@ -2579,18 +2544,13 @@ const TOURS={
   flower:{role:'flower-1',grade:0,name:'꽃 안내',steps:[
     {t:'꽃 화면',d:'위쪽은 <b>대신 전해 주기</b>(배달), 아래쪽은 <b>직접 가져가기</b>예요. 꽃 안내는 주로 아래를 봐요.',sel:'.s-top'},
     {t:'포장하기',d:'번호와 송이 수를 보고 꽃을 포장해요. 다 되면 <b>포장 완료 · 번호 부르기</b>를 누르세요.',sel:'[data-act="f-ready"]',done:()=>tFl('pickup','ready')>0},
-    {t:'전광판이 불러요',d:'"N번 고객님, 꽃 판매 구역으로 와 주세요" 하고 불러요. 손님이 번호표를 보여 주면 꽃을 건네고 <b>수령 완료</b>를 누르세요.',sel:'[data-act="f-pick"]',done:()=>tFl('pickup','done')>0||!!F.ask},
+    {t:'키오스크가 불러요',d:'손님 키오스크에 번호가 크게 뜨고 "N번 고객님, 꽃 판매 구역으로 와 주세요" 하고 불러요. 손님이 번호표를 보여 주면 꽃을 건네고 <b>수령 완료</b>를 누르세요.',sel:'[data-act="f-pick"]',done:()=>tFl('pickup','done')>0||!!F.ask},
     {t:'편지 꽃은 한 번 더',d:'손편지 꽃이면 "편지도 같이 건넸나요?"를 물어봐요. 확인하고 눌러요.',sel:'.lcheck',done:()=>!F.ask},
     {t:'편지 받아 두기',d:'편지 손님은 편지 쓰는 곳에서 다 쓴 편지를 꽃 판매 구역에 내요. 봉투에 <b>받는 사람 이름</b>이 있는지 보고, 그 사람 꽃 옆에 같이 둬요.',sel:'.rc-row'},
     {t:'끝! 꽃 안내가 할 일',d:'① 포장 → 포장 완료 ② 번호표 보고 꽃 건네기 → 수령 완료 ③ 편지 받아 받는 사람 꽃과 짝짓기 ④ 배달 담당에게 꽃 넘기기',end:1}]},
   d1:{role:'flower-1',grade:1,name:'1학년 배달',steps:0},
   d2:{role:'flower-2',grade:2,name:'2학년 배달',steps:0},
-  board:{role:'board',name:'전광판',steps:[
-    {t:'소리 켜기',d:'이걸 눌러야 번호를 소리로 불러요. 눌러 보세요.',sel:'[data-act="b-sound"]',done:()=>audioOn},
-    {t:'시험 호출',d:'<b>테스트로 한 번 불러 보기</b>로 스피커 소리를 확인해요.',sel:'[data-act="b-test"]'},
-    {t:'백업 파일',d:'노트북 크롬에서만 돼요. 파일 하나를 고르면 1분마다 주문 기록을 저장해요. 체험에선 건너뛰어요.',sel:'[data-act="bk-file"]'},
-    {t:'빔으로 띄우기',d:'<b>띄우기</b>를 누르면 전체 화면으로 준비 중·준비 완료 번호만 보여요. 돌아오려면 Esc나 화면 두 번 클릭.',sel:'[data-act="b-show"]',done:()=>BVIEW==='show'},
-    {t:'끝!',d:'전광판은 아침에 한 번 켜 두면 끝이에요. 소리가 안 나면 소리 켜기를 다시 눌러요.',end:1}]}
+
 };
 const dSteps=g=>[
   {t:'배달 회차',d:'하루 4번, 쉬는 시간마다 배달 나가요. 파란 칸이 <b>다음 회차</b>예요.',sel:'.rc-row'},
@@ -2618,7 +2578,6 @@ function tourSetup(key,def){
   if(key==='flower'){pay(pk('f1',2));pay(pk('f2',1));pay(dl('f1','1207','정민준'))}
   if(key==='d1'){pay(dl('f2','1203','이하늘'));pay(dl('f1','1203','이하늘','서연'));pay(dl('f1','1602','최유나'));pay(tch('f2','김민수'))}
   if(key==='d2'){pay(dl('f2','2311','한서연'));pay(dl('f1','2205','박도윤','',2));pay(dl('f1','2408','오지민'))}
-  if(key==='board'){pay(cafe([['tea',1]]))}
   save();
 }
 function startTour(key){
@@ -2634,6 +2593,11 @@ function startTour(key){
 function tourEl(s){const q=typeof s.sel==='function'?s.sel():s.sel;if(!q)return null;for(const e of document.querySelectorAll(q)){const r=e.getBoundingClientRect();if(r.width>0&&r.height>0)return e}return null}
 function tourGo(i){
   T.i=Math.max(0,Math.min(i,T.steps.length-1));const s=T.steps[T.i];
+  // 앞 단계에서 연 거스름돈 계산기·메시지 창은 다음 단계로 넘어가면 저절로 닫아요 (화면을 가리지 않게)
+  {const ss=typeof s.sel==='string'?s.sel:'';let ch=false;
+   if(CALC.open&&!/calc/.test(ss)){CALC.open=false;ch=true}
+   if((MSG.open||MSG.pop)&&!/msg|mp-/.test(ss)){MSG.open=false;MSG.pop=null;ch=true}
+   if(ch)render()}
   let c=$('#tour');if(!c){c=document.createElement('div');c.id='tour';document.body.appendChild(c);const r=document.createElement('div');r.id='tour-ring';document.body.appendChild(r)}
   const n=T.steps.length,last=T.i===n-1;
   c.innerHTML=`<div class="tg-h"><span class="tg-n">${T.i+1} / ${n}</span><span class="tg-r">${esc(TOURS[T.key].name)} 체험</span><button class="tg-x" data-act="tour-x" aria-label="가이드 끄기">가이드 끄기</button></div>
@@ -2675,7 +2639,7 @@ if(!BLOCKED&&ROOM&&ROLES.some(r=>r.id===ROLE)){
   }
   if(BACKUP_ROLE())setTimeout(()=>snapshot(true),1500);
   if(!IS_HOST)Net.open=false;
-  setInterval(()=>{if((IS_HOST&&ROLE==='counter'&&(C.tab==='pay'||C.tab==='devices'))||ROLE==='board'||ROLE==='admin')render();netBadge()},5000);
+  setInterval(()=>{if((IS_HOST&&ROLE==='counter'&&(C.tab==='pay'||C.tab==='devices'))||ROLE==='admin')render();netBadge()},5000);
 }
 ACT['fd-to']=d=>{FD.to=d.v;render()};
 ACT['fd-sg']=d=>{FD.sg=+d.v;render()};
