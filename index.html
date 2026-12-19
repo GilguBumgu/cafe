@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-F8WbZPepfCrl6PL2gBR+aIYwvLX6feKvIM2G8K1m+bU=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-p84ZzsJUgUPURUD9517j503RE8IL+iu6MWzCIaApAwc=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -829,6 +829,90 @@ body{word-break:keep-all;overflow-wrap:break-word}
   .addsheet .as-o b{font-size:19px;align-self:end}.addsheet .as-o span{align-self:start}
   .s-top{flex-wrap:wrap;row-gap:6px}
 }
+
+/* ===== 한 화면에 다 담기 (스크롤 없이 터치만) · 12/19 ===== */
+/* 키오스크: 저작권 줄은 첫 화면에만 아래에 작게 겹쳐 두고, 주문 화면에서는 숨겨서 페이지가 안 밀리게 */
+body:has(.k) footer.cr{display:none}
+body:has(.k-start) footer.cr{position:fixed;left:0;right:0;bottom:4px;background:none;border:0;padding:0;pointer-events:none;z-index:5}
+.k{overflow:hidden}
+.k-main{padding:clamp(14px,2.4vh,28px) clamp(16px,2.4vw,28px);display:flex;flex-direction:column;min-height:0}
+.k-step{margin-bottom:2px}
+.k-h{font-size:clamp(26px,4.4vh,40px);margin-bottom:clamp(10px,1.8vh,20px)}
+/* 메뉴: 가로 화면은 4잔 한 줄, 사진 높이를 화면 높이에 맞춰 줄임 */
+.k-menu{flex:1;min-height:0;align-items:stretch}
+.k-menu .cart{max-height:none;height:100%;min-height:0}
+.menu-col{min-height:0}
+.msec{margin:0 0 8px}
+.mitem{grid-template-rows:clamp(70px,19vh,190px) auto}
+.mitem .tx{padding:4px 12px clamp(8px,1.6vh,18px)}
+.mitem .nm{font-size:clamp(17px,2.4vh,21px);line-height:1.25}
+.mitem .ds{font-size:13px;line-height:1.35;margin:2px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mitem .pr{font-size:16px}
+.mitem .addtag{font-size:12px}
+@media (min-width:900px) and (min-aspect-ratio:1/1){.menu-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.mitem{grid-template-rows:clamp(90px,calc(100dvh - 500px),340px) auto}}
+@media (max-height:700px){.mitem .ds{display:none}}
+/* 좁은 화면(폰·세로): 장바구니는 아래 작은 칸에서만 넘겨 보기 */
+@media (max-width:900px){
+  .k-menu{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:10px}
+  .k-menu .cart{padding:10px 14px;height:auto;max-height:100%;min-height:0}
+  .k-menu .cart h3{font-size:16px;margin-bottom:6px}
+  .k-menu .cart-empty{padding:4px;font-size:14px}
+  .mitem{grid-template-rows:clamp(64px,13vh,170px) auto}
+}
+/* 꽃 고르기 */
+.opt .fph{height:clamp(50px,10vh,140px)}
+.opt{padding:clamp(10px,1.8vh,20px) 16px;gap:2px}
+.opt .nm{font-size:clamp(19px,2.6vh,24px)}.opt .ds{font-size:14px;line-height:1.35}.opt .pr{margin-top:4px}
+.fset{margin-top:clamp(8px,1.4vh,18px);gap:8px}.frow{padding:clamp(8px,1.4vh,16px) 18px}
+/* 받는 사람: 가로 화면은 두 칸으로 */
+.secret{padding:10px 16px!important;margin-bottom:clamp(8px,1.6vh,18px)!important}
+.secret span{font-size:13px}
+.form{gap:clamp(8px,1.5vh,18px)}
+.toggle button{min-height:clamp(42px,6vh,52px)}
+@media (min-width:900px) and (min-aspect-ratio:1/1){
+  .k-main .form{max-width:none;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start}
+  .k-main .form>#sidHint,.k-main .form>#whoHint{grid-column:1/-1}
+}
+@media (max-height:760px){.secret span{display:none}}
+@media (max-width:700px){
+  .k-start{overflow:hidden}
+  .k-start button{padding:clamp(16px,3.5vh,56px) 20px clamp(14px,3vh,36px)}
+  .k-start strong{font-size:clamp(34px,6vh,44px)}
+  .k-start .thumbs{margin-top:clamp(10px,2.4vh,34px)}.k-start .thumbs img{height:clamp(56px,11vh,110px)}
+  .k-start .rose{margin-top:clamp(8px,2vh,20px)}.k-start .rose b{font-size:clamp(44px,8vh,72px)}
+  .k-start .go{margin-top:clamp(10px,2vh,22px);padding:10px 24px;font-size:17px}
+  .k-h{font-size:clamp(24px,4vh,30px)}
+  .toggle button{min-height:clamp(40px,5.6vh,52px)}
+  .row2{grid-template-columns:110px 1fr}
+}
+@media (max-height:760px){.fd-big,.done-tip{display:none}}
+/* 직원 화면: 위 막대를 붙여 두고 내용만 넘기기 (화면 전체가 밀리지 않게) */
+.ftrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 14px}.ftrow>.c{color:var(--mute);font-size:14px;font-weight:600}
+.ftabs{display:flex;gap:8px;background:#e8e8ed;border-radius:999px;padding:4px;width:max-content;max-width:100%}
+.ftabs button{border:0;background:none;border-radius:999px;min-height:44px;padding:0 20px;font:inherit;font-size:17px;font-weight:700;color:var(--ink);display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.ftabs button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.ftabs button b{background:#e8590c;color:#fff;border-radius:999px;min-width:24px;height:24px;padding:0 7px;font-size:14px;display:inline-grid;place-items:center}
+.ftabs button.on b{background:var(--blue)}
+@media (min-width:900px) and (min-height:560px){
+  .s{height:calc(100dvh - var(--dh,0px));min-height:0}
+  .s-body{overflow-y:auto;min-height:0;overscroll-behavior:contain}
+  .s-body.fit{display:flex;flex-direction:column;overflow:hidden;padding-bottom:12px}
+  .s-body.fit>.cols{flex:1;min-height:0;align-items:stretch}
+  .s-body.fit .col{display:flex;flex-direction:column;min-height:0}
+  .s-body.fit .col>.stack{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;padding:2px 4px 84px 2px;margin:-2px -4px 0 -2px}
+  .s-body.fit .col>.acts{flex:none}
+  .s-body.fit .lbox{flex:none;max-height:22vh;overflow-y:auto}
+  .s-body.fit>.card.route{flex:none;max-height:42vh;overflow-y:auto;overscroll-behavior:contain;margin-bottom:12px}
+  .s-body.fit>.card.route .rt-map svg{max-height:30vh}
+  .s-body.fit .rc-row{flex:none;margin-bottom:12px!important}
+  .s-body.fit .rc{padding:7px 12px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.s-body.fit .rc b{display:inline;font-size:15px}
+  .s-body.fit .lbox{padding:10px 14px;gap:6px 18px;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center}.s-body.fit .lbox .lb-h{flex-basis:100%}
+  .s-body.fit .lbox .lb-g em{min-width:0}
+  .s-body.fit h2.blk{flex:none}
+  body:has(.s) footer.cr{position:fixed;left:0;right:0;bottom:2px;background:none;border:0;padding:0;pointer-events:none;z-index:4;opacity:.7}
+}
+@media (max-width:899px){.s-top{position:sticky}}
+
 </style>
 <div id="demobar"></div>
 <div id="app"><div style="padding:32px;font:16px/1.6 sans-serif;color:#5a6370">불러오는 중이에요. 화면이 그대로면 이 파일을 웹 주소로 올린 뒤 Safari나 Chrome에서 열어 주세요.</div></div>
@@ -1511,7 +1595,7 @@ function demoBar(){
   const tabs=[['kiosk-1','손님 키오스크',0],['counter','계산대',pend],['bar-1','아이스티 제조',barLeft(1)],['bar-2','아이스초코 제조',barLeft(2)],['bar-3','에이드 제조',barLeft(3)],['flower-1','꽃 1',fl(1)],['flower-2','꽃 2',fl(2)],...(Q.get('admin')?[['admin','관리자',0]]:[])];
   b.innerHTML=`<span class="lb">미리보기</span>${tabs.map(([r,l,n])=>`<button class="${ROLE===r?'on':''}" data-act="d-role" data-r="${r}">${l}${n?`<span class="n">${n}</span>`:''}</button>`).join('')}<span class="sp"></span><button class="lk" data-act="d-sample">샘플 주문 넣기</button><button class="lk" data-act="d-reset">처음부터</button>`;
 }
-ACT['d-role']=d=>{ROLE=d.r;CALL.q=[];if(CALL.cur){CALL.cur=null;showCall()}H.q='';H.st='all';MSG.open=false;MSG.pop=null;VPANEL=false;F.grade=null;F.sel.clear();K.touch=Date.now();window.scrollTo(0,0);render()};
+ACT['d-role']=d=>{ROLE=d.r;CALL.q=[];if(CALL.cur){CALL.cur=null;showCall()}H.q='';H.st='all';MSG.open=false;MSG.pop=null;VPANEL=false;F.grade=null;F.sel.clear();F.tab='dlv';K.touch=Date.now();window.scrollTo(0,0);render()};
 ACT['d-sample']=()=>{
   const mk=o=>{const id=uid();apply({type:'place',order:{id,total:0,items:[],...o}},'kiosk-1');return id};
   const P=S.settings.prices;
@@ -2059,7 +2143,7 @@ function renderBar(){
   const soldBtns=B.menus.map(id=>{const m=menuOf(id),so=!!S.settings.soldout[id];return `<button class="btn sm ${so?'':'line'}" ${so?'style="background:#c9341c"':''} data-act="c-sold" data-id="${id}">${m.name} ${so?'품절 중 · 해제':'재료 소진 · 품절'}</button>`}).join('');
   if((VIEW[ROLE]||'work')==='hist'){app.innerHTML=`${msgHTML()}<div class="s">${staffTop(B.name+' 제조','',viewToggle())}<div class="s-body">${historyHTML('cafe')}</div></div>`;return netBadge()}
   app.innerHTML=`${msgHTML()}<div class="s">${staffTop(B.name+' 제조','',`${viewToggle()}<span class="badge">남은 ${mineLeft}잔</span>${soldBtns}`)}
-    <div class="s-body"><div class="cols" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+    <div class="s-body fit"><div class="cols" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
       <div class="col"><h2>만드는 중 <span class="c">${making.length}건 · 내 메뉴가 든 주문은 굵은 테두리</span></h2><div class="stack" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${making.map(card).join('')||'<div class="empty">들어온 주문이 없어요</div>'}</div></div>
       <div class="col"><h2>호출 대기 <span class="c">${ready.length}건</span></h2><div class="stack">${ready.map(o=>`<div class="card" data-k="r${o.id}"><div class="hd"><span class="no">${o.no}</span><span class="meta">${o.cname?esc(o.cname):''}</span></div>${itemsHTML(o)}<div class="acts"><button class="btn sm" data-act="b-pick" data-id="${o.id}">수령 완료</button>${o.calls?`<span class="meta">다시 부르기 ${o.calls}번</span>`:''}</div></div>`).join('')||'<div class="empty">없어요</div>'}</div></div>
     </div></div></div>`;
@@ -2070,7 +2154,7 @@ ACT['b-pick']=d=>send({type:'pickup',id:d.id});
 
 
 /* ═════════ 5. 꽃 직원 화면 ═════════ */
-const F={grade:null,sel:new Set()};
+const F={grade:null,sel:new Set(),tab:'dlv'};
 function renderFlower(){
   if(F.grade===null)F.grade=+ROLE.split('-')[1];
   const st=S.settings,now=roundIndexFor(st.rounds);
@@ -2097,10 +2181,15 @@ function renderFlower(){
       ${mode==='prep'?`<button class="btn" style="flex:1" data-act="f-ready" data-id="${o.id}">포장 완료 · 번호 부르기</button>`:F.ask===o.id?`<div class="lcheck"><b>손편지도 같이 건넸나요?</b><div class="acts"><button class="btn sm" data-act="f-pick-ok" data-id="${o.id}">네, 같이 건넸어요</button><button class="btn line sm" data-act="f-ask-x">아직이요</button></div></div>`:`<button class="btn sm" data-act="f-pick" data-id="${o.id}">수령 완료</button><button class="btn line sm" data-act="f-back" data-ids="${o.id}">포장 중으로</button>`}
     </div></div>`;
   const routeSrc=F.sel.size?prepL.filter(o=>F.sel.has(o.id)):goingL;
+  const pickHTML=`<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+        <div class="col"><h2>포장 중 <span class="c">${pPrep.length}건</span></h2><div class="stack">${pPrep.map(o=>pcard(o,'prep')).join('')||'<div class="empty">포장할 꽃이 없어요</div>'}</div></div>
+        <div class="col"><h2>수령 대기 <span class="c">${pReady.length}건 · 번호를 불러 주세요</span></h2><div class="stack">${pReady.map(o=>pcard(o,'ready')).join('')||'<div class="empty">없어요</div>'}</div></div>
+      </div>`;
   if((VIEW[ROLE]||'work')==='hist'){app.innerHTML=`${msgHTML()}<div class="s">${staffTop('꽃',(F.grade?F.grade+'학년 담당':'전체'),viewToggle())}<div class="s-body">${historyHTML('flower')}</div></div>`;return netBadge()}
   app.innerHTML=`${msgHTML()}<div class="s">${staffTop('꽃',(F.grade?F.grade+'학년 담당':'전체'),`${viewToggle()}<div class="toggle" style="min-width:240px">${[[1,'1학년'],[2,'2학년'],[0,'전체']].map(([g,l])=>`<button class="${F.grade===g?'on':''}" data-act="f-grade" data-g="${g}" style="min-height:40px">${l}</button>`).join('')}</div>`)}
-    <div class="s-body">
-      <h2 class="blk">대신 전해 주기 <span class="c">${F.grade===1?'선생님께 가는 꽃도 1학년 담당이 맡아요':''}</span></h2>
+    <div class="s-body fit">
+      <div class="ftrow"><div class="ftabs" role="tablist">${[['dlv','배달 꽃',prepL.length+goingL.length],['pick','직접 가져가기',pPrep.length+pReady.length]].map(([t,l,n])=>`<button role="tab" class="${F.tab===t?'on':''}" data-act="f-tab" data-t="${t}">${l}${n?`<b>${n}</b>`:''}</button>`).join('')}</div><span class="c">${F.tab==='pick'?'꽃 판매 구역에서 직접 받아 가는 꽃':'대신 전해 주는 꽃'+(F.grade===1?' · 선생님께 가는 꽃도 1학년 담당이 맡아요':'')}</span></div>
+      ${F.tab==='pick'?pickHTML:`
       <div class="rc-row" style="margin-bottom:18px">${st.rounds.map((t,i)=>{const n=mine.filter(o=>o.round===i&&o.status!=='done').length;return `<div class="rc ${i===now?'now':''}" data-k="rc${i}"><b>${i+1}회차 · ${t}</b><span>${i===now?'다음 배달 · ':''}남은 ${n}건</span></div>`}).join('')}</div>
       ${letterBoxHTML(mine,now,st)}
       ${routeSrc.length?routeHTML(routeSrc,F.sel.size?'선택한 꽃 배달 경로':'배달 중 · 경로 안내'):''}
@@ -2111,11 +2200,7 @@ function renderFlower(){
         <div class="col"><h2>배달 중 <span class="c">${goingL.length}건</span></h2><div class="stack">${groups(goingL).map(g=>gcard(g,'going')).join('')||'<div class="empty">배달 중인 꽃이 없어요</div>'}</div></div>
         <div class="col"><h2>전달 완료 <span class="c">${doneL.length}건</span></h2><div class="stack">${groups(doneL).reverse().map(g=>gcard(g,'done')).join('')||'<div class="empty">아직 없어요</div>'}</div></div>
       </div>
-      <h2 class="blk" style="margin-top:30px">직접 가져가기</h2>
-      <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
-        <div class="col"><h2>포장 중 <span class="c">${pPrep.length}건</span></h2><div class="stack">${pPrep.map(o=>pcard(o,'prep')).join('')||'<div class="empty">포장할 꽃이 없어요</div>'}</div></div>
-        <div class="col"><h2>수령 대기 <span class="c">${pReady.length}건 · 번호를 불러 주세요</span></h2><div class="stack">${pReady.map(o=>pcard(o,'ready')).join('')||'<div class="empty">없어요</div>'}</div></div>
-      </div></div></div>`;
+      `}</div></div>`;
   netBadge();
 }
 // ── 학교 배치도 (보내 준 그림 기준, 층마다 같은 배치) ──
@@ -2230,6 +2315,7 @@ ACT['map-zoom']=(d,el)=>{
 ACT['f-pick']=d=>{if(d.letter==='1'){F.ask=d.id;return render()}send({type:'fpick',id:d.id})};
 ACT['f-pick-ok']=d=>{F.ask=null;send({type:'fpick',id:d.id})};
 ACT['f-gsel']=d=>{const ids=d.ids.split(',');const all=ids.every(id=>F.sel.has(id));ids.forEach(id=>all?F.sel.delete(id):F.sel.add(id));render()};
+ACT['f-tab']=d=>{F.tab=d.t;F.ask=null;render()};
 ACT['f-grade']=d=>{F.grade=+d.g;F.sel.clear();render()};
 ACT['f-sel']=d=>{F.sel.has(d.id)?F.sel.delete(d.id):F.sel.add(d.id);render()};
 ACT['f-selround']=()=>{const now=roundIndexFor(S.settings.rounds);S.orders.filter(o=>o.kind==='flower'&&o.flower.way!=='pickup'&&o.status==='prep'&&o.round<=now&&inGrade(o,F.grade)).forEach(o=>F.sel.add(o.id));render()};
@@ -2518,7 +2604,7 @@ document.addEventListener('pointerdown',function un(){try{speechSynthesis.speak(
 /* ═════════ 렌더 · 시작 ═════════ */
 let dirty=false;
 // 다시 그릴 때 스크롤 위치를 지킨다 (같은 화면일 때만 · 화면이 바뀌면 맨 위부터)
-const SCROLLERS=['.k-main','.cart-list','.k-start','.mp-list','.vpanel','.addsheet','.bs-wrap'];
+const SCROLLERS=['.k-main','.cart-list','.k-start','.mp-list','.vpanel','.addsheet','.bs-wrap','.menu-col','.s-body','.s-body .stack','.lbox','.card.route'];
 function viewSig(){return (FIND?'find':'')+(DEMO?'d':'')+ROLE+'|'+(ROLE==='counter'?C.tab:'')+'|'+(ROLE.startsWith('kiosk')?K.screen:'')+'|'+(typeof VIEW!=='undefined'?VIEW[ROLE]||'':'')}
 function grabScroll(){const m=[window.scrollX,window.scrollY];SCROLLERS.forEach(q=>document.querySelectorAll(q).forEach((el,i)=>{if(el.scrollTop||el.scrollLeft)m.push([q,i,el.scrollTop,el.scrollLeft])}));return m}
 function putScroll(m){for(const [q,i,t,l] of m.slice(2)){const el=document.querySelectorAll(q)[i];if(el){el.scrollTop=t;el.scrollLeft=l}}if(window.scrollY!==m[1]||window.scrollX!==m[0])window.scrollTo(m[0],m[1])}
@@ -2599,12 +2685,12 @@ const TOURS={
     {t:'지난 주문 보기',d:'<b>전체 주문</b>을 누르면 지난 주문을 찾아볼 수 있어요.',sel:'[data-act="v-set"]'},
     {t:'메시지',d:'얼음·컵이 모자라면 메시지로 계산대에 알려요.',sel:'.msg-fab'},
     {t:'끝! 음료가 할 일',d:'① 굵은 테두리 카드 순서대로 ② 토핑 노란 표시 확인 ③ 완료 누르기 ④ 번호표 보고 건네고 수령 완료',end:1}]},
-  flower:{role:'flower-1',grade:0,name:'꽃 안내',steps:[
-    {t:'꽃 화면',d:'위쪽은 <b>대신 전해 주기</b>(배달), 아래쪽은 <b>직접 가져가기</b>예요. 꽃 안내는 주로 아래를 봐요.',sel:'.s-top'},
+  flower:{role:'flower-1',grade:0,tab:'pick',name:'꽃 안내',steps:[
+    {t:'꽃 화면',d:'위 칸에서 <b>배달 꽃</b>과 <b>직접 가져가기</b>를 골라 봐요. 꽃 안내는 주로 <b>직접 가져가기</b>를 봐요. 숫자는 처리할 꽃 수예요.',sel:'.ftabs'},
     {t:'포장하기',d:'번호와 송이 수를 보고 꽃을 포장해요. 다 되면 <b>포장 완료 · 번호 부르기</b>를 누르세요.',sel:'[data-act="f-ready"]',done:()=>tFl('pickup','ready')>0},
     {t:'번호 부르기',d:'포장 완료를 누르면 <b>번호표와 할 말</b>이 떠요. "○번 고객님, 주문하신 꽃 나왔어요!" 하고 부른 뒤 <b>불렀어요</b>를 누르세요.',sel:'#call .pc-ok',done:()=>!CALL.cur},
     {t:'꽃 건네기',d:'손님이 번호표를 보여 주면 꽃을 건네고 <b>수령 완료</b>를 누르세요. 5분 동안 안 오면 <b>다시 불러 주세요</b>가 떠요.',sel:'[data-act="f-pick"]',done:()=>tFl('pickup','done')>0||!!F.ask},
-    {t:'편지함 지키기',d:'편지 손님은 다 쓴 편지를 봉투에 넣어 꽃 판매 구역 <b>편지함</b>에 넣어요. 누가 냈는지 모르게 <b>받지도 열어 보지도 않아요</b>. 쉬는 시간에 배달 담당이 꺼내 가요.',sel:'.rc-row'},
+    {t:'편지함 지키기',d:'편지 손님은 다 쓴 편지를 봉투에 넣어 꽃 판매 구역 <b>편지함</b>에 넣어요. 누가 냈는지 모르게 <b>받지도 열어 보지도 않아요</b>. 쉬는 시간에 배달 담당이 꺼내 가요.',sel:'.ftabs'},
     {t:'끝! 꽃 안내가 할 일',d:'① 포장 → 포장 완료 ② 번호 부르고 번호표 보고 꽃 건네기 → 수령 완료 ③ 편지함 지키기 (열어 보지 않기) ④ 배달 담당에게 꽃 넘기기',end:1}]},
   d1:{role:'flower-1',grade:1,name:'1학년 배달',steps:0},
   d2:{role:'flower-2',grade:2,name:'2학년 배달',steps:0},
@@ -2642,7 +2728,7 @@ function startTour(key){
   const def=TOURS[key];if(!def)return enterDemo();
   DEMO=true;IS_HOST=true;Net.mode='demo';Net.open=true;
   document.body.classList.add('demo','touring');document.title='체험 · '+def.name+' · 꽃이 가는 카페';
-  tourSetup(key,def);ROLE=def.role;if(def.grade!=null)F.grade=def.grade;
+  tourSetup(key,def);ROLE=def.role;if(def.grade!=null)F.grade=def.grade;F.tab=def.tab||'dlv';
   Object.assign(T,{key,steps:def.steps,i:-1,on:true});
   K.touch=Date.now();render();tourGo(0);
   const loop=()=>{tourPlace();T.raf=requestAnimationFrame(loop)};loop();

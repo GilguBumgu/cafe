@@ -166,6 +166,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await K1.waitForFunction(() => document.querySelector('.done-no')?.textContent.trim() === '3' && document.body.innerText.includes('편지지와 봉투'), null, { timeout: 6000 });
     await C.page.waitForFunction(() => document.querySelector('.hand')?.textContent.includes('편지지·봉투도 함께'), null, { timeout: 6000 });
     const F = D['flower-1'].page;
+    await F.locator('[data-act=f-tab][data-t=pick]').click({ timeout: 6000 });   // 꽃 화면은 배달 꽃 / 직접 가져가기 탭
     await F.locator(`[data-act=f-ready][data-id="${o.id}"]`).click({ timeout: 6000 });
     await F.waitForFunction(() => document.querySelector('#call.pcall.fl.on .pc-say')?.textContent.includes('3번 고객님, 주문하신 꽃 나왔어요'), null, { timeout: 8000 });
     await callOk(F);
@@ -173,6 +174,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await F.locator(`[data-act=f-pick][data-id="${o.id}"]`).click({ timeout: 6000 });
     if (await F.locator('.lcheck').count()) throw new Error('직접 가져가는 편지 꽃에 편지 확인 창이 뜸 (편지는 손님이 직접 전함)');
     await until(async () => (await order(o.id)).status === 'done', 5000, '가져감');
+    await F.locator('[data-act=f-tab][data-t=dlv]').click({ timeout: 6000 });
     if ((await H.db(`rooms/${room}/stockUsed`)) !== 2) throw new Error('stockUsed 어긋남');
   });
 
@@ -522,34 +524,46 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await d.ctx.close();
   });
 
-  await test('화면을 눌러도 스크롤이 위로 튀지 않음 (메뉴·받는 사람·계산대)', async () => {
+  await test('화면을 눌러도 스크롤이 위로 튀지 않음 (메뉴·받는 사람·계산대·꽃 목록) · 키오스크는 화면 전체가 안 밀림', async () => {
     const d = await H.device(browser, 'scroll', null, { viewport: { width: 1024, height: 560 } });
     const p = d.page;
     const tap = sel => p.evaluate(q => document.querySelector(q).click(), sel);   // 자동 스크롤 없이 그 자리에서 누르기
     await p.goto(H.BASE.replace('index.html', process.env.SCROLL_PAGE || 'index.html') + '#demo');
     await p.waitForSelector('[data-act=k-kind][data-kind=cafe]');
     await click(p, '[data-act=k-kind][data-kind=cafe]');
-    const top = () => p.evaluate(() => document.querySelector('.k-main').scrollTop);
-    await p.evaluate(() => { const m = document.querySelector('.k-main'); m.scrollTop = m.scrollHeight; });
-    const t0 = await top(); if (t0 < 100) throw new Error('메뉴가 스크롤되지 않는 크기 ' + t0);
+    // 한 화면에 다 담기: 넘칠 때만 안쪽 칸이 스크롤된다 → 그 칸(없으면 페이지)을 찾아 맨 아래로 내린 뒤 눌러도 제자리인지
+    const pick = () => p.evaluate(() => {
+      const c = [...document.querySelectorAll('.k-main, .k-main *, .s-body, .s-body *')].filter(e => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4)
+        .sort((a, b) => (b.scrollHeight - b.clientHeight) - (a.scrollHeight - a.clientHeight))[0];
+      if (c) { const q = '.' + c.classList[0], i = [...document.querySelectorAll(q)].indexOf(c); window.__sc = [q, i]; c.scrollTop = c.scrollHeight; return c.scrollTop }
+      window.__sc = null;
+      window.scrollTo(0, document.body.scrollHeight); return -window.scrollY; });
+    const top = () => p.evaluate(() => { const c = window.__sc && document.querySelectorAll(window.__sc[0])[window.__sc[1]]; return c ? c.scrollTop : -window.scrollY });
+    // 내용이 줄어 끝 위치가 당겨진 만큼은 튄 게 아님 (맨 아래에 붙어 있으면 통과)
+    const atEnd = () => p.evaluate(() => { const c = window.__sc && document.querySelectorAll(window.__sc[0])[window.__sc[1]]; return !!c && c.scrollTop >= c.scrollHeight - c.clientHeight - 2 });
+    const doc = () => p.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    if ((await doc()) > 2) throw new Error('메뉴 화면 전체가 밀림 ' + (await doc()));
+    const t0 = await pick();
     await tap('[data-act=k-add][data-id=ade]');
-    if (Math.abs((await top()) - t0) > 2) throw new Error(`메뉴 담기 뒤 ${t0} → ${await top()}`);
+    if (Math.abs((await top()) - t0) > 2 && !(await atEnd())) throw new Error(`메뉴 담기 뒤 ${t0} → ${await top()}`);
     await click(p, '[data-act=k-home]');
     await click(p, '[data-act=k-kind][data-kind=flower]');
     await click(p, '[data-act=k-fopt][data-id=f1]'); await click(p, '[data-act=k-fway][data-v=deliver]');
     await click(p, '[data-act=k-next][data-from=fopt]');
-    await p.evaluate(() => { const m = document.querySelector('.k-main'); m.scrollTop = m.scrollHeight; });
-    const t1 = await top(); if (t1 < 50) throw new Error('받는 사람 화면이 스크롤되지 않는 크기 ' + t1);
+    const t1 = await pick();
     await tap('[data-act=k-sc][data-v="7"]');
-    if (Math.abs((await top()) - t1) > 2) throw new Error(`반 고른 뒤 ${t1} → ${await top()}`);
+    if (Math.abs((await top()) - t1) > 2 && !(await atEnd())) throw new Error(`반 고른 뒤 ${t1} → ${await top()}`);
     await click(p, '[data-act=d-sample]');
     await click(p, '[data-act=d-role][data-r=counter]');
     await click(p, '[data-act=c-tab][data-k=orders]');
-    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    const w0 = await p.evaluate(() => window.scrollY); if (w0 < 100) throw new Error('계산대가 스크롤되지 않는 크기 ' + w0);
+    const w0 = await pick();
     await p.evaluate(() => document.querySelectorAll('[data-act=h-st]')[0].click());   // 같은 내용으로 다시 그리기
-    const w1 = await p.evaluate(() => window.scrollY);
+    const w1 = await top();
     if (Math.abs(w1 - w0) > 2) throw new Error(`계산대 ${w0} → ${w1}`);
+    await click(p, '[data-act=d-role][data-r="flower-1"]');   // 꽃 화면: 칸 안 목록을 내려 둔 채 다시 그려져도 제자리
+    const f0 = await pick(); if (f0 < 50) throw new Error('꽃 목록이 스크롤되지 않는 크기 ' + f0);
+    await tap('[data-act=f-grade][data-g="1"]');
+    if (Math.abs((await top()) - f0) > 2) throw new Error(`꽃 목록 ${f0} → ${await top()}`);
     await d.ctx.close();
   });
 

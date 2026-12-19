@@ -108,3 +108,9 @@
   저장소 비밀 값 `FIREBASE_SERVICE_ACCOUNT_GAON_KIOSK`가 있어야 하고, 없으면 배포를 건너뛴다.
 - 손으로 배포: `firebase deploy --only hosting` (보안 규칙은 `firebase deploy --only database`)
 - 올라가는 파일은 `firebase.json`의 `hosting.ignore`로 거른다 (test, tools, 문서, 로그는 안 올라감).
+
+## 한 화면에 다 담기 (12/19)
+- 손님 키오스크: 태블릿(가로·세로)에서 모든 단계가 스크롤 없이 한 화면에 들어가요. 가로 화면은 음료 4개가 한 줄, 받는 사람 칸은 두 줄로 나란히.
+- 직원 화면(가로 태블릿·노트북): 위 막대는 고정, 화면 전체는 안 밀리고 칸 안 목록만 넘겨요. 다시 그려져도 넘긴 위치는 그대로예요.
+- 꽃 화면: 위 칸에서 **배달 꽃 / 직접 가져가기** 탭으로 나눴어요. 숫자는 처리할 꽃 수예요.
+- 되돌리기: `backup/2026-12-19-before-noscroll/` 또는 `git checkout abce194 -- index.html guide.html`
