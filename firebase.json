@@ -11,7 +11,8 @@
       "tools/**",
       "**/*.md",
       "**/*.log",
-      "database.rules.json"
+      "database.rules.json",
+      "backup/**"
     ],
     "headers": [
       {
