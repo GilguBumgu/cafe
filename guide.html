@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-7CPMarloDZ5TqyW69IheJU2vxkm6zAOTo35HUeMqG1c='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-MBNVa6jKYBSApaJ03aPYyLIS2NVtaEvAqUScrYzXc48='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -244,8 +244,8 @@ footer .cr{font-weight:500}
     <div class="legend">
       <div><span class="dot" style="background:var(--c-counter)"></span><span><b>계산대 · 키오스크</b> 앞문 바로 옆. 손님이 제일 먼저 만나는 곳이에요.</span></div>
       <div><span class="dot" style="background:var(--c-bar)"></span><span><b>카페</b> 창문 쪽. 음료 제조 화면 3개가 있어요.</span></div>
-      <div><span class="dot" style="background:var(--c-flower)"></span><span><b>꽃</b> 창문 쪽 아래. 꽃 포장, 직접 가져가는 꽃 건네기, 편지 받기.</span></div>
-      <div><span class="dot" style="background:#e5b100"></span><span><b>편지 쓰는 곳</b> 안쪽 아래 책상. 키오스크·계산대에서 "왼쪽 책상에서 편지를 써 주세요"라고 안내해요.</span></div>
+      <div><span class="dot" style="background:var(--c-flower)"></span><span><b>꽃</b> 창문 쪽 아래. 꽃 포장, 직접 가져가는 꽃 건네기, <b>편지함</b>(다 쓴 편지를 손님이 직접 넣는 통).</span></div>
+      <div><span class="dot" style="background:#e5b100"></span><span><b>편지 쓰는 곳</b> 안쪽 아래 책상. 키오스크·계산대에서 "왼쪽 책상에서 편지를 써서 꽃 쪽 편지함에 넣어 주세요"라고 안내해요.</span></div>
       <div><span class="dot" style="background:var(--c-smile)"></span><span><b>대기 매장</b> 뒷문 쪽. 음료를 기다리는 손님 자리예요.</span></div>
       <div><span class="dot" style="background:#111"></span><span><b>번호 부르기</b> 전광판 없이 음료·꽃 담당이 직접 큰 소리로 불러요.</span></div>
     </div>
@@ -297,7 +297,7 @@ footer .cr{font-weight:500}
     <li><div><b>번호표를 건네요</b><span>번호표 묶음 맨 위 숫자가 화면 숫자와 같은지 꼭 확인해요. 음료와 꽃(직접 가져가기)은 번호를 같이 써요.</span></div></li>
     <li><div><b>편지 꽃은 편지지·봉투</b><span>꽃 <b>배달</b>은 번호표가 없어요. <span class="k y">장미 + 손편지</span>면 편지지와 봉투를 건네고 이렇게 말해요.</span></div></li>
   </ol>
-  <p class="say rv">"왼쪽 아래 편지 쓰는 곳에서 써서 꽃 쪽에 내 주세요. 받는 사람 이름은 꼭 적어 주세요!"</p>
+  <p class="say rv">"왼쪽 아래 편지 쓰는 곳에서 써서, 봉투에 받는 사람 학년·반·이름을 적고 꽃 쪽 편지함에 넣어 주세요!"</p>
   <div class="tips rv"><h3>이럴 땐</h3><dl>
     <dt>돈이 모자라거나 손님이 마음을 바꿨어요</dt><dd>카드의 <span class="k">주문 거절</span>을 누르고 이유를 골라요. 키오스크에 그 이유가 떠요.</dd>
     <dt>키오스크가 멈춘 것 같아요</dt><dd><span class="k">손님 키오스크 실시간</span>에서 그 키오스크를 처음 화면으로 돌려요.</dd>
@@ -326,17 +326,17 @@ footer .cr{font-weight:500}
 </div></section>
 
 <section id="flower" class="role"><div class="wrap">
-  <div class="sh rv"><span class="tag"><span class="dot" style="background:var(--c-flower)"></span>꽃 안내</span><h2>포장하고, 번호 부르고, 편지 챙기기</h2><p>꽃 화면 아래쪽 <b>직접 가져가기</b>를 주로 봐요. 배달 꽃과 손편지도 꽃 자리에서 모아 둬요.</p></div>
+  <div class="sh rv"><span class="tag"><span class="dot" style="background:var(--c-flower)"></span>꽃 안내</span><h2>포장하고, 번호 부르고, 편지함 지키기</h2><p>꽃 화면 아래쪽 <b>직접 가져가기</b>를 주로 봐요. 배달 꽃은 꽃 자리에 모아 두고, 손편지는 손님이 <b>편지함</b>에 직접 넣어요.</p></div>
   <figure class="shot rv"><img src="guide/f-pick.jpg" alt="꽃 화면 직접 가져가기" loading="lazy" width="1475" height="1025"><figcaption>포장 중 → 포장 완료 · 번호 부르기 → 수령 대기</figcaption></figure>
   <ol class="steps rv">
     <li><div><b>번호와 송이 수를 보고 포장해요</b><span>포장 중 카드에 번호, 꽃 종류, 송이 수가 있어요.</span></div></li>
     <li><div><b>포장 완료 · 번호 부르기</b><span>누르면 화면에 번호표와 할 말이 떠요. "○번 고객님, 주문하신 꽃 나왔어요!" 하고 부른 뒤 <span class="k">불렀어요</span>. 5분 동안 안 오면 다시 불러 달라고 떠요.</span></div></li>
-    <li><div><b>번호표 확인하고 건네요</b><span>꽃을 건네고 <span class="k">수령 완료</span>. 손편지 꽃이면 편지도 같이 건넸는지 한 번 더 물어봐요.</span></div></li>
-    <li><div><b>다 쓴 편지를 받아요</b><span>봉투에 <b>받는 사람 이름</b>이 있는지 보고, 그 사람에게 갈 꽃 옆에 같이 둬요.</span></div></li>
+    <li><div><b>번호표 확인하고 건네요</b><span>꽃을 건네고 <span class="k">수령 완료</span>. 직접 가져가는 편지 꽃은 손님이 편지를 직접 전해요.</span></div></li>
+    <li><div><b>편지는 편지함으로</b><span>다 쓴 편지는 손님이 <b>편지함</b>에 직접 넣어요. 누가 냈는지 모르게 <b>손으로 받지 않고, 열어 보지도 않아요</b>. 쉬는 시간에 배달 담당이 꺼내 가요.</span></div></li>
     <li><div><b>배달 담당에게 넘겨요</b><span>쉬는 시간이 되면 배달 담당이 그 회차 꽃을 가지러 와요. 받는 사람별로 묶어 두면 빨라요.</span></div></li>
   </ol>
   <div class="tips rv"><h3>이럴 땐</h3><dl>
-    <dt>편지에 받는 사람 이름이 없어요</dt><dd>손님에게 이름을 꼭 적어 달라고 다시 부탁해요. 학번은 없어도 돼요.</dd>
+    <dt>편지함에 넣으려는데 봉투에 이름이 없어요</dt><dd>넣기 전에 봉투에 받는 사람 학년·반·이름을 꼭 적어 달라고 부탁해요. 편지 내용은 보지 않아요.</dd>
     <dt>꽃이 거의 다 떨어졌어요</dt><dd>남은 꽃이 0이 되면 키오스크가 자동으로 꽃 주문을 막아요. 꽃 수가 실제와 다르면 계산에게 알려요.</dd>
   </dl></div>
   <div class="cta rv"><a class="btn pri" href="index.html?tour=flower#demo">꽃 안내 실제로 해 보기</a></div>
@@ -354,7 +354,7 @@ footer .cr{font-weight:500}
   <ol class="steps rv">
     <li><div><b>카페 손님</b><span>메뉴 사진 누르기 → <span class="k">주문 확인</span> → 이름은 안 적어도 돼요 → <span class="k">주문하기</span> → 계산대로 안내.</span></div></li>
     <li><div><b>꽃 손님</b><span>꽃 종류와 송이 수 고르기 → <span class="k">직접 가져가기</span>나 <span class="k">대신 전해 주기</span> → 받는 사람 학년·반·이름(번호는 몰라도 돼요) → 익명인지 고르기.</span></div></li>
-    <li><div><b>편지 손님</b><span>결제 뒤 편지지·봉투를 받으면 <b>편지 쓰는 곳</b>으로 안내해요. 받는 사람 이름은 꼭, 보내는 사람은 자유예요.</span></div></li>
+    <li><div><b>편지 손님</b><span>결제 뒤 편지지·봉투를 받으면 <b>편지 쓰는 곳</b>으로 안내해요. 봉투에 받는 사람 학년·반·이름을 적고, 다 쓰면 꽃 쪽 <b>편지함</b>에 넣어요. 보내는 사람은 자유예요.</span></div></li>
     <li><div><b>대기 손님</b><span>대기 매장으로 안내하고, 번호가 불리면 받는 곳을 알려 줘요.</span></div></li>
   </ol>
   <div class="tips rv"><h3>이럴 땐</h3><dl>
@@ -373,9 +373,9 @@ footer .cr{font-weight:500}
   </div>
   <ol class="steps rv">
     <li><div><b>회차 꽃을 골라요</b><span>꽃 화면에서 <span class="k">○회차 모두 선택</span>. 파란 칸이 다음 배달 회차예요.</span></div></li>
-    <li><div><b>경로를 보고 꽃을 챙겨요</b><span>몇 층 몇 반 순서로 돌지 나와요. 지도를 누르면 <span class="k">크게</span> 열려요. 두 손가락으로 벌리면 더 커져요. <span class="k y">손편지</span> 표시가 있으면 편지도 꼭.</span></div></li>
+    <li><div><b>경로를 보고 꽃을 챙겨요</b><span>몇 층 몇 반 순서로 돌지 나와요. 지도를 누르면 <span class="k">크게</span> 열려요. 두 손가락으로 벌리면 더 커져요. <span class="k y">손편지</span> 표시가 있으면 출발 전에 <b>편지함</b>을 열어 화면 위 노란 칸에 나온 이름의 봉투를 꺼내, 학년별로 모아 가요.</span></div></li>
     <li><div><b>배달 시작</b><span>나가면서 누르면 손님의 배달 확인 화면도 "배달 중"으로 바뀌어요.</span></div></li>
-    <li><div><b>전하고 전달 완료</b><span>교실에서 받는 사람을 찾아 전하고 <span class="k">전달 완료</span>. 편지 꽃이면 한 번 더 확인해요.</span></div></li>
+    <li><div><b>전하고 전달 완료</b><span>교실에서 받는 사람을 찾아 전하고 <span class="k">전달 완료</span>. 편지 꽃이면 편지도 같이 전했는지 한 번 더 확인해요.</span></div></li>
   </ol>
   <p class="say rv">익명 꽃은 "누가 보냈는지는 비밀이에요." 이름 공개 꽃만 보낸 사람을 알려 줘요.</p>
   <div class="tips rv"><h3>이럴 땐</h3><dl>
@@ -414,7 +414,7 @@ footer .cr{font-weight:500}
   var R={
     counter:{n:'계산',c:'var(--c-counter)',one:'현금 받고 번호표 건네기',sec:'counter',tour:'counter'},
     bar:{n:'음료',c:'var(--c-bar)',one:'들어온 순서대로 만들고 완료 누르기',sec:'bar',tour:'bar-1'},
-    flower:{n:'꽃 안내',c:'var(--c-flower)',one:'꽃 포장하고 건네기, 편지 챙기기',sec:'flower',tour:'flower'},
+    flower:{n:'꽃 안내',c:'var(--c-flower)',one:'꽃 포장하고 건네기, 편지함 지키기',sec:'flower',tour:'flower'},
     smile:{n:'미소지기',c:'var(--c-smile)',one:'손님 맞이하고 키오스크 도와주기',sec:'smile',tour:'kiosk'},
     d1:{n:'1학년 배달',c:'var(--c-deliver)',one:'쉬는 시간에 1학년 교실·선생님께 꽃 전하기',sec:'deliver',tour:'d1'},
     d2:{n:'2학년 배달',c:'var(--c-deliver)',one:'쉬는 시간에 2학년 교실로 꽃 전하기',sec:'deliver',tour:'d2'}

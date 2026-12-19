@@ -171,7 +171,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await callOk(F);
     await until(async () => (await order(o.id)).status === 'ready', 5000, '포장 완료');
     await F.locator(`[data-act=f-pick][data-id="${o.id}"]`).click({ timeout: 6000 });
-    await F.locator(`[data-act=f-pick-ok][data-id="${o.id}"]`).click({ timeout: 4000 });   // 손편지 확인 팝업
+    if (await F.locator('.lcheck').count()) throw new Error('직접 가져가는 편지 꽃에 편지 확인 창이 뜸 (편지는 손님이 직접 전함)');
     await until(async () => (await order(o.id)).status === 'done', 5000, '가져감');
     if ((await H.db(`rooms/${room}/stockUsed`)) !== 2) throw new Error('stockUsed 어긋남');
   });
@@ -199,9 +199,13 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await click(GP, '[data-act=fd-sg][data-v="1"]'); await click(GP, '[data-act=fd-sc][data-v="2"]');
     await GP.fill('#fdname', '이하늘'); await click(GP, '#fdGo');
     await GP.waitForFunction(() => document.querySelector('.fd-r.prep')?.textContent.includes('배달 준비 중'), null, { timeout: 8000 });
-    await GP.fill('#fdsn', '5'); await click(GP, '#fdGo');   // 번호가 다르면 안 나온다
+    await GP.fill('#fdsn', '5'); await click(GP, '#fdGo');   // 번호를 잘못 넣어도 학년·반·이름이 맞으면 보여요
+    await GP.waitForFunction(() => document.querySelector('.fd-r.prep'), null, { timeout: 6000 });
+    await GP.fill('#fdsn', '1203'); await click(GP, '#fdGo');   // 학번을 넣어도 돼요
+    await GP.waitForFunction(() => document.querySelector('.fd-r.prep'), null, { timeout: 6000 });
+    await GP.fill('#fdname', '없는이름'); await click(GP, '#fdGo');
     await GP.waitForFunction(() => document.querySelector('.fd-r.none'), null, { timeout: 6000 });
-    await GP.fill('#fdsn', '3'); await click(GP, '#fdGo');
+    await GP.fill('#fdname', '이하늘'); await GP.fill('#fdsn', '3'); await click(GP, '#fdGo');
     await GP.waitForFunction(() => document.querySelector('.fd-r.prep'), null, { timeout: 6000 });
     await click(K2, '[data-act=k-home]');
     dOff = await flowerOrder(K1, 'kiosk-1', { way: 'deliver', sid: '12', name: '정민준' });   // 번호 없이
@@ -512,7 +516,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
       if (!(await p.evaluate(() => document.querySelector('#tour').classList.contains('nudge')))) throw new Error('막혔다는 표시가 없음');
       await nx(); await nx(); await tap('.calc-fab'); await nx(); if (await p.evaluate(() => !!document.querySelector('.calc'))) throw new Error('다음 단계에서 계산기가 안 닫힘'); await tap('.card.pay [data-act=c-pay]'); await nx(); await tap('.card.pay [data-act=c-pay]'); await nx(); await nx(); await nx(); }, '11 / 11');
     await tour('bar-2', async () => { await nx(); await nx(); await tap('.card.hl [data-act=b-done][data-v="1"]'); await p.waitForSelector('#call.pcall.on', { timeout: 3000 }); await tap('#call [data-call-ok]'); await tap('[data-act=b-pick]'); await nx(); await nx(); await nx(); }, '9 / 9');
-    await tour('flower', async () => { await nx(); await tap('[data-act=f-ready]'); await p.waitForSelector('#call.pcall.on', { timeout: 3000 }); await tap('#call [data-call-ok]'); await tap('[data-act=f-pick]'); await p.waitForFunction(() => document.querySelector('#tour .tg-n').textContent.startsWith('6')); await nx(); }, '7 / 7');
+    await tour('flower', async () => { await nx(); await tap('[data-act=f-ready]'); await p.waitForSelector('#call.pcall.on', { timeout: 3000 }); await tap('#call [data-call-ok]'); await tap('[data-act=f-pick]'); await p.waitForFunction(() => document.querySelector('#tour .tg-n').textContent.startsWith('5')); await nx(); }, '6 / 6');
     await tour('d1', async () => { await nx(); await nx(); await tap('[data-act=f-selround]'); await nx(); await tap('[data-act=f-go]'); await tap('[data-act=f-done]'); await tap('[data-act=f-done-ok]'); await nx(); }, '8 / 8');
     if (fbReq.length) throw new Error('체험에서 Firebase를 불렀음');
     await d.ctx.close();
