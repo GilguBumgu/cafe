@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-+QW/ICH+M2jUb7xx1pda6itjjHjaNtG6o8H6sZghmeg=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-wb8GGv+Rsgs0DYAOS3xTMfdDDu40Qhyy1v7AE8jVDl0=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -69,6 +69,11 @@ textarea.inp{padding:14px 16px;min-height:140px;resize:none;line-height:1.5}
 #tour .tg-skip{font-size:13px;color:#8e8e93;padding:6px}
 #tour .tg-bar{height:4px;background:#eef0f3;margin:0 -18px}
 #tour .tg-bar i{display:block;height:100%;background:var(--blue);transition:width .4s var(--ease)}
+@keyframes tnudge{0%,100%{transform:translateX(-50%)}20%{transform:translateX(calc(-50% - 8px))}40%{transform:translateX(calc(-50% + 8px))}60%{transform:translateX(calc(-50% - 5px))}80%{transform:translateX(calc(-50% + 5px))}}
+#tour.nudge{animation:tnudge .4s ease}
+@keyframes rnudge{0%,100%{box-shadow:0 0 0 3px var(--blue),0 0 0 9999px rgba(0,0,0,.22)}50%{box-shadow:0 0 0 7px var(--blue),0 0 0 9999px rgba(0,0,0,.32)}}
+#tour-ring.nudge{animation:rnudge .5s ease 2}
+.clk em{font-style:normal;font-size:.62em;font-weight:700;margin-right:.3em;opacity:.7;vertical-align:.08em}
 #tour-ring{position:fixed;z-index:290;pointer-events:none;border-radius:14px;box-shadow:0 0 0 3px var(--blue),0 0 0 9999px rgba(0,0,0,.22);transition:left .3s var(--ease),top .3s var(--ease),width .3s var(--ease),height .3s var(--ease),opacity .2s;animation:tgPulse 1.6s infinite}
 @keyframes tgPulse{50%{box-shadow:0 0 0 6px var(--blue),0 0 0 9999px rgba(0,0,0,.22)}}
 body.touring .calc-fab,body.touring .msg-fab{bottom:20px}
@@ -1801,7 +1806,8 @@ setInterval(()=>{
 /* ═════════ 3. 계산대 ═════════ */
 const C={tab:'pay',filter:'all',printKind:'cafe',printFrom:1,printTo:48};
 // 화면 위 현재 시각 (1초마다 글자만 바꿈, 화면 전체를 다시 그리지 않음)
-function clockText(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${p(d.getHours())}:${p(d.getMinutes())}<small>:${p(d.getSeconds())}</small>`}
+// 위 시계는 12시간제: 13시 → 오후 1:05
+function clockText(){const d=new Date(),p=n=>String(n).padStart(2,'0'),h=d.getHours();return `<em>${h<12?'오전':'오후'}</em>${h%12||12}:${p(d.getMinutes())}<small>:${p(d.getSeconds())}</small>`}
 function clockHTML(){return `<span class="clk" data-clock>${clockText()}</span>`}
 setInterval(()=>{const t=clockText();document.querySelectorAll('[data-clock]').forEach(e=>{if(e.innerHTML!==t)e.innerHTML=t})},1000);
 function staffTop(title,badge,extra=''){
@@ -2519,9 +2525,11 @@ const TOURS={
     {t:'다시 키오스크로',d:'<b>다음</b>을 누르면 키오스크로 돌아가요. 주문 번호가 떠 있을 거예요.',go:'kiosk-1'},
     {t:'주문 완료',d:'번호가 나오고 5초 뒤 처음 화면으로 돌아가요. 음료가 다 되면 <b>음료 담당이 번호를 직접 불러요</b>. 손님은 번호표를 들고 음료 받는 곳에서 받아요.',sel:'.k-main'},
     {t:'이번엔 꽃 + 손편지',d:'처음 화면에서 <b>꽃</b>을 눌러 보세요.',sel:'.k-start .f',done:()=>K.screen==='fopt'},
-    {t:'꽃 고르기',d:'<b>장미 + 손편지</b>를 고르고, 받는 방법은 <b>대신 전해 주기</b>. 그다음 <b>다음</b>을 누르세요.',sel:'.k-main',done:()=>K.screen==='who'},
-    {t:'받는 사람 적기',d:'학년·반을 누르고 이름을 적어요. 번호는 몰라도 괜찮아요. 다 적으면 <b>다음</b>.',sel:'.form',done:()=>K.screen==='from'},
-    {t:'익명일까, 이름 공개일까',d:'익명이면 보낸 사람을 아무도 몰라요. 하나 고르고 <b>다음</b>.',sel:'.opts',done:()=>K.screen==='confirm'},
+    {t:'꽃 고르기',d:'<b>장미 + 손편지</b>를 눌러 보세요.',sel:'.opts',done:()=>K.screen==='fopt'&&K.fopt==='f2'},
+    {t:'받는 방법',d:'받는 방법은 <b>대신 전해 주기</b>를 눌러 보세요. 송이 수도 여기서 바꿔요.',sel:'.fset',done:()=>K.screen==='fopt'&&K.fway==='deliver'},
+    {t:'다음으로',d:'다 골랐으면 아래 <b>다음</b>을 누르세요.',sel:'[data-act="k-next"][data-from="fopt"]',done:()=>K.screen==='who'},
+    {t:'받는 사람 적기',d:'학년·반을 누르고 이름을 적어요. 번호는 몰라도 괜찮아요. 다 적으면 <b>다음</b>.',sel:'.form',done:()=>K.screen==='from',also:'#whoNext'},
+    {t:'익명일까, 이름 공개일까',d:'익명이면 보낸 사람을 아무도 몰라요. 하나 고르고 <b>다음</b>.',sel:'.opts',done:()=>K.screen==='confirm',also:'.k-main,#fromNext'},
     {t:'확인하고 주문',d:'편지 꽃은 "결제 후 편지지·봉투를 받아요"라는 안내가 나와요. <b>주문하기</b>를 누르세요.',sel:'[data-act="k-order"]',done:()=>K.screen==='wait'},
     {t:'계산대에서 결제',d:'파란 버튼으로 계산대에 가서 <b>현금 받음</b>을 눌러 보세요.',sel:()=>ROLE==='counter'?'.card.pay [data-act="c-pay"]':'.demo-go',done:tPaid},
     {t:'다시 키오스크로',d:'<b>다음</b>을 누르면 배달 접수 화면을 볼 수 있어요.',go:'kiosk-1'},
@@ -2629,8 +2637,27 @@ function tourPlace(){
   if(!el){ring.style.opacity='0';c.classList.remove('top');return}
   const r=el.getBoundingClientRect(),p=6;
   Object.assign(ring.style,{opacity:'1',left:r.left-p+'px',top:r.top-p+'px',width:r.width+p*2+'px',height:r.height+p*2+'px'});
-  const ch=c.offsetHeight;c.classList.toggle('top',r.bottom>innerHeight-ch-40&&r.top>ch+80);
+  // 안내 상자는 눌러야 할 곳을 가리지 않는 자리(아래 · 키오스크 아래 버튼 줄 위 · 위)로 옮겨요
+  const kb=ROLE.startsWith('kiosk')?$('.k-bot'):null,kh=kb&&kb.offsetHeight?kb.getBoundingClientRect().height:0;
+  const ch=c.offsetHeight,cw=c.offsetWidth,cl=(innerWidth-cw)/2;
+  const q=typeof s.sel==='function'?s.sel():s.sel;
+  const must=[];try{for(const e of document.querySelectorAll(q+(s.also?','+s.also:''))){const b=e.getBoundingClientRect();if(b.width&&b.height)must.push(b)}}catch(e){}
+  const tops=[innerHeight-22-ch];if(kh)tops.push(innerHeight-kh-8-ch);tops.push(56);
+  const cost=t=>must.reduce((n,b,i)=>{const w=Math.max(0,Math.min(cl+cw,b.right)-Math.max(cl,b.left)),h=Math.max(0,Math.min(t+ch,b.bottom)-Math.max(t,b.top));return n+w*h*(b.width*b.height<40000?50:1)},0);
+  let best=tops[0],bc=Infinity;for(const t of tops){const k=cost(t);if(k<bc-1){bc=k;best=t}}
+  c.classList.toggle('top',best===56);c.style.bottom=best===56?'':(innerHeight-best-ch)+'px';
 }
+// 체험 중에는 안내하는 곳(파란 테두리 안)과 안내 상자만 눌려요. 나머지는 막고 안내 상자를 흔들어 알려 줘요
+function tourAllow(t){
+  if(!T.on||!(t instanceof Element))return true;
+  if(t.closest('#tour'))return true;
+  const s=T.steps[T.i];if(!s||s.end)return false;
+  const q=typeof s.sel==='function'?s.sel():s.sel;if(!q)return false;
+  try{return [...document.querySelectorAll(q+(s.also?','+s.also:''))].some(e=>e.contains(t))}catch(e){return false}
+}
+function tourNudge(){const c=$('#tour');if(!c)return;c.classList.remove('nudge');void c.offsetWidth;c.classList.add('nudge');const r=$('#tour-ring');if(r){r.classList.remove('nudge');void r.offsetWidth;r.classList.add('nudge')}}
+['click','dblclick','contextmenu'].forEach(ev=>window.addEventListener(ev,e=>{if(tourAllow(e.target))return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(ev==='click')tourNudge()},true));
+['mousedown','pointerdown'].forEach(ev=>window.addEventListener(ev,e=>{if(tourAllow(e.target))return;if(ev==='mousedown')e.preventDefault();e.stopImmediatePropagation()},true));// 막힌 칸은 입력 커서도 안 들어가게
 ACT['tour-n']=()=>{const s=T.steps[T.i];if(s.go){ACT['d-role']({r:s.go})}tourGo(T.i+1)};
 ACT['tour-p']=()=>tourGo(T.i-1);
 ACT['tour-x']=()=>{T.on=false;cancelAnimationFrame(T.raf);$('#tour')?.remove();$('#tour-ring')?.remove();document.body.classList.remove('touring');toast('가이드를 껐어요. 맨 위 검은 바로 화면을 바꿔 가며 자유롭게 눌러 보세요')};

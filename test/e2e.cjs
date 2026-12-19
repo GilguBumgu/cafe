@@ -459,7 +459,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await p.goto(H.BASE + '?tour=d1#demo'); await p.waitForSelector('#tour .tg-t');
     // 시계: 위 막대에 HH:MM 이 있고 1초 뒤 바뀜
     const clk = () => p.evaluate(() => document.querySelector('[data-clock]')?.textContent || '');
-    const c1 = await clk(); if (!/^\d\d:\d\d:\d\d$/.test(c1)) throw new Error('시계 없음: ' + c1);
+    const c1 = await clk(); if (!/^(오전|오후)(1[0-2]|[1-9]):\d\d:\d\d$/.test(c1)) throw new Error('시계가 12시간제가 아님: ' + c1);
     await p.waitForTimeout(1200); if ((await clk()) === c1) throw new Error('시계가 멈춰 있음');
     // 지도 확대
     await tap('#tour [data-act=tour-n]'); await tap('#tour [data-act=tour-n]'); await tap('[data-act=f-selround]');
@@ -504,8 +504,13 @@ const text = (p, sel) => p.locator(sel).first().textContent();
       await tap('[data-act=k-sg][data-v="1"]'); await tap('[data-act=k-sc][data-v="2"]'); await p.fill('#rname', '김하늘'); await p.waitForTimeout(300); await tap('#whoNext');
       await tap('[data-act=k-anon][data-v="1"]'); await tap('#fromNext'); await tap('[data-act=k-order]'); await tap('.demo-go'); await tap('.card.pay [data-act=c-pay]');
       await nx(); await p.waitForSelector('.dl-done'); await nx();
-    }, '18 / 18');
-    await tour('counter', async () => { await nx(); await nx(); await tap('.calc-fab'); await nx(); if (await p.evaluate(() => !!document.querySelector('.calc'))) throw new Error('다음 단계에서 계산기가 안 닫힘'); await tap('.card.pay [data-act=c-pay]'); await nx(); await tap('.card.pay [data-act=c-pay]'); await nx(); await nx(); await nx(); }, '11 / 11');
+    }, '20 / 20');
+    await tour('counter', async () => {
+      // 체험 중에는 안내하는 곳 밖(맨 위 검은 바·다른 버튼)은 안 눌림
+      await p.evaluate(() => document.querySelector('#demobar [data-r="kiosk-1"]').click()); await p.waitForTimeout(300);
+      if (!(await p.locator('.card.pay').count())) throw new Error('체험 중에 다른 버튼이 눌림');
+      if (!(await p.evaluate(() => document.querySelector('#tour').classList.contains('nudge')))) throw new Error('막혔다는 표시가 없음');
+      await nx(); await nx(); await tap('.calc-fab'); await nx(); if (await p.evaluate(() => !!document.querySelector('.calc'))) throw new Error('다음 단계에서 계산기가 안 닫힘'); await tap('.card.pay [data-act=c-pay]'); await nx(); await tap('.card.pay [data-act=c-pay]'); await nx(); await nx(); await nx(); }, '11 / 11');
     await tour('bar-2', async () => { await nx(); await nx(); await tap('.card.hl [data-act=b-done][data-v="1"]'); await p.waitForSelector('#call.pcall.on', { timeout: 3000 }); await tap('#call [data-call-ok]'); await tap('[data-act=b-pick]'); await nx(); await nx(); await nx(); }, '9 / 9');
     await tour('flower', async () => { await nx(); await tap('[data-act=f-ready]'); await p.waitForSelector('#call.pcall.on', { timeout: 3000 }); await tap('#call [data-call-ok]'); await tap('[data-act=f-pick]'); await p.waitForFunction(() => document.querySelector('#tour .tg-n').textContent.startsWith('6')); await nx(); }, '7 / 7');
     await tour('d1', async () => { await nx(); await nx(); await tap('[data-act=f-selround]'); await nx(); await tap('[data-act=f-go]'); await tap('[data-act=f-done]'); await tap('[data-act=f-done-ok]'); await nx(); }, '8 / 8');
