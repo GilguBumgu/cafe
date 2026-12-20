@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-1i1jWfVqcN1/lhWc7slxjPx3N5LPFAO7kwrwZCbRUKo=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-z2PM1Qe3dor+eYY3trxHTKEv+59PxKSi1Ij3bwixTnI=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -950,8 +950,8 @@ body:has(.k-start) footer.cr{position:fixed;left:0;right:0;bottom:4px;background
 .fstat span{background:#fff;border-radius:9999px;padding:5px 12px;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
 .fstat b{color:var(--ink);font-size:16px;margin-left:2px;font-variant-numeric:tabular-nums}
 .fstat .go b{color:#b25000}.fstat .ok b{color:#1a7f37}
-.dlv-glow{position:fixed;inset:0;z-index:45;pointer-events:none;border:16px solid rgba(255,214,10,.55);box-shadow:inset 0 0 46px rgba(255,204,0,.5);animation:dlvPulse 2.4s ease-in-out infinite}
-@keyframes dlvPulse{50%{border-color:rgba(255,214,10,.32)}}
+.dlv-glow{position:fixed;inset:0;z-index:45;pointer-events:none;box-shadow:inset 0 0 70px 26px rgba(255,214,10,.5);animation:dlvPulse 2.4s ease-in-out infinite}
+@keyframes dlvPulse{50%{opacity:.6}}
 .dlv-now{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;background:rgba(255,214,10,.28);border-radius:16px;padding:12px 18px;margin:0 0 14px}
 .dlv-now b{font-size:22px;font-weight:800}
 .dlv-now span{font-size:15px;color:#5c4a00}
@@ -967,9 +967,9 @@ body:has(.k-start) footer.cr{position:fixed;left:0;right:0;bottom:4px;background
 .hl-ck{background:linear-gradient(transparent 38%,rgba(255,105,180,.42) 38%,rgba(255,105,180,.42) 92%,transparent 92%);padding:0 2px;border-radius:2px;font-weight:700}
 .it.ck{box-shadow:inset 4px 0 0 #ff5fa2;background:rgba(255,105,180,.07);border-radius:8px}
 .ck-tip{margin-top:8px;background:rgba(255,105,180,.16);color:#a3004f;border-radius:10px;padding:7px 10px;font-weight:700;font-size:15px}
-#call .pc-ck{background:rgba(255,95,162,.2);border:2px solid #ff5fa2;border-radius:18px;padding:14px 22px;display:grid;gap:4px;max-width:min(680px,90vw);margin:0 auto}
-#call .pc-ck b{font-size:clamp(24px,4vh,44px);color:#ff8cc0}
-#call .pc-ck span{font-size:clamp(15px,2vh,22px);color:#e8e8ed}
+#call .pc-ck{background:#c2185b;color:#fff;border-radius:18px;padding:14px 22px;display:grid;gap:6px;justify-items:center;text-align:center;width:100%;box-sizing:border-box;margin:0 auto}
+#call .pc-ck b{font-size:clamp(24px,4vh,38px);color:#fff;line-height:1.2}
+#call .pc-ck span{font-size:clamp(15px,2vh,19px);color:#ffe3ef;font-weight:600}
 /* 전광판: 화면 전체 유튜브 + 오른쪽 유리 판 */
 .bdx{position:relative;height:calc(100dvh - var(--dh,0px));background:#000;overflow:hidden;font-variant-numeric:tabular-nums}
 .bd-yt{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -983,7 +983,11 @@ body:has(.k-start) footer.cr{position:fixed;left:0;right:0;bottom:4px;background
 .bg-nums b{font-weight:700;line-height:1.05;letter-spacing:-.02em;font-size:clamp(30px,3.6vw,68px);text-shadow:0 2px 12px rgba(0,0,0,.45)}
 .bg-sec:not(.rd) .bg-nums b{font-size:clamp(24px,2.6vw,50px);color:rgba(255,255,255,.82)}
 .bg-nums i{font-style:normal;color:rgba(255,255,255,.6);font-size:clamp(14px,1.2vw,20px)}
-.bg-nums b.new{animation:bdNew 1.2s var(--spring,ease) both;color:#ffd60a}
+.bg-nums{align-items:baseline}
+.bg-nums b.rdy{color:#ffd60a;font-size:clamp(44px,5vw,96px);animation:bdBlink 1.1s ease-in-out infinite;text-shadow:0 0 18px rgba(255,214,10,.75),0 2px 12px rgba(0,0,0,.45)}
+.bg-nums b.rdy.new{animation:bdNew .9s var(--spring,ease) both,bdBlink 1.1s ease-in-out .9s infinite}
+.bg-nums b.got{color:#fff;font-size:clamp(18px,1.7vw,30px);font-weight:600;opacity:.85}
+@keyframes bdBlink{50%{opacity:.55;text-shadow:0 0 4px rgba(255,214,10,.3)}}
 @keyframes bdNew{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.18)}100%{transform:none;opacity:1}}
 body:has(.bdx) footer.cr,body:has(.bdx) #netb,body:has(.bdx) .net{display:none!important}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.bd-glass{background:rgba(20,20,24,.72)}}
@@ -1056,7 +1060,7 @@ const ROLES=[
   {id:'flower-2',label:'꽃 · 2학년 구역'},
   {id:'admin',   label:'관리자 · 실시간 현황',hidden:true}// 주인만: 보기 전용, 기기 목록에 안 뜸
 ];
-const LETTER_MAX=60, IDLE_MS=10000, IDLE_WARN=5000, DONE_MS=5000, DELIVER_DONE_MS=10000;
+const LETTER_MAX=60, IDLE_MS=20000, IDLE_WARN=5000, DONE_MS=5000, DELIVER_DONE_MS=10000;
 const STATUS={
   cafe:  {pending:'결제 대기',paying:'결제 대기',making:'제조 중',ready:'호출 대기',done:'수령 완료',cancel:'취소'},
   flower:{pending:'결제 대기',paying:'결제 대기',prep:'준비 중',ready:'수령 대기',going:'배달 중',done:'완료',cancel:'취소'}
@@ -1645,7 +1649,7 @@ function fbSend(a){
     case 'settings':return fbSettings(a.patch);
     case 'msg':{if(!a.text||!String(a.text).trim())return;return track(D.push(fbRef('msgs'),{from:ROLE,to:a.to||'all',text:String(a.text).slice(0,80),at:D.serverTimestamp()})).catch(e=>fbFail(e,'메시지를 보내지 못했어요'))}
     case 'presence':return D.set(fbRef('presence/'+ROLE),clean({...a.data,ts:D.serverTimestamp()})).catch(e=>fbFail(e));
-    case 'reset':{const R0='rooms/'+ROOM+'/',tn=trackNulls();delete tn['fidx/'+FB.fid];return track(D.update(D.ref(FB.db),{...tn,[R0+'orders']:null,[R0+'msgs']:null,[R0+'presence']:null,[R0+'seq']:{cafe:0,flower:0,deliver:0},[R0+'stockUsed']:0,[R0+'meta/resetAt']:D.serverTimestamp()})).then(()=>{lastInfo='';syncInfo(true)}).catch(e=>fbFail(e,'초기화하지 못했어요'))}
+    case 'reset':{const R0='rooms/'+ROOM+'/',tn=trackNulls();delete tn['fidx/'+FB.fid];return track(D.update(D.ref(FB.db),{...tn,[R0+'orders']:null,[R0+'msgs']:null,[R0+'presence']:null,[R0+'seq']:{cafe:0,flower:0,deliver:0},[R0+'stockUsed']:0,[R0+'meta/resetAt']:D.serverTimestamp()})).then(()=>{lastInfo='';syncInfo(true);if(FB.fid)D.set(D.ref(FB.db,'active'),{fid:FB.fid,at:D.serverTimestamp()}).catch(e=>fbFail(e))}).catch(e=>fbFail(e,'초기화하지 못했어요'))}
     case 'wipe':return fbWipe();
     case 'kioskHome':return track(D.set(fbRef('cmd/'+a.to),{type:'home',id:uid(),at:D.serverTimestamp()})).catch(e=>fbFail(e,'키오스크에 보내지 못했어요'));
     default:return fbOrderTx(a.id,a).catch(e=>fbFail(e,'처리하지 못했어요. 다시 눌러 주세요'));
@@ -1671,10 +1675,10 @@ function migrate(x){if(!x||x.schema!==7)return null;const d=DEFAULT_STATE().sett
 function enterDemo(){
   DEMO=true;IS_HOST=true;ROLE='kiosk-1';Net.mode='demo';Net.open=true;
   const vw=Q.get('view'),vok=vw&&ROLES.some(r=>r.id===vw);
-  S=(!vok&&migrate(store.get('gaon-demo')))||demoState();S.kiosks={};S.msgs=S.msgs||[];
+  S=demoState();// 미리보기는 들어올 때마다 처음 상태로 (방을 만든 진짜 화면만 저장)S.kiosks={};S.msgs=S.msgs||[];
   document.body.classList.add('demo');document.title='미리보기 · 꽃이 가는 카페';
   if(vok){ROLE=vw;if(vw!=='kiosk-1'){const t=toast;toast=()=>{};try{ACT['d-sample']()}finally{toast=t}}
-    if(vw==='board')S.orders.filter(o=>o.kind==='cafe'&&o.status==='making').slice(0,2).forEach((o,i)=>{o.status='ready';o.readyAt=Date.now()-i*1000;o.items.forEach(l=>l.done=true)})}
+    if(vw==='board')S.orders.filter(o=>o.kind==='cafe'&&o.status==='making').slice(0,2).forEach((o,i)=>{o.status=i?'done':'ready';o.readyAt=Date.now()-i*1000;if(i)o.doneAt=Date.now();o.items.forEach(l=>l.done=true)})}
   K.touch=Date.now();render();setTimeout(()=>snapshot(true),1500);
   setTimeout(()=>toast('맨 위 검은 바에서 화면을 바꿔 가며 볼 수 있어요'),400);
 }
@@ -2023,10 +2027,12 @@ function staffTop(title,badge,extra=''){
   return `<div class="s-top"><h1>${title}</h1>${badge?`<span class="badge">${badge}</span>`:''}<span class="sp"></span>${extra}${clockHTML()}<span class="net" id="net"></span></div>${ruleBanner()}${shiftBanner()}`;
 }
 // 교시 시간표 (학교 시간표 그대로): 1·2교시 팀 → 쉬는 시간에 교대 → 3·4교시 팀
-function periods(now=nowD()){const P=(S.settings.shift&&S.settings.shift.periods)||[];return P.map(x=>x.split('-').map(t=>{const [h,m]=t.split(':').map(Number);const d=new Date(now);d.setHours(h,m,0,0);return d}))}
+function periods(now=nowD()){const P=(S.settings.shift&&S.settings.shift.periods)||[];return P.map(x=>x.split('-').map(t=>{const [h,m]=t.split(':').map(Number);return atNear(now,h,m)}))}
 function teamNow(now=nowD()){const P=periods(now);if(P.length<4)return '';if(now<P[0][0])return '시작 전';if(now<P[2][0])return now<P[1][1]?'1·2교시 팀':'교대 중';if(now<P[3][1])return '3·4교시 팀';return '끝'}
 const DLV_MIN=10,DLV_PREP=5;
-function roundDates(now=nowD()){return (S.settings.rounds||[]).map(t=>{const [h,m]=String(t).split(':').map(Number);const d=new Date(now);d.setHours(h,m,0,0);return d})}
+// 시:분 → 지금과 가장 가까운 날짜 (자정 근처에서 미리보기를 열어도 어제·내일이 섞이지 않게)
+function atNear(now,h,m){const d=new Date(now);d.setHours(h,m,0,0);const df=d-now;if(df>432e5)d.setDate(d.getDate()-1);else if(df<-432e5)d.setDate(d.getDate()+1);return d}
+function roundDates(now=nowD()){return (S.settings.rounds||[]).map(t=>{const [h,m]=String(t).split(':').map(Number);return atNear(now,h,m)})}
 // 지금 배달 중인지, 다음 배달은 언제인지, 키오스크 꽃 주문을 쉬는지
 function dlvInfo(now=nowD()){
   const R=roundDates(now),P=periods(now),min=d=>Math.max(0,Math.ceil((d-now)/60000));
@@ -2034,6 +2040,7 @@ function dlvInfo(now=nowD()){
   R.forEach((t,i)=>{const end=new Date(+t+DLV_MIN*60000);if(now>=t&&now<end)going={i,t,end,left:min(end)};if(!next&&t>now)next={i,t,left:min(t)};
     const from=new Date(+t-DLV_PREP*60000);const pi=P.findIndex(p=>p[0]>=t);const until=pi>=0?P[pi][0]:end;// 뒤에 교시가 없으면 배달이 끝날 때까지만
     if(now>=from&&now<until&&!block)block={i,until,left:min(until),period:pi>=0?pi+1:null}});
+  if(T.on)block=null;// 체험(가이드) 중에는 시간과 상관없이 꽃 주문을 해 볼 수 있게
   return {going,next,block};
 }
 function shiftBanner(){
@@ -2132,8 +2139,8 @@ function renderCounter(){
         <p class="hint">선생님께 가는 꽃은 위치가 정해지지 않아 경로 계산에서 빼고 따로 보여 줘요.</p>
         <p class="hint">반 위치와 계단 4곳은 보내 준 배치도대로 들어가 있어요. 층마다 배치가 같다고 보고 계산해요.</p></div>
       ${backupCard()}
-      <div class="card"><div class="sec">처음부터 다시</div><p class="hint" style="margin-top:0">주문과 번호를 모두 지워요. 가격·회차 설정은 남아요.</p>
-        <div class="setrow"><input class="inp" id="pin" type="password" inputmode="numeric" placeholder="비밀번호" style="max-width:none;text-align:left"><button class="btn sm" data-act="c-reset">초기화</button></div>
+      <div class="card"><div class="sec">축제 시작 전 정리 · 배달 확인 새로 시작</div><p class="hint" style="margin-top:0">연습으로 넣은 주문·번호·메시지와 <b>배달 확인(QR) 기록</b>을 모두 지우고, 배달 확인 QR이 <b>이 방</b>을 보게 새로 시작해요. 가격·회차·교시 설정은 남아요. 부스 열기 직전에 한 번 누르세요.</p>
+        <div class="setrow"><input class="inp" id="pin" type="password" inputmode="numeric" placeholder="비밀번호" style="max-width:none;text-align:left"><button class="btn sm" data-act="c-reset">모두 지우고 시작</button></div>
         <p class="hint">처음 비밀번호는 0000이에요.</p></div>
     </div>`;
   }
@@ -2226,7 +2233,7 @@ ACT['in:yt']=el=>{const v=el.value.trim();if(v&&!ytEmbed(v))return;send({type:'s
 ACT['in:map']=el=>send({type:'settings',patch:{map:{...S.settings.map,[el.dataset.k]:Math.max(1,+el.value||1)}}});
 ACT['in:mapsel']=el=>send({type:'settings',patch:{map:{...S.settings.map,[el.dataset.k]:el.value}}});
 ACT['in:round']=el=>{const r=S.settings.rounds.slice();r[+el.dataset.i]=el.value;send({type:'settings',patch:{rounds:r}})};
-ACT['c-reset']=()=>{if($('#pin').value!==S.settings.pin)return toast('비밀번호가 달라요');send({type:'reset'});toast('주문을 모두 지웠어요')};
+ACT['c-reset']=()=>{if($('#pin').value!==S.settings.pin)return toast('비밀번호가 달라요');send({type:'reset'});toast('주문을 모두 지웠어요 · 배달 확인을 새로 시작했어요')};
 ACT['c-wipe']=()=>{const el=$('#wpin');if(!el||el.value!==S.settings.pin)return toast('비밀번호가 달라요');if(!S.settings.closed)return;el.blur();send({type:'wipe'});if(!FB.on)toast('기록을 모두 지웠어요')};
 ACT['copy']=d=>{navigator.clipboard?.writeText(d.url).then(()=>toast('링크를 복사했어요'),()=>toast('복사가 안 돼요. 링크를 길게 눌러 복사하세요'))};
 ACT['c-pk']=d=>{C.printKind=d.k;if(d.k==='cafe'){C.printFrom=1;C.printTo=48}else{C.printFrom=101;C.printTo=170}render()};
@@ -2325,14 +2332,14 @@ function renderFlower(){
 const PLAN={
   // 학교 배치도 (12/20 손그림 기준 · 1100×860 칸). 복도는 가운데 선, 교실 문은 복도 쪽
   cor:[[130,55,130,800],[130,385,1005,385],[920,60,920,385]],
-  stairs:{S1:{xy:[70,82],at:[130,82],name:'왼쪽 위 계단'},S2:{xy:[70,578],at:[130,578],name:'왼쪽 아래 계단 (4반 쪽)'},S3:{xy:[838,520],at:[838,385],name:'가운데 계단'},S4:{xy:[1000,84],at:[920,84],name:'오른쪽 위 계단 (8반 쪽)'}},
-  ev:[[70,512],[1046,128]],
+  stairs:{S1:{xy:[70,82],at:[130,82],name:'왼쪽 위 계단'},S2:{xy:[70,578],at:[130,578],name:'왼쪽 아래 계단 (4반 쪽)'},S3:{xy:[838,520],at:[838,385],name:'가운데 계단'},S4:{xy:[1002,68],at:[920,68],name:'오른쪽 위 계단 (8반 쪽)'}},
+  ev:[[70,512],[1002,124]],// 오른쪽: 위에서부터 계단 → 엘리베이터 → 진로실(사회교과실) 순서로 안 겹치게
   wc:[[40,118,58,38,'여'],[40,160,58,38,'남'],[40,604,58,34,'여'],[40,642,58,34,'남'],[775,282,55,62,'남'],[835,282,55,62,'여']],
   south:[[270,428,152,66],[428,428,58,66],[492,428,148,66],[646,428,134,66]],
   shell:[[30,30,240,800],[265,328,790,170],[880,30,175,470],[780,425,115,190]],
   floors:{
-    3:{L:[['6',55,70],['5',130,80],['교무실',215,70],['',290,58],['학년실',428,116],['4',549,70],['3',624,60],['2',689,60],['1',754,68]],R:[['사회교과실',135,68],['8',208,66],['7',279,64],['미술실',420,68]]},
-    2:{L:[['컴퓨터실',40,70],['6',115,74],['5',194,70],['학년실',269,64],['위클래스',415,110],['4',530,74],['3',609,60],['2',674,64],['1',743,66]],R:[['진로실',122,64],['8',191,70],['7',266,64],['음악실',402,70]]}
+    3:{L:[['6',55,70],['5',130,80],['교무실',215,70],['',290,58],['학년실',428,116],['4',549,70],['3',624,60],['2',689,60],['1',754,68]],R:[['사회교과실',148,56],['8',210,60],['7',274,58],['미술실',420,68]]},
+    2:{L:[['공용실',40,70],['6',115,74],['5',194,70],['학년실',269,64],['위클래스',415,110],['4',530,74],['3',609,60],['2',674,64],['1',743,66]],R:[['진로실',148,56],['8',210,60],['7',274,58],['음악실',402,70]]}
   },
   stairCost:260
 };
@@ -2388,7 +2395,7 @@ function floorSVG(fl,gl,maxF,o={}){
   const plates=(()=>{const n=Math.max(maxF,fl,3),x=650,base=262,st=30;let h='';for(let f=1;f<=n;f++){const y=base-(f-1)*st,on=f===fl;
     h+=`<g class="pl ${on?'on':''}"><path class="sd" d="M${x} ${y} v9 l60 19 l60 -19 v-9 l-60 19z"/><path d="M${x} ${y} l60 -19 l60 19 l-60 19z"/>${on?`<text x="${x+136}" y="${y+10}">◀ ${f}층</text>`:''}</g>`}return h})();
   return `<defs><filter id="rsh${fl}${o.k||''}" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#1d1d1f" flood-opacity=".18"/></filter></defs>
-    <g class="flr"><text class="big" x="470" y="215">${fl}층</text>${gl?`<text class="sub" x="470" y="95">${gl}</text>`:''}${plates}</g>
+    <g class="flr"><text class="big" x="470" y="250">${fl}층</text>${gl?`<text class="sub" x="470" y="86">${gl}</text>`:''}${plates}</g>
     <g class="slab">${PLAN.shell.map(([x,y,w,h])=>`<rect class="sd" x="${x}" y="${y+22}" width="${w}" height="${h}" rx="14"/>`).join('')}${PLAN.shell.map(([x,y,w,h])=>`<rect class="tp" x="${x}" y="${y}" width="${w}" height="${h}" rx="14"/>`).join('')}</g>
     <g class="cor">${PLAN.cor.map(([a,b,c,d])=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`).join('')}</g>
     <g class="rms" filter="url(#rsh${fl}${o.k||''})">${fd.L.map(([n,y,h])=>room(160,y,105,h,n)).join('')}${fd.R.map(([n,y,h])=>room(955,y,95,h,n)).join('')}${PLAN.south.map(([x,y,w,h])=>room(x,y,w,h,'')).join('')}${PLAN.wc.map(([x,y,w,h,t])=>room(x,y,w,h,t,'wc')).join('')}</g>
@@ -2419,12 +2426,13 @@ function routeHTML(list,title){
     steps.push(`<div class="rt-st" data-k="st${st.label}"><span class="rt-n">${++n}</span><b>${st.floor}층 · ${st.label}</b><span>${[...st.people].join(', ')} · 꽃 ${st.qty}송이 · 번호 ${st.nos.join(', ')}${st.letter?' · <span class="hl-pen">손편지</span>':''}</span></div>`)});
   // 층별 미니 지도
   const floors=[...new Set(arr.map(s=>s.floor))].sort((a,b)=>ord.findIndex(i=>arr[i-1].floor===a)-ord.findIndex(i=>arr[i-1].floor===b));
+  if(!floors.includes(M.booth))floors.unshift(M.booth);// 부스 층에서 계단까지 가는 길도 지도로
   const usedStairs=new Set();legs.forEach(L=>L.path.forEach(p=>{const id=p.split(':')[1];if(PLAN.stairs[id])usedStairs.add(p)}));
   const maps=floors.map(fl=>{
     const segs=legs.map(L=>{const pp=L.path.filter(p=>+p.split(':')[0]===fl).map(p=>pos[p]);return pp.length>1?`<polyline pathLength="1" points="${pp.map(q=>q.join(',')).join(' ')}"/>`:''}).join('');
     const nums=[];ord.forEach((i,k)=>{if(arr[i-1].floor===fl)nums.push([arr[i-1],k+1])});
     const gl=fl===M.g1?'1학년':fl===M.g2?'2학년':'';
-    return `<figure class="rt-map" data-act="map-zoom" title="눌러서 크게 보기"><figcaption>${fl}층${gl?' · '+gl:''}<span class="zm">⤢ 크게</span></figcaption><svg viewBox="0 0 1100 860" role="img" aria-label="${fl}층 배달 경로">
+    return `<figure class="rt-map" data-act="map-zoom" title="눌러서 크게 보기"><figcaption>${fl}층${gl?' · '+gl:''}${fl===M.booth&&!nums.length?' · 부스에서 출발':''}<span class="zm">⤢ 크게</span></figcaption><svg viewBox="0 0 1100 860" role="img" aria-label="${fl}층 배달 경로">
       ${floorSVG(fl,gl,maxF,{hit:new Set(nums.map(([st])=>String(st.cls))),used:usedStairs})}
       <g class="way">${segs}</g>
       ${fl===M.booth?(()=>{const q=pos[M.booth+':'+doorOf(M.booth,M.boothRoom)];return `<g class="start"><circle cx="${q[0]}" cy="${q[1]}" r="20"/></g>`})():''}
@@ -2792,7 +2800,8 @@ function ytEmbed(u){
 function boardNums(){
   const pick=o=>o.no&&(o.kind==='cafe'||(o.flower&&o.flower.way==='pickup'));
   return {prep:S.orders.filter(o=>pick(o)&&(o.status==='making'||o.status==='prep')).sort((a,b)=>a.no-b.no).map(o=>o.no),
-          ready:S.orders.filter(o=>pick(o)&&o.status==='ready').sort((a,b)=>(a.readyAt||0)-(b.readyAt||0)).map(o=>o.no)};
+          ready:S.orders.filter(o=>pick(o)&&o.status==='ready').sort((a,b)=>(a.readyAt||0)-(b.readyAt||0)).map(o=>o.no),
+          done:S.orders.filter(o=>pick(o)&&o.status==='done').sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,12).map(o=>o.no)};
 }
 // 영상이 다시 시작되지 않게, 처음 한 번만 화면을 만들고 그다음부터는 오른쪽 번호 판만 바꿔요
 function renderBoard(){
@@ -2800,10 +2809,10 @@ function renderBoard(){
   if(!el||el.dataset.src!==src){
     app.innerHTML=`<div class="bdx" id="bdx" data-src="${esc(src)}">${src?`<iframe class="bd-yt" src="${esc(src)}" title="유튜브" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:`<div class="bd-empty"><b>유튜브 주소를 넣어 주세요</b><span>계산대 → 설정 → <b>전광판 유튜브 주소</b>에 노래 영상·재생목록 주소를 붙여 넣으면 여기에 크게 나와요</span></div>`}<aside class="bd-glass" id="bdSide" aria-live="polite"></aside></div>`;
     el=$('#bdx')}
-  const {prep,ready}=boardNums(),side=$('#bdSide'),was=new Set((side.dataset.r||'').split(',').filter(Boolean));
-  const key=prep.join(',')+'|'+ready.join(',');if(side.dataset.k===key)return;side.dataset.k=key;side.dataset.r=ready.join(',');
+  const {prep,ready,done}=boardNums(),side=$('#bdSide'),was=new Set((side.dataset.r||'').split(',').filter(Boolean));
+  const key=prep.join(',')+'|'+ready.join(',')+'|'+done.join(',');if(side.dataset.k===key)return;side.dataset.k=key;side.dataset.r=ready.join(',');
   side.innerHTML=`<section class="bg-sec"><h2>준비 중</h2><div class="bg-nums">${prep.map(n=>`<b>${n}</b>`).join('')||'<i>없어요</i>'}</div></section>
-    <section class="bg-sec rd"><h2>준비 완료</h2><div class="bg-nums">${ready.map(n=>`<b class="${was.has(String(n))||!was.size&&!side.dataset.once?'':'new'}">${n}</b>`).join('')||'<i>없어요</i>'}</div></section>`;
+    <section class="bg-sec rd"><h2>준비 완료</h2><div class="bg-nums">${ready.map(n=>`<b class="rdy ${was.has(String(n))||!was.size&&!side.dataset.once?'':'new'}">${n}</b>`).join('')}${done.map(n=>`<b class="got">${n}</b>`).join('')}${ready.length||done.length?'':'<i>없어요</i>'}</div></section>`;
   side.dataset.once='1';
 }
 document.addEventListener('focusout',()=>setTimeout(()=>{if(dirty&&!(document.activeElement&&app.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render()},0));

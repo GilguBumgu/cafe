@@ -433,6 +433,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await click(C.page, '[data-act=c-tab][data-k=pay]');
     await C.page.waitForFunction(() => document.body.innerText.includes('결제를 기다리는 주문이 없어요'), null, { timeout: 4000 });
     await until(async () => { const f = await H.db(`find/${fid}`); return f && Object.keys(f).join() === '_info'; }, 5000, '초기화 뒤 확인 사본은 공개 정보만');
+    await until(async () => { const a = await H.db('active'); return a && a.fid === fid; }, 5000, '초기화 뒤 배달 확인 QR이 이 방을 가리킴');
     const o = await cafeOrder(K2, 'kiosk-2', ['ade']);
     if ((await pay(o.id)).no !== 1) throw new Error('초기화 뒤 번호가 1이 아님');
   });
