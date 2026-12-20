@@ -21,6 +21,19 @@
 | 1학년 배달 | https://flowercafe-gaon.web.app/?tour=d1#demo |
 | 2학년 배달 | https://flowercafe-gaon.web.app/?tour=d2#demo |
 
+### 12/20 바뀐 곳 바로 보기 (미리보기, 서버에 안 씀)
+| 바뀐 것 | 링크 |
+|---|---|
+| 전광판 (유튜브 + 오른쪽 유리 판 번호) | https://flowercafe-gaon.web.app/?view=board#demo |
+| 키오스크 꽃 주문 쉬는 화면 (배달 5분 전~다음 교시) | https://flowercafe-gaon.web.app/?view=kiosk-1&min=12#demo |
+| 꽃 화면 · 배달 중 노란 테두리 + 개수 | https://flowercafe-gaon.web.app/?view=flower-1&min=17#demo |
+| 꽃 화면 · 평소 (다음 배달까지 n분) | https://flowercafe-gaon.web.app/?view=flower-1#demo |
+| 쿠키 분홍 형광펜 (에이드·쿠키 제조) | https://flowercafe-gaon.web.app/?view=bar-3#demo |
+| 새 배달 지도 (1학년 배달 체험 → 3단계) | https://flowercafe-gaon.web.app/?tour=d1#demo |
+| 계산대 기기 연결 (몇 대인지) | https://flowercafe-gaon.web.app/?view=counter#demo → 기기 연결 탭 |
+
+`?min=N`은 미리보기에서만 시간을 N분 앞당겨 보여 줘요 (진짜 화면에는 안 먹어요).
+
 ### 인쇄물 (A4 그대로 인쇄)
 | 인쇄물 | 링크 |
 |---|---|
@@ -32,6 +45,6 @@
 | 용도 | 어디서 |
 |---|---|
 | 계산대 시작 (새 방 만들기) | https://flowercafe-gaon.web.app → **새 방 만들고 계산대로 시작** |
-| 손님 키오스크 · 음료 3대 · 꽃 · 배달 폰 | 계산대 **기기 연결** 탭의 QR/링크 (방 코드가 들어 있어서 그날 방마다 달라요) |
+| 손님 키오스크 · 음료 3대 · 꽃 · 배달 폰 · 전광판 | 계산대 **기기 연결** 탭의 QR/링크 (방 코드가 들어 있어서 그날 방마다 달라요) |
 | 관리자 채널 (보기 전용) | 계산대 **기기 연결** 탭 맨 아래 **관리자 채널 → 열기** |
 | 관리자 화면 미리보기 | https://flowercafe-gaon.web.app/?admin=1#demo |

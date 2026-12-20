@@ -21,7 +21,8 @@ const policy = name === 'guide.html' ? [
   "img-src 'self' data: blob:",
   // Firebase: 실시간 DB(싱가포르)·익명 로그인 · 127.0.0.1 은 자동 시험용 에뮬레이터
   "connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099",
-  "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-src 'none'", "worker-src 'none'", "manifest-src 'none'"
+  // 전광판: 유튜브 영상(쿠키 없는 주소)만 넣을 수 있게
+  "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-src https://www.youtube-nocookie.com https://www.youtube.com", "worker-src 'none'", "manifest-src 'none'"
 ].join('; ');
 const re = /(<meta http-equiv="Content-Security-Policy" content=")[^"]*(">)/;
 if (!re.test(s)) throw new Error('CSP meta 태그가 없음');

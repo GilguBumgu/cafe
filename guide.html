@@ -126,6 +126,8 @@ section{padding:72px 0;border-top:1px solid var(--line)}
 .shot img{display:block;width:100%;height:auto}
 .shot figcaption{font-size:14px;color:var(--mute);padding:10px 16px;background:#fff;border-top:1px solid var(--line)}
 .shots2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tipimg{display:block;width:100%;max-width:520px;height:auto;margin-top:10px;border-radius:12px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.k.pk{background:rgba(255,105,180,.28);color:#a3004f}
 .shots2 .shot{margin-bottom:26px}
 .steps{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:10px;counter-reset:s}
 .steps li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -305,18 +307,23 @@ footer .cr{font-weight:500}
     <dt>키오스크가 멈춘 것 같아요</dt><dd><span class="k">손님 키오스크 실시간</span>에서 그 키오스크를 처음 화면으로 돌려요.</dd>
     <dt>결제를 잘못 눌렀어요</dt><dd>위쪽 <span class="k">전체 주문</span> 탭에서 그 주문을 찾아 취소해요.</dd>
     <dt>음료 자리에서 연락이 와요</dt><dd>왼쪽 아래 <span class="k">메시지</span>에 숫자가 떠요. 눌러서 확인하고 답장해요.</dd>
+    <dt>전광판 노래를 바꾸고 싶어요</dt><dd>위쪽 <span class="k">설정</span> → <span class="k">전광판 유튜브 주소</span>에 노래 영상이나 재생목록 주소를 붙여 넣어요. 전광판 화면이 바로 바뀌어요.</dd>
   </dl></div>
   <div class="cta rv"><a class="btn pri" href="index.html?tour=counter#demo">계산대 실제로 해 보기</a></div>
 </div></section>
 
 <section id="bar" class="role"><div class="wrap">
   <div class="sh rv"><span class="tag"><span class="dot" style="background:var(--c-bar)"></span>음료</span><h2>들어온 순서대로 만들고, 완료 누르기</h2><p>카페에는 제조 화면이 3개 있어요. <b>아이스티·아망추</b>, <b>아이스초코</b>, <b>청포도 에이드·쿠키</b>. 내가 서는 화면을 보면 돼요. 쿠키(버터·초코칩)는 미리 2개씩 봉지에 담아 에이드 자리에 두고, 주문이 오면 봉지를 꺼내 같이 완료를 눌러요.</p></div>
-  <figure class="shot rv"><img src="guide/bar.jpg" alt="음료 제조 화면" loading="lazy" width="1475" height="1025"><figcaption>굵은 테두리 = 내가 만들 메뉴가 든 주문 · 노란 표시 = 토핑</figcaption></figure>
+  <div class="shots2 rv">
+    <figure class="shot"><img src="guide/bar.jpg" alt="음료 제조 화면" loading="lazy" width="1475" height="1025"><figcaption>굵은 테두리 = 내가 만들 메뉴가 든 주문 · 노란 표시 = 토핑</figcaption></figure>
+    <figure class="shot"><img src="guide/bar-ck.jpg" alt="쿠키가 든 주문" loading="lazy" width="1475" height="1025"><figcaption>분홍 형광펜 = 쿠키 · 음료와 같이 꼭 건네요</figcaption></figure>
+  </div>
   <ol class="steps rv">
     <li><div><b>만드는 중을 봐요</b><span>결제가 끝난 주문이 번호 순서대로 떠요. <b>굵은 테두리</b> 카드에 내 메뉴가 들어 있어요.</span></div></li>
     <li><div><b>토핑을 확인해요</b><span>메뉴 옆 <span class="k y">+ 망고 추가</span>, <span class="k y">+ 휘핑+초코시럽 추가</span>가 있으면 꼭 넣어요.</span></div></li>
     <li><div><b>다 만들면 완료</b><span>내 메뉴를 다 만들면 <span class="k">○○ 완료</span>. 한 주문의 음료가 모두 완료되면 마지막으로 완료를 누른 화면에 <b>번호표와 할 말</b>이 떠요. "○번 고객님, 주문하신 음료 나왔어요!" 하고 크게 부른 뒤 <span class="k">불렀어요</span>를 눌러요.</span></div></li>
     <li><div><b>번호표 보고 건네요</b><span>손님이 번호표를 보여 주면 음료를 건네고 <span class="k">수령 완료</span>만 누르면 끝이에요.</span></div></li>
+    <li><div><b>쿠키도 같이 건네요</b><span>메뉴에 <span class="k pk">분홍 형광펜</span>이 칠해져 있으면 쿠키가 든 주문이에요. 마지막으로 완료를 누른 친구 화면에 <b>"쿠키 ○봉지도 꼭 같이 건네요!"</b>가 크게 떠요. 음료만 주고 끝내지 말고 에이드·쿠키 자리의 쿠키 봉지를 같이 건네요.</span></div></li>
   </ol>
   <div class="tips rv"><h3>이럴 땐</h3><dl>
     <dt>재료가 떨어졌어요</dt><dd>위쪽 <span class="k">재료 소진 · 품절</span>을 누르면 키오스크에서 그 메뉴를 못 골라요. 채우면 다시 눌러 풀어요.</dd>
@@ -360,6 +367,7 @@ footer .cr{font-weight:500}
     <li><div><b>대기 손님</b><span>대기 매장으로 안내하고, 번호가 불리면 받는 곳을 알려 줘요.</span></div></li>
   </ol>
   <div class="tips rv"><h3>이럴 땐</h3><dl>
+    <dt>꽃 버튼이 "배달 준비 중"으로 바뀌었어요</dt><dd>배달 시작 <b>5분 전부터 다음 교시가 시작될 때까지</b>는 꽃 주문을 잠깐 쉬어요. 화면에 다시 주문할 수 있는 시각과 남은 시간이 나와요. "○분 뒤에 다시 주문할 수 있어요" 하고 안내하고, 그동안은 카페 주문만 받아요.<img class="tipimg" src="guide/k-block.jpg" alt="꽃 주문을 쉬는 키오스크 화면" loading="lazy" width="1475" height="1025"></dd>
     <dt>키오스크가 갑자기 첫 화면으로 돌아갔어요</dt><dd>10초 넘게 안 누르면 다음 손님을 위해 저절로 돌아가요. 정상이에요.</dd>
     <dt>배달됐는지 궁금하다는 손님</dt><dd>벽에 붙은 <b>배달 확인 QR</b>을 찍고 받는 사람 이름을 넣으면 준비 중·배달 중·배달 완료가 보여요.</dd>
     <dt>화면이 이상해요</dt><dd>직접 고치지 말고 계산에게 말해요. 계산대에서 처음 화면으로 돌릴 수 있어요.</dd>
@@ -371,9 +379,11 @@ footer .cr{font-weight:500}
   <div class="sh rv"><span class="tag"><span class="dot" style="background:var(--c-deliver)"></span>배달</span><h2>쉬는 시간에 꽃 전하기</h2><p>배달은 쉬는 시간에만 해요. 1학년 담당은 1학년 교실과 <b>선생님 꽃</b>, 2학년 담당은 2학년 교실을 맡아요.</p></div>
   <div class="shots2 rv">
     <figure class="shot"><img src="guide/f-deliver.jpg" alt="꽃 배달 화면과 경로" loading="lazy" width="1475" height="1025"><figcaption>회차 꽃을 고르면 도는 순서와 지도가 나와요</figcaption></figure>
+    <figure class="shot"><img src="guide/f-going.jpg" alt="배달 시간 화면" loading="lazy" width="1475" height="1025"><figcaption>배달 시간(10분)에는 화면 테두리가 노랗게 빛나고 "지금 배달 중이에요!"가 떠요</figcaption></figure>
     <figure class="shot"><img src="guide/k-deliver.jpg" alt="손님이 보는 배달 접수 화면" loading="lazy" width="1475" height="1025"><figcaption>손님 쪽 화면 · 배달 시각 4번이 안내돼요</figcaption></figure>
   </div>
   <ol class="steps rv">
+    <li><div><b>시간과 개수를 봐요</b><span>화면 위에 <b>들어온 배달 꽃 · 준비 중 · 배달 중 · 배달 완료</b> 개수가 있고, 아래에 <b>다음 배달 시작까지 ○분 남음</b>이 떠요. 배달은 한 번에 <b>10분</b>. 배달 5분 전부터는 키오스크가 꽃 주문을 잠깐 막아 줘서 그때 꽃을 챙기면 돼요.</span></div></li>
     <li><div><b>회차 꽃을 골라요</b><span>꽃 화면 <span class="k">배달 꽃</span> 탭에서 <span class="k">○회차 모두 선택</span>. 파란 칸이 다음 배달 회차예요.</span></div></li>
     <li><div><b>경로를 보고 꽃을 챙겨요</b><span>몇 층 몇 반 순서로 돌지 나와요. 지도를 누르면 <span class="k">크게</span> 열려요. 두 손가락으로 벌리면 더 커져요. <span class="k y">손편지</span> 표시가 있으면 출발 전에 <b>편지함</b>을 열어 화면 위 노란 칸에 나온 이름의 봉투를 꺼내, 학년별로 모아 가요.</span></div></li>
     <li><div><b>배달 시작</b><span>나가면서 누르면 손님의 배달 확인 화면도 "배달 중"으로 바뀌어요.</span></div></li>
@@ -394,6 +404,8 @@ footer .cr{font-weight:500}
     <details><summary>교대할 때는 어떻게 해요?</summary><p>하던 주문을 마무리하고, 다음 사람에게 "남은 주문 ○건이야"라고 말해 줘요. 기기는 끄지 말고 그대로 넘겨요.</p></details>
     <details><summary>버튼을 잘못 눌렀어요</summary><p>대부분 되돌릴 수 있어요. 음료는 <span class="k">완료 취소</span>, 꽃은 <span class="k">준비 중으로</span>·<span class="k">되돌리기</span>, 결제는 계산대 <span class="k">전체 주문</span>에서 취소해요.</p></details>
     <details><summary>메시지는 어떻게 보내요?</summary><p>직원 화면 왼쪽 아래 <span class="k">메시지</span>를 누르고 받는 자리를 골라 짧게 보내요. 새 메시지가 오면 화면 위에 떠요.</p></details>
+    <details><summary>전광판은 뭐예요?</summary><p>부스 큰 화면에 <b>유튜브 노래 영상</b>을 크게 틀고, 오른쪽 유리 판에 <b>준비 중</b>·<b>준비 완료</b> 번호만 조용히 보여 줘요. 소리로 부르는 건 여전히 우리 몫이에요. 처음 켤 때 영상이 멈춰 있으면 가운데 재생 버튼을 한 번 눌러요.<img class="tipimg" src="guide/board.jpg" alt="전광판 화면" loading="lazy" width="1475" height="1025"></p></details>
+    <details><summary>한 자리 화면을 기기 두 대로 봐도 돼요?</summary><p>돼요. 같은 링크를 여러 기기에서 열면 화면이 똑같이 함께 바뀌고, 위쪽에 <span class="k">이 화면 2대</span>처럼 몇 대가 연결됐는지 나와요. 한 기기에서 누르면 다른 기기에도 바로 반영돼요.</p></details>
     <details><summary>체험 화면에서 누른 건 진짜 주문이 되나요?</summary><p>아니요. '해 보기'는 이 기기 안에서만 도는 연습용이라 실제 주문에 섞이지 않아요. 마음껏 눌러 보세요.</p></details>
   </div>
 </div></section>

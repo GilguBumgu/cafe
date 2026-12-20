@@ -37,6 +37,18 @@ const text = (p, sel) => p.locator(sel).first().textContent();
   await test('기기 8대 연결 표시 (devices + onDisconnect)', async () => {
     await C.page.waitForSelector('text=기기 7대 연결됨', { timeout: 20000 });
   });
+  await test('한 링크에 여러 대 접속 → 화면 공유 + 몇 대인지 표시 · 하나 닫으면 다시 줄어듦', async () => {
+    const B2 = await H.device(browser, 'bar-1b', L('bar-1'));
+    await B2.page.waitForSelector('#net', { timeout: 15000 });
+    await D['bar-1'].page.waitForFunction(() => document.querySelector('#net').textContent.includes('이 화면 2대'), null, { timeout: 15000 });
+    await C.page.waitForSelector('text=기기 8대 연결됨', { timeout: 15000 });
+    await click(C.page, '[data-act=c-tab][data-k=devices]');
+    await C.page.waitForFunction(() => [...document.querySelectorAll('.card.dev')].some(c => c.textContent.includes('연결됨 · 2대')), null, { timeout: 8000 });
+    await click(C.page, '[data-act=c-tab][data-k=pay]');
+    await B2.ctx.close();
+    await C.page.waitForSelector('text=기기 7대 연결됨', { timeout: 15000 });
+    await D['bar-1'].page.waitForFunction(() => !document.querySelector('#net').textContent.includes('2대'), null, { timeout: 15000 });
+  });
 
   async function cafeOrder(k, kid, ids) {
     await click(k, '[data-act=k-kind][data-kind=cafe]');
@@ -295,7 +307,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     const pendingO = await cafeOrder(K2, 'kiosk-2', ['tea']);   // 결제 대기 하나 남겨 두기
     const n = (await orders()).length, seq0 = await H.db(`rooms/${room}/seq/cafe`);
     await C.ctx.close();
-    await until(async () => (await H.db(`rooms/${room}/devices/counter/online`)) === false, 8000, '계산대 끊김 표시');
+    await until(async () => !(await H.db(`rooms/${room}/devices/counter`)), 8000, '계산대 끊김 표시');
     C = await H.device(browser, 'counter-2', L('counter'));
     await C.page.locator(`[data-act=c-pay][data-id="${pendingO.id}"]`).waitFor({ timeout: 15000 });
     await click(C.page, '[data-act=c-tab][data-k=orders]');
@@ -464,14 +476,54 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await click(d.page, '[data-act=c-khome][data-to=kiosk-1]');
     await click(d.page, '[data-act=d-role][data-r=kiosk-1]');
     await d.page.waitForSelector('[data-act=k-kind][data-kind=cafe]', { timeout: 3000 });
-    // 교시 시간표: 기본값은 학교 시간표, 미리보기는 2교시가 3분 뒤 끝남 → 교대 알림
-    await click(d.page, '[data-act=d-role][data-r=counter]');
+    // 교시 시간표: 기본값은 학교 시간표, 미리보기는 2교시가 15분 뒤 끝남 → ?min=11 이면 4분 뒤 → 교대 알림
+    await d.page.goto(H.BASE + '?view=counter&min=11#demo');
+    await d.page.waitForSelector('#demobar button');
     const ban = await d.page.innerText('.shift');
     if (!/곧 교대해요 · \d분 뒤\(\d\d:\d\d\) 2교시가 끝나면 3·4교시 팀 차례/.test(ban)) throw new Error('교대 알림: ' + ban);
     const src = await (await fetch(H.BASE)).text();
     if (!src.includes("periods:['08:45-09:35','09:45-10:35','10:45-11:35','11:45-12:35']")) throw new Error('기본 교시 시간표가 다름');
     if (!src.includes("rounds:['09:35','10:35','11:35','12:35']")) throw new Error('기본 배달 회차가 다름');
     if (fbReq.length) throw new Error('미리보기에서 Firebase를 불렀음');
+    await d.ctx.close();
+  });
+
+  await test('12/20 수정: 배달 5분 전부터 키오스크 꽃 주문 막기 · 배달 중 노란 테두리 · 전광판 번호 · 쿠키 강조', async () => {
+    const d = await H.device(browser, 'demo2', null);
+    const p = d.page;
+    // 미리보기: 다음 배달은 15분 뒤, 3교시는 25분 뒤 시작 → 12분 앞당기면 막힘(13분 뒤 다시)
+    await p.goto(H.BASE + '?view=kiosk-1&min=12#demo');
+    await p.waitForSelector('.k-start .f.blk');
+    if (await p.locator('[data-act=k-kind][data-kind=flower]').count()) throw new Error('막혔는데 꽃 버튼이 남음');
+    const t = await p.innerText('.k-start .f.blk');
+    if (!/지금은 배달 준비 중이라\s*1[23]분 뒤에 다시 주문할 수 있어요!/.test(t) || !/3교시 시작/.test(t)) throw new Error('막힘 안내: ' + t);
+    await p.goto(H.BASE + '?view=kiosk-1&min=0#demo');
+    await p.waitForSelector('[data-act=k-kind][data-kind=flower]:not([disabled])');
+    if (await p.locator('.k-start .f.blk').count()) throw new Error('막힐 때가 아닌데 막힘');
+    // 배달 시간(15~25분 뒤): 노란 테두리 + 문구
+    await p.goto(H.BASE + '?view=flower-1&min=17#demo');
+    await p.waitForSelector('.dlv-glow');
+    const now = await p.innerText('.dlv-now');
+    if (!now.includes('지금 배달 중이에요!') || !/다음 배달 시작까지\s*\d+분/.test(now)) throw new Error('배달 중 문구: ' + now);
+    const fs = await p.innerText('.fstat');
+    if (!/들어온 배달 꽃 \d+건/.test(fs) || !/준비 중/.test(fs) || !/배달 중/.test(fs) || !/배달 완료/.test(fs)) throw new Error('개수: ' + fs);
+    await p.goto(H.BASE + '?view=flower-1#demo');
+    await p.waitForSelector('.dlv-next');
+    if (await p.locator('.dlv-glow').count()) throw new Error('배달 시간이 아닌데 테두리');
+    // 쿠키 강조
+    await p.goto(H.BASE + '?view=bar-3#demo');
+    await p.waitForSelector('.it.ck .hl-ck');
+    // 전광판: 준비 중 · 준비 완료 번호, 유튜브 주소 없으면 안내
+    await p.goto(H.BASE + '?view=board#demo');
+    await p.waitForSelector('#bdSide .bg-sec.rd .bg-nums b');
+    await p.waitForSelector('.bd-empty');
+    await click(p, '[data-act=d-role][data-r=counter]');
+    await click(p, '[data-act=c-tab][data-k=settings]');
+    await p.fill('[data-in=yt]', 'https://youtu.be/abcdEFGhijk?t=3');
+    await p.locator('[data-in=yt]').blur();
+    await click(p, '[data-act=d-role][data-r=board]');
+    const ytOk = await p.getAttribute('iframe.bd-yt', 'src', { timeout: 5000 });
+    if (!/^https:\/\/www\.youtube-nocookie\.com\/embed\/abcdEFGhijk\?/.test(ytOk)) throw new Error('유튜브 주소 변환: ' + ytOk);
     await d.ctx.close();
   });
 
