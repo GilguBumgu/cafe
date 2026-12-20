@@ -237,6 +237,13 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await until(async () => (await order(o.id)).status === 'done', 5000, '전달 완료');
     await GP.waitForFunction(() => document.querySelector('.fd-r.done')?.textContent.includes('배달 완료') && document.title.includes('전달 완료'), null, { timeout: 6000 });
     if (await GP.locator('text=보낸 사람 공개').count()) throw new Error('보낸 사람 정보 노출');
+    // 배달 확인 화면 위: 지금까지 들어온 배달 꽃 · 준비 중 · 배달 중 · 배달 완료 + 시계 + 다음 배달까지
+    await GP.waitForFunction(() => { const t = document.querySelector('.fd-top .fstat')?.innerText || ''; return /배달 완료 1/.test(t) && /배달 중 1/.test(t) && /들어온 배달 꽃 \d+건/.test(t); }, null, { timeout: 8000 });
+    await GP.waitForSelector('.fd-top .clk');
+    if (!(await GP.locator('.dlv-next, .dlv-now').count())) throw new Error('배달 시간 안내 없음');
+    if (process.env.SHOT_DIR) { await GP.waitForTimeout(1200); await GP.screenshot({ path: process.env.SHOT_DIR + '/find.png' });
+      const G2 = await H.device(browser, 'guest-phone2', H.BASE + '?find=1&emu=1&min=' + process.env.SHOT_MIN, { viewport: { width: 390, height: 800 } });
+      await G2.page.waitForSelector('.fd-top .fstat', { timeout: 10000 }); await G2.page.waitForTimeout(1200); await G2.page.screenshot({ path: process.env.SHOT_DIR + '/find-going.png' }); await G2.ctx.close(); }
     await G.ctx.close();
   });
 
@@ -467,7 +474,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await d.page.goto(H.BASE + '#demo');
     await d.page.waitForSelector('#demobar button');
     await click(d.page, '[data-act=d-sample]');
-    await d.page.waitForFunction(() => document.querySelector('#toast').textContent.includes('샘플 주문 12건'));
+    await d.page.waitForFunction(() => document.querySelector('#toast').textContent.includes('샘플 주문 13건'));
     await click(d.page, '[data-act=d-role][data-r=counter]');
     await click(d.page, '[data-act=c-pay]');
     await d.page.waitForSelector('.hand', { timeout: 3000 });
@@ -535,7 +542,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     const tap = sel => p.evaluate(q => { const e = [...document.querySelectorAll(q)].find(x => x.offsetWidth); if (!e) throw new Error('없음 ' + q); e.click(); }, sel).then(() => p.waitForTimeout(350));
     await p.goto(H.BASE + '?tour=d1#demo'); await p.waitForSelector('#tour .tg-t');
     // 시계: 위 막대에 HH:MM 이 있고 1초 뒤 바뀜
-    const clk = () => p.evaluate(() => document.querySelector('[data-clock]')?.textContent || '');
+    const clk = () => p.evaluate(() => document.querySelector('#app [data-clock]')?.textContent || '');
     const c1 = await clk(); if (!/^(오전|오후)(1[0-2]|[1-9]):\d\d:\d\d$/.test(c1)) throw new Error('시계가 12시간제가 아님: ' + c1);
     await p.waitForTimeout(1200); if ((await clk()) === c1) throw new Error('시계가 멈춰 있음');
     // 지도 확대

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-RghRVwdM89W9UR6FGNCMYbtC5ectWTAMfuW2KL7E46k='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-r7JueCtxcOEFNSEc5APMpIxkMwzPjuUg2uahoGAy8zo='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -30,6 +30,7 @@ b,strong{font-weight:700}
 .top .wrap{display:flex;align-items:center;gap:10px;height:54px}
 .top .logo{font-weight:800;letter-spacing:-.02em;font-size:16px;text-decoration:none}
 .top .sp{flex:1}
+.gclk{font-weight:800;font-variant-numeric:tabular-nums;font-size:15px;margin-right:10px;color:#1d1d1f}.gclk em{font-style:normal;font-size:.72em;opacity:.7;margin-right:.25em}.gclk small{font-size:.75em;color:#6e6e73}
 .top .me-btn{font-size:14px;font-weight:700;color:#fff;background:var(--ink);border-radius:999px;padding:7px 14px;text-decoration:none;opacity:0;pointer-events:none;transition:opacity .25s}
 .top .me-btn.on{opacity:1;pointer-events:auto}
 
@@ -188,7 +189,7 @@ footer .cr{font-weight:500}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="logo" href="#top">꽃이 가는 카페 · 사용 설명서</a><span class="sp"></span><a class="me-btn" id="meBtn" href="#top">내 자리</a></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="#top">꽃이 가는 카페 · 사용 설명서</a><span class="sp"></span><span class="gclk" id="gclk" aria-label="현재 시각"></span><a class="me-btn" id="meBtn" href="#top">내 자리</a></div></header>
 
 <main id="top">
 <div class="wrap">
@@ -392,7 +393,7 @@ footer .cr{font-weight:500}
   <p class="say rv">익명 꽃은 "누가 보냈는지는 비밀이에요." 이름 공개 꽃만 보낸 사람을 알려 줘요.</p>
   <div class="tips rv"><h3>이럴 땐</h3><dl>
     <dt>받는 사람이 교실에 없어요</dt><dd><span class="k">준비 중으로</span>를 눌러 다음 회차로 미뤄요. 회차는 카드 아래 칸에서 바꿀 수 있어요.</dd>
-    <dt>선생님 꽃이에요</dt><dd><b>1층 교무실</b>로 가요. 경로와 지도에도 1층 교무실이 같이 나와요. 담임 선생님께 드리는 꽃인데 교무실에 안 계시면 그 학년 학년실(1학년 2층, 2학년 3층)로 가요.</dd>
+    <dt>선생님 꽃이에요</dt><dd>담임이 아닌 선생님은 <b>1층 교무실</b>, 3학년 선생님은 <b>4층 교무실</b>(3층 4반 바로 위 자리)로 가요. 경로와 지도에도 1층 교무실이 같이 나와요. 담임 선생님께 드리는 꽃인데 교무실에 안 계시면 그 학년 학년실(1학년 2층, 2학년 3층)로 가요.</dd>
   </dl></div>
   <div class="cta rv"><a class="btn pri" href="index.html?tour=d1#demo">1학년 배달 해 보기</a><a class="btn pri" href="index.html?tour=d2#demo">2학년 배달 해 보기</a></div>
 </div></section>
@@ -423,6 +424,8 @@ footer .cr{font-weight:500}
 <footer><div class="wrap">꽃이 가는 카페 · 2026 가온체험전 3층 2반 · 이 안내는 우리 반 친구들만 봐요.<p class="cr">© 2026 FlowerCafe-Kiosk · Bumsoo Park - All rights reserved.</p></div></footer>
 
 <script>
+// 현재 시각 (12시간 표시)
+(()=>{const e=document.getElementById('gclk');if(!e)return;const p=n=>String(n).padStart(2,'0');const f=()=>{const d=new Date(),h=d.getHours();e.innerHTML=`<em>${h<12?'오전':'오후'}</em>${h%12||12}:${p(d.getMinutes())}<small>:${p(d.getSeconds())}</small>`};f();setInterval(f,1000)})();
 (function(){
   var ROSTER={"8a9e894a98eed6b9":["rest","bar"],"6804e1f7ab6bf73c":["rest","bar"],"f3664dd056945fb1":["counter","rest"],"94360c8844aa0955":["flower","rest"],"d0447ec959703317":["flower","rest"],"00deda9811dfbc5e":["bar","rest"],"dcd1f9d0a7499bdf":["bar","rest"],"77e4b966a337a808":["bar+d1","rest"],"343b3080568fb2d5":["counter","rest"],"414e4b3bfb08da6d":["bar+d2","rest"],"60f78d7c43326f07":["bar","rest"],"d187d881c88aa10b":["rest","counter"],"896527f8630b9c37":["rest","smile+d1"],"066788f83025fe36":["bar","rest"],"2b7c2dfd3fd861f5":["smile","rest"],"3053405f668d4e56":["rest","bar"],"e9bb701613c39b11":["rest","smile"],"aaece8e00655b2f3":["rest","bar"],"dee7a34a41625d72":["smile","rest"],"48dee811bd97ec6d":["rest","flower+d2"],"e6a823a1fc09ce25":["rest","bar"],"4129ebd2b72d4137":["rest","counter"],"b6b2fb0beac08562":["absent","absent"],"7d3dcf9087815435":["absent","absent"]};
   var R={

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-H/mRX9Tl+Oqq23I9B/ZVK9bddYSTfmQdKjULEM/U55w=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-8AMceOPtdhVpKR+R3/w/lIb6t4q1c1sxhW1fScd4ZgY=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -994,8 +994,18 @@ body:has(.k-start) footer.cr{position:fixed;left:0;right:0;bottom:4px;background
 @keyframes bdNew{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.18)}100%{transform:none;opacity:1}}
 body:has(.bdx) footer.cr,body:has(.bdx) #netb,body:has(.bdx) .net{display:none!important}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.bd-glass{background:rgba(20,20,24,.72)}}
+
+/* 모든 화면 현재 시각: 화면에 이미 시계가 있으면 숨김 */
+#gclk{position:fixed;top:calc(var(--dh,0px) + 10px);right:12px;z-index:46;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.08),inset 0 0 0 1px rgba(0,0,0,.06)}
+#gclk:empty,body:has(#app [data-clock]) #gclk{display:none}
+body:has(.bdx) #gclk{right:auto;left:1.4vw;top:calc(var(--dh,0px) + 2vh);font-size:clamp(20px,2vw,34px);background:rgba(255,255,255,.14);color:#fff;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+body:has(.bdx) #gclk small{color:rgba(255,255,255,.75)}
+.fd-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fd-top{justify-content:space-between}.fd-top .fstat{margin-left:0;display:grid;grid-template-columns:repeat(3,auto);gap:6px;width:100%}.fd-top .fstat span{text-align:center}.fd-top .fstat span:first-child{grid-column:1/-1}
+.fnd{padding-bottom:70px}
 </style>
 <div id="demobar"></div>
+<div id="gclk" class="clk" data-clock aria-label="현재 시각"></div>
 <div id="app"><div style="padding:32px;font:16px/1.6 sans-serif;color:#5a6370">불러오는 중이에요. 화면이 그대로면 이 파일을 웹 주소로 올린 뒤 Safari나 Chrome에서 열어 주세요.</div></div>
 <footer class="cr" aria-label="저작권">© 2026 FlowerCafe-Kiosk · Bumsoo Park - All rights reserved.</footer>
 <div id="toast" class="toast"></div>
@@ -1411,9 +1421,10 @@ async function startFirebase(){
     else if(FB.hadMeta&&!FB.wiping)fbEnded();
   },err);
   const OR=fbRef('orders');
-  const putO=s=>{const o=normOrder(s.val(),s.key);if(!o)return;FB.orders[s.key]=o;fbOrdersToS();fbChanged()};
+  const cntSync=()=>{if(IS_HOST||ROLE.startsWith('flower'))syncInfo()};// 배달 확인 화면 개수도 같이
+  const putO=s=>{const o=normOrder(s.val(),s.key);if(!o)return;FB.orders[s.key]=o;fbOrdersToS();fbChanged();cntSync()};
   onChildAdded(OR,putO,err);onChildChanged(OR,putO,err);
-  onChildRemoved(OR,s=>{delete FB.orders[s.key];fbOrdersToS();fbChanged()},err);
+  onChildRemoved(OR,s=>{delete FB.orders[s.key];fbOrdersToS();fbChanged();cntSync()},err);
   onValue(query(fbRef('msgs'),limitToLast(80)),s=>{const l=[];s.forEach(c=>{const m=c.val();if(!isObj(m))return;l.push({id:idv(c.key),from:roleOr(m.from,'?'),to:m.to==='all'?'all':roleOr(m.to,'all'),text:String(m.text??'').slice(0,80),at:(tnum(m.at)||0)-FB.offset})});FS.msgs=l;fbChanged()},err);
   if(ROLE.startsWith('kiosk')){// 계산대가 보낸 '처음 화면으로' (켜기 전에 와 있던 건 무시)
     let seen;onValue(fbRef('cmd/'+ROLE),s=>{const v=s.val();const id=v&&v.id;if(seen===undefined){seen=id||null;return}if(id&&id!==seen){seen=id;if(v.type==='home')kHomeRemote()}},err);
@@ -1500,7 +1511,7 @@ async function startFind(){
     if(!fid){const a=(await D.get(D.ref(FB.db,'active'))).val();fid=a&&/^[a-z0-9]{20,40}$/.test(a.fid||'')?a.fid:''}
     FD.room=fid;
     if(!fid){FD.err='지금은 확인할 수 있는 배달이 없어요. 축제가 끝났거나 아직 시작 전이에요.';FD.loaded=true;return render()}
-    D.onValue(D.ref(FB.db,'find/'+fid+'/_info'),s=>{FD.st=s.exists()?normSettings(s.val()):null;FD.loaded=true;if(!FD.st)FD.err='지금은 확인할 수 있는 배달이 없어요. 축제가 끝났거나 아직 시작 전이에요.';render()},e=>{fbFail(e);FD.loaded=true;FD.err='불러오지 못했어요. 인터넷 연결을 확인해 주세요.';render()});
+    D.onValue(D.ref(FB.db,'find/'+fid+'/_info'),s=>{FD.st=s.exists()?normSettings(s.val()):null;{const c=s.exists()&&s.val().cnt;FD.cnt=c&&typeof c==='object'?{n:+c.n||0,p:+c.p||0,g:+c.g||0,d:+c.d||0}:null}FD.loaded=true;if(!FD.st)FD.err='지금은 확인할 수 있는 배달이 없어요. 축제가 끝났거나 아직 시작 전이에요.';render()},e=>{fbFail(e);FD.loaded=true;FD.err='불러오지 못했어요. 인터넷 연결을 확인해 주세요.';render()});
   }catch(e){fbFail(e);FD.loaded=true;FD.err='불러오지 못했어요. 인터넷 연결을 확인해 주세요.';render()}
 }
 function fdOk(){
@@ -1526,7 +1537,9 @@ function renderFind(){
       :FD.rerr?'<div class="fd-r none"><span class="dot"></span><div><b>지금은 확인할 수 없어요</b><span>서버에서 확인이 막혔어요. 부스 직원에게 알려 주세요.</span></div></div>':'<div class="fd-r none"><span class="dot"></span><div><b>아직 찾을 수 없어요</b><span>결제가 끝난 <b>배달 꽃</b>만 보여요 (직접 가져가기 꽃은 안 나와요). 학년·반·이름을 주문할 때와 똑같이 넣었는지 확인해 주세요.</span></div></div>'}
       <p class="hint">이 화면을 열어 두면 상태가 바뀔 때 바로 바뀌어요.</p></div>`;
   }
-  app.innerHTML=`<div class="setup"><div class="box trkp fnd">
+  const c=FD.cnt;
+  app.innerHTML=`${dlvHTML(st)}<div class="setup"><div class="box trkp fnd">
+    <div class="fd-top">${clockHTML()}${c?`<div class="fstat"><span>지금까지 들어온 배달 꽃 <b>${c.n}</b>건</span><span>준비 중 <b>${c.p}</b></span><span class="go">배달 중 <b>${c.g}</b></span><span class="ok">배달 완료 <b>${c.d}</b></span></div>`:''}</div>
     <div><p>꽃이 가는 카페 · 배달 확인</p><h1>내가 보낸 꽃,<br>잘 전해졌을까요?</h1><p>받는 사람을 주문할 때와 똑같이 넣어 주세요. 보낸 사람은 화면에 나오지 않아요.</p></div>
     <div class="form">
       <div class="field"><label>받는 사람</label><div class="toggle"><button class="${!t?'on':''}" data-act="fd-to" data-v="student">학생</button><button class="${t?'on':''}" data-act="fd-to" data-v="teacher">선생님</button></div></div>
@@ -1563,7 +1576,9 @@ function findDoc(o){if(!['prep','going','done'].includes(o.status))return null;c
 function syncFind(o){const f=o&&o.flower;if(!f||!f.name||f.way==='pickup'||!FB.api||!FB.fid)return;FB.api.set(FB.api.ref(FB.db,'find/'+FB.fid+'/'+findKey(f)+'/'+o.id),findDoc(o)).catch(e=>fbFail(e))}
 // 확인 화면이 보는 공개 정보: 배달 회차 시각과 학년만
 let lastInfo='';
-function syncInfo(force){if(!FB.fid||!FS||!FS.settings)return;const inf={rounds:FS.settings.rounds,grades:FS.settings.grades},j=JSON.stringify(inf);if(j===lastInfo&&!force)return;lastInfo=j;FB.api.set(FB.api.ref(FB.db,'find/'+FB.fid+'/_info'),inf).catch(e=>{lastInfo='';fbFail(e)})}
+// 배달 확인 화면 맨 위 개수 (배달 꽃 주문만 · 결제된 것)
+function dlvCount(){const c={n:0,p:0,g:0,d:0};Object.values(FB.orders||{}).forEach(o=>{if(!o||o.kind!=='flower'||!o.flower||o.flower.way==='pickup')return;const k=o.status==='prep'?'p':o.status==='going'?'g':o.status==='done'?'d':'';if(k){c[k]++;c.n++}});return c}
+function syncInfo(force){if(!FB.fid||!FS||!FS.settings)return;const inf={rounds:FS.settings.rounds,grades:FS.settings.grades,shift:FS.settings.shift,cnt:dlvCount()},j=JSON.stringify(inf);if(j===lastInfo&&!force)return;lastInfo=j;FB.api.set(FB.api.ref(FB.db,'find/'+FB.fid+'/_info'),inf).catch(e=>{lastInfo='';fbFail(e)})}
 function kReject(id,why){K.rejected={id,why};render()}
 async function fbPlace(order){
   const D=FB.api,st=S.settings;
@@ -1712,12 +1727,12 @@ ACT['d-sample']=()=>{
   pay(flower('f1','2311','한서연'));
   pay(flower('f1','2205','박도윤'));
   pay(flower('f2','1602','최유나','',1));
-  pay(teacher('f2','김민수'));
+  pay(teacher('f2','김민수'));pay(teacher('f1','이서준'));
   pay(fpick('f1',3));
   cafe([['choco',2,1],['ade',2]]);
   apply({type:'msg',to:'counter',text:'얼음이 부족해요. 한 봉지만 가져다주세요',aid:uid()},'bar-2');
   apply({type:'msg',to:'all',text:'3분 뒤 교대예요. 하던 주문 정리해 주세요',aid:uid()},'counter');
-  toast('샘플 주문 12건을 넣었어요. 계산대에 결제 대기 1건이 있어요');
+  toast('샘플 주문 13건을 넣었어요. 계산대에 결제 대기 1건이 있어요');
 };
 ACT['d-reset']=()=>{S=demoState();save();Object.assign(K,{screen:'start'});kReset();toast('처음 상태로 돌렸어요')};
 ACT.demo=enterDemo;
@@ -2025,22 +2040,23 @@ const C={tab:'pay',filter:'all',printKind:'cafe',printFrom:1,printTo:48};
 // 위 시계는 12시간제: 13시 → 오후 1:05
 function clockText(){const d=nowD(),p=n=>String(n).padStart(2,'0'),h=d.getHours();return `<em>${h<12?'오전':'오후'}</em>${h%12||12}:${p(d.getMinutes())}<small>:${p(d.getSeconds())}</small>`}
 function clockHTML(){return `<span class="clk" data-clock>${clockText()}</span>`}
-let TICKK='';setInterval(()=>{if(!S||!ROLE)return;const fl=ROLE.startsWith('flower'),ks=ROLE.startsWith('kiosk')&&K.screen==='start';if(!fl&&!ks)return;
+let TICKK='';setInterval(()=>{if(FIND){if(!FD.st)return;const d=dlvInfo(nowD(),FD.st),k='F|'+JSON.stringify([d.going&&d.going.left,d.next&&d.next.left]);if(k!==TICKK){const first=!TICKK;TICKK=k;if(!first)render()}return}
+  if(!S||!ROLE)return;const fl=ROLE.startsWith('flower'),ks=ROLE.startsWith('kiosk')&&K.screen==='start';if(!fl&&!ks)return;
   const d=dlvInfo(),k=ROLE+'|'+JSON.stringify([d.going&&d.going.left,d.next&&d.next.left,d.block&&d.block.left,!!d.block]);if(k!==TICKK){const first=!TICKK;TICKK=k;if(!first)render()}},4000);
 setInterval(()=>{const t=clockText();document.querySelectorAll('[data-clock]').forEach(e=>{if(e.innerHTML!==t)e.innerHTML=t})},1000);
 function staffTop(title,badge,extra=''){
   return `<div class="s-top"><h1>${title}</h1>${badge?`<span class="badge">${badge}</span>`:''}<span class="sp"></span>${extra}${clockHTML()}<span class="net" id="net"></span></div>${ruleBanner()}${shiftBanner()}`;
 }
 // 교시 시간표 (학교 시간표 그대로): 1·2교시 팀 → 쉬는 시간에 교대 → 3·4교시 팀
-function periods(now=nowD()){const P=(S.settings.shift&&S.settings.shift.periods)||[];return P.map(x=>x.split('-').map(t=>{const [h,m]=t.split(':').map(Number);return atNear(now,h,m)}))}
+function periods(now=nowD(),st=S&&S.settings){const P=(st&&st.shift&&st.shift.periods)||[];return P.map(x=>x.split('-').map(t=>{const [h,m]=t.split(':').map(Number);return atNear(now,h,m)}))}
 function teamNow(now=nowD()){const P=periods(now);if(P.length<4)return '';if(now<P[0][0])return '시작 전';if(now<P[2][0])return now<P[1][1]?'1·2교시 팀':'교대 중';if(now<P[3][1])return '3·4교시 팀';return '끝'}
 const DLV_MIN=10,DLV_PREP=5;
 // 시:분 → 지금과 가장 가까운 날짜 (자정 근처에서 미리보기를 열어도 어제·내일이 섞이지 않게)
 function atNear(now,h,m){const d=new Date(now);d.setHours(h,m,0,0);const df=d-now;if(df>432e5)d.setDate(d.getDate()-1);else if(df<-432e5)d.setDate(d.getDate()+1);return d}
-function roundDates(now=nowD()){return (S.settings.rounds||[]).map(t=>{const [h,m]=String(t).split(':').map(Number);return atNear(now,h,m)})}
+function roundDates(now=nowD(),st=S&&S.settings){return ((st&&st.rounds)||[]).map(t=>{const [h,m]=String(t).split(':').map(Number);return atNear(now,h,m)})}
 // 지금 배달 중인지, 다음 배달은 언제인지, 키오스크 꽃 주문을 쉬는지
-function dlvInfo(now=nowD()){
-  const R=roundDates(now),P=periods(now),min=d=>Math.max(0,Math.ceil((d-now)/60000));
+function dlvInfo(now=nowD(),st=S&&S.settings){
+  const R=roundDates(now,st),P=periods(now,st),min=d=>Math.max(0,Math.ceil((d-now)/60000));
   let going=null,next=null,block=null;
   R.forEach((t,i)=>{const end=new Date(+t+DLV_MIN*60000);if(now>=t&&now<end)going={i,t,end,left:min(end)};if(!next&&t>now)next={i,t,left:min(t)};
     const from=new Date(+t-DLV_PREP*60000);const pi=P.findIndex(p=>p[0]>=t);const until=pi>=0?P[pi][0]:end;// 뒤에 교시가 없으면 배달이 끝날 때까지만
@@ -2280,8 +2296,8 @@ ACT['b-pick']=d=>send({type:'pickup',id:d.id});
 
 /* ═════════ 5. 꽃 직원 화면 ═════════ */
 const F={grade:null,sel:new Set(),tab:'dlv'};
-function dlvHTML(){
-  const d=dlvInfo(),st=S.settings;
+function dlvHTML(st=S.settings){
+  const d=dlvInfo(nowD(),st);
   const nx=d.next?`다음 배달 시작까지 <b>${d.next.left}분</b> 남음 · ${d.next.i+1}회차 ${st.rounds[d.next.i]}`:'오늘 배달이 모두 끝났어요';
   return d.going?`<div class="dlv-glow" aria-hidden="true"></div><div class="dlv-now" role="status"><b>지금 배달 중이에요!</b><span>${d.going.i+1}회차 · ${d.going.left}분 남음 · ${nx}</span></div>`
     :`<div class="dlv-next" role="status">${nx}</div>`;
@@ -2296,7 +2312,7 @@ function renderFlower(){
   const groups=list=>{const m=new Map();list.forEach(o=>{const f=o.flower,k=f.to==='teacher'?'T'+f.name:'S'+f.grade+'-'+f.cls+'-'+(f.sid||'')+f.name;if(!m.has(k))m.set(k,[]);m.get(k).push(o)});return [...m.values()].sort((a,b)=>Math.min(...a.map(o=>o.round))-Math.min(...b.map(o=>o.round))||a[0].no-b[0].no)};
   const prepL=mine.filter(o=>o.status==='prep'),goingL=mine.filter(o=>o.status==='going'),doneL=mine.filter(o=>o.status==='done');
   F.sel.forEach(id=>{if(!prepL.some(o=>o.id===id))F.sel.delete(id)});
-  const place=f=>f.to==='teacher'?'1층 교무실':`${f.grade}학년 ${f.cls}반`;
+  const place=f=>f.to==='teacher'?teacherAt(f.name).f+'층 교무실':`${f.grade}학년 ${f.cls}반`;
   const line=o=>{const f=o.flower;return `<div class="gl"><img class="fth" src="${FIMG[f.opt]}" alt=""><b class="gno">${o.no}</b><span>${foptOf(f.opt).name} ${f.qty||1}송이</span>${f.opt==='f2'?'<span class="hl-pen">손편지</span>':''}<span class="gfrom">${f.anon?'보낸 사람 비밀':'보낸 사람 공개 · '+esc(f.from)}</span></div>`};
   const gcard=(g,mode)=>{const f=g[0].flower,ids=g.map(o=>o.id),sel=ids.every(id=>F.sel.has(id)),qty=g.reduce((a,o)=>a+(o.flower.qty||1),0);return `<div class="card ${sel&&mode==='prep'?'sel':''}" data-k="g${mode}${ids[0]}">
       <div class="hd">${mode==='prep'?`<button class="chk ${sel?'on':''}" data-act="f-gsel" data-ids="${ids.join(',')}" aria-label="선택">${sel?'✓':''}</button>`:''}<span class="who">${who(f)}</span><span class="meta">${place(f)}</span></div>
@@ -2349,6 +2365,8 @@ const PLAN={
     // 1층: 교무실(담임이 아닌 선생님 꽃은 여기로) · 빨간 점 = 출입구
     1:{L:[['',40,80],['',160,36],['교무실',205,200],['',420,92],['',575,86],['',665,72],['',742,66]],R:[['',150,58],['',214,118],['',402,72]],
        cor:[[130,140,268,140],[130,545,268,545]],exits:[[268,140],[268,545],[882,100],[806,612]]},
+    // 4층: 3학년 교무실만 (3층 4반 자리). 나머지 방은 비워 둠 · 오른쪽 위 계단·엘리베이터 없음
+    4:{L:[['',55,70],['',130,80],['',215,70],['',290,58],['',428,116],['교무실',549,70],['',624,60],['',689,60],['',754,68]],R:[['',148,56],['',210,60],['',274,58],['',420,68]],noStair:['S4'],noEv:[1]},
     2:{L:[['공용실',40,70],['6',115,74],['5',194,70],['학년실',269,64],['위클래스',415,110],['4',530,74],['3',609,60],['2',674,64],['1',743,66]],R:[['진로실',148,56],['8',210,60],['7',274,58],['음악실',402,70]]}
   },
   stairCost:260
@@ -2360,7 +2378,7 @@ function floorPts(f){
   const P=[],fd=floorDef(f);
   fd.L.forEach(([n,y,h])=>{if(n)P.push(['D'+n,[130,y+h/2]])});
   fd.R.forEach(([n,y,h])=>{if(n)P.push(['D'+n,[920,y+h/2]])});
-  for(const[id,st]of Object.entries(PLAN.stairs))P.push(['A'+id,st.at]);
+  for(const[id,st]of Object.entries(PLAN.stairs))if(!(fd.noStair||[]).includes(id))P.push(['A'+id,st.at]);
   P.push(['X1',[130,385]],['X2',[920,385]]);
   PLAN.cor.forEach((c,i)=>P.push(['E'+i+'a',[c[0],c[1]]],['E'+i+'b',[c[2],c[3]]]));
   return P;
@@ -2374,7 +2392,7 @@ function buildGraph(maxF){
     PLAN.cor.forEach(([x1,y1,x2,y2])=>{const v=x1===x2;
       const on=P.filter(([,[x,y]])=>v?x===x1&&y>=Math.min(y1,y2)&&y<=Math.max(y1,y2):y===y1&&x>=Math.min(x1,x2)&&x<=Math.max(x1,x2)).sort((a,b)=>v?a[1][1]-b[1][1]:a[1][0]-b[1][0]);
       for(let i=1;i<on.length;i++)add(f+':'+on[i-1][0],f+':'+on[i][0],dxy(on[i-1][1],on[i][1]))});
-    for(const[id,st]of Object.entries(PLAN.stairs)){pos[f+':'+id]=st.xy;add(f+':'+id,f+':A'+id,dxy(st.xy,st.at));if(f>1)add((f-1)+':'+id,f+':'+id,PLAN.stairCost)}
+    for(const[id,st]of Object.entries(PLAN.stairs)){if((floorDef(f).noStair||[]).includes(id))continue;pos[f+':'+id]=st.xy;add(f+':'+id,f+':A'+id,dxy(st.xy,st.at));if(f>1&&!(floorDef(f-1).noStair||[]).includes(id))add((f-1)+':'+id,f+':'+id,PLAN.stairCost)}
   }
   return {G,pos};
 }
@@ -2411,21 +2429,25 @@ function floorSVG(fl,gl,maxF,o={}){
     <g class="slab">${PLAN.shell.map(([x,y,w,h])=>`<rect class="sd" x="${x}" y="${y+22}" width="${w}" height="${h}" rx="14"/>`).join('')}${PLAN.shell.map(([x,y,w,h])=>`<rect class="tp" x="${x}" y="${y}" width="${w}" height="${h}" rx="14"/>`).join('')}</g>
     <g class="cor">${(fd.cor||[]).concat(PLAN.cor).map(([a,b,c,d])=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`).join('')}</g>
     <g class="rms" filter="url(#rsh${fl}${o.k||''})">${fd.L.map(([n,y,h])=>room(160,y,105,h,n)).join('')}${fd.R.map(([n,y,h])=>room(955,y,95,h,n)).join('')}${PLAN.south.map(([x,y,w,h])=>room(x,y,w,h,'')).join('')}${PLAN.wc.map(([x,y,w,h,t])=>room(x,y,w,h,t,'wc')).join('')}</g>
-    <g class="stair">${Object.entries(PLAN.stairs).map(([id,v])=>{const [x,y]=v.xy;return `<g class="${used.has(fl+':'+id)?'use':''}"><rect class="sd" x="${x-26}" y="${y-18}" width="52" height="52" rx="10"/><rect x="${x-26}" y="${y-26}" width="52" height="52" rx="10"/><path d="M${x-16} ${y+14}h10v-9h10v-9h10v-9"/></g>`}).join('')}</g>
-    <g class="ev">${PLAN.ev.map(([x,y])=>`<rect x="${x-17}" y="${y-14}" width="34" height="28" rx="7"/><text x="${x}" y="${y+6}">EV</text>`).join('')}</g>
+    <g class="stair">${Object.entries(PLAN.stairs).filter(([id])=>!(fd.noStair||[]).includes(id)).map(([id,v])=>{const [x,y]=v.xy;return `<g class="${used.has(fl+':'+id)?'use':''}"><rect class="sd" x="${x-26}" y="${y-18}" width="52" height="52" rx="10"/><rect x="${x-26}" y="${y-26}" width="52" height="52" rx="10"/><path d="M${x-16} ${y+14}h10v-9h10v-9h10v-9"/></g>`}).join('')}</g>
+    <g class="ev">${PLAN.ev.filter((_,i)=>!(fd.noEv||[]).includes(i)).map(([x,y])=>`<rect x="${x-17}" y="${y-14}" width="34" height="28" rx="7"/><text x="${x}" y="${y+6}">EV</text>`).join('')}</g>
     ${fd.exits?`<g class="exit">${fd.exits.map(([x,y])=>`<rect x="${x-9}" y="${y-22}" width="18" height="44" rx="9"/><text x="${x+(x>800&&y>500?-14:14)}" y="${y+(y>500?38:-28)}">출입구</text>`).join('')}</g>`:''}`;
 }
+// 선생님 꽃 위치: 담임이 아닌 선생님 → 1층 교무실, 3학년 선생님 → 4층 교무실 (명단은 TEACHER_AT에 이름: 층)
+const TEACHER_AT={};
+const TEACHER_DEMO={'이서준':4};// 미리보기·체험용 3학년 선생님 예시
+function teacherAt(name){const f=TEACHER_AT[name]||(DEMO?TEACHER_DEMO[name]:0)||1;return {f,label:f===4?'3학년 교무실 · 선생님':'교무실 · 선생님'}}
 function routeHTML(list,title){
-  const M=S.settings.map,maxF=Math.max(M.g1,M.g2,M.booth,1);
+  const M=S.settings.map,maxF=Math.max(M.g1,M.g2,M.booth,4);
   // 선생님 꽃은 1층 교무실로 (담임 선생님이면 학년실에 계실 수도 있어요)
   const tN=list.filter(o=>o.flower.to==='teacher').length;
-  const tHTML=tN?`<div class="rt-tch"><b>선생님 꽃 ${tN}건 → 1층 교무실</b><span>담임 선생님께 드리는 꽃인데 교무실에 안 계시면 그 학년 학년실로 가요</span></div>`:'';
+  const tHTML=tN?`<div class="rt-tch"><b>선생님 꽃 ${tN}건 → 교무실</b><span>담임이 아닌 선생님은 1층 교무실, 3학년 선생님은 4층 교무실이에요. 안 계시면 교무실에 여쭤봐요</span></div>`:'';
   if(!list.length)return `<div class="card route"><div class="sec">${title}</div>${tHTML}</div>`;
   const {G,pos}=buildGraph(maxF);
   const stops=new Map();
-  list.forEach(o=>{const f=o.flower,t=f.to==='teacher';const key=t?'T':f.grade+'-'+f.cls;
-    if(!stops.has(key)){const fl=t?1:f.grade===1?M.g1:M.g2;
-      stops.set(key,t?{node:'1:D교무실',floor:1,cls:'교무실',label:'교무실 · 선생님',people:new Set(),qty:0,nos:[],letter:false}:{node:fl+':'+doorOf(fl,f.cls),floor:fl,cls:f.cls,label:`${f.grade}학년 ${f.cls}반`,people:new Set(),qty:0,nos:[],letter:false})}
+  list.forEach(o=>{const f=o.flower,t=f.to==='teacher',ta=t?teacherAt(f.name):null;const key=t?'T'+ta.f:f.grade+'-'+f.cls;
+    if(!stops.has(key)){const fl=t?ta.f:f.grade===1?M.g1:M.g2;
+      stops.set(key,t?{node:ta.f+':D교무실',floor:ta.f,cls:'교무실',label:ta.label,people:new Set(),qty:0,nos:[],letter:false}:{node:fl+':'+doorOf(fl,f.cls),floor:fl,cls:f.cls,label:`${f.grade}학년 ${f.cls}반`,people:new Set(),qty:0,nos:[],letter:false})}
     const s=stops.get(key);s.people.add(who(f));s.qty+=f.qty||1;s.nos.push(o.no);if(f.opt==='f2')s.letter=true});
   const arr=[...stops.values()],start=M.booth+':'+doorOf(M.booth,M.boothRoom),pts=[start,...arr.map(s=>s.node)];
   const DJ=pts.map(p=>dijkstra(G,p)),D=DJ.map(d=>pts.map(q=>d.dist.get(q)??1e9));
@@ -2445,7 +2467,7 @@ function routeHTML(list,title){
   const maps=floors.map(fl=>{
     const segs=legs.map(L=>{const pp=L.path.filter(p=>+p.split(':')[0]===fl).map(p=>pos[p]);return pp.length>1?`<polyline pathLength="1" points="${pp.map(q=>q.join(',')).join(' ')}"/>`:''}).join('');
     const nums=[];ord.forEach((i,k)=>{if(arr[i-1].floor===fl)nums.push([arr[i-1],k+1])});
-    const gl=fl===M.g1?'1학년':fl===M.g2?'2학년':fl===1?'교무실':'';
+    const gl=fl===M.g1?'1학년':fl===M.g2?'2학년':fl===1?'교무실':fl===4?'3학년 교무실':'';
     return `<figure class="rt-map" data-act="map-zoom" title="눌러서 크게 보기"><figcaption>${fl}층${gl?' · '+gl:''}${fl===M.booth&&!nums.length?' · 부스에서 출발':''}<span class="zm">⤢ 크게</span></figcaption><svg viewBox="0 0 1100 860" role="img" aria-label="${fl}층 배달 경로">
       ${floorSVG(fl,gl,maxF,{hit:new Set(nums.map(([st])=>String(st.cls))),used:usedStairs})}
       <g class="way">${segs}</g>
@@ -2920,7 +2942,7 @@ function tourSetup(key,def){
   if(key==='counter'){pay(cafe([['tea',1]]));pay(cafe([['ade',2]]));cafe([['mango',1,1],['choco',1]],'지우');dl('f2','1203','이하늘')}
   if(key.startsWith('bar')){const b=+def.role.split('-')[1],m=BARS[b].menus[0];pay(cafe([[m,1]],'민지'));pay(cafe([['mango',1,1],['choco',1,1],['ade',1],['cookie',1]]))}
   if(key==='flower'){pay(pk('f1',2));pay(pk('f2',1));pay(dl('f1','1207','정민준'))}
-  if(key==='d1'){pay(dl('f2','1203','이하늘'));pay(tch('f2','김민수'))}
+  if(key==='d1'){pay(dl('f2','1203','이하늘'));pay(tch('f2','김민수'));pay(tch('f1','이서준'))}
   if(key==='d2'){pay(dl('f2','2311','한서연'));pay(dl('f1','2205','박도윤','',2))}
   save();
 }
