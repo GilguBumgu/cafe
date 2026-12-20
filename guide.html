@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-MBNVa6jKYBSApaJ03aPYyLIS2NVtaEvAqUScrYzXc48='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-RghRVwdM89W9UR6FGNCMYbtC5ectWTAMfuW2KL7E46k='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -279,6 +279,7 @@ footer .cr{font-weight:500}
     <div class="mi"><b>아이스초코</b><span class="p">1,500원</span><small>+ 휘핑+초코시럽 추가 500원</small></div>
     <div class="mi"><b>청포도 에이드</b><span class="p">1,500원</span><small>톡 쏘는 청포도</small></div>
     <div class="mi"><b>버터쿠키</b><span class="p">1,000원</span><small>2개 한 봉지 · 미리 담아 둔 걸 건네요</small></div>
+    <div class="mi"><b>초코칩 쿠키</b><span class="p">1,500원</span><small>2개 한 봉지 · 미리 담아 둔 걸 건네요</small></div>
     <div class="mi fl"><b>장미 한 송이</b><span class="p">1,500원</span><small>가져가기 또는 대신 전해 주기</small></div>
     <div class="mi fl"><b>장미 + 손편지</b><span class="p">2,000원</span><small>편지지·봉투를 계산대에서 받아요</small></div>
   </div>
@@ -309,7 +310,7 @@ footer .cr{font-weight:500}
 </div></section>
 
 <section id="bar" class="role"><div class="wrap">
-  <div class="sh rv"><span class="tag"><span class="dot" style="background:var(--c-bar)"></span>음료</span><h2>들어온 순서대로 만들고, 완료 누르기</h2><p>카페에는 제조 화면이 3개 있어요. <b>아이스티·아망추</b>, <b>아이스초코</b>, <b>청포도 에이드·쿠키</b>. 내가 서는 화면을 보면 돼요. 버터쿠키는 미리 2개씩 봉지에 담아 에이드 자리에 두고, 주문이 오면 봉지를 꺼내 같이 완료를 눌러요.</p></div>
+  <div class="sh rv"><span class="tag"><span class="dot" style="background:var(--c-bar)"></span>음료</span><h2>들어온 순서대로 만들고, 완료 누르기</h2><p>카페에는 제조 화면이 3개 있어요. <b>아이스티·아망추</b>, <b>아이스초코</b>, <b>청포도 에이드·쿠키</b>. 내가 서는 화면을 보면 돼요. 쿠키(버터·초코칩)는 미리 2개씩 봉지에 담아 에이드 자리에 두고, 주문이 오면 봉지를 꺼내 같이 완료를 눌러요.</p></div>
   <figure class="shot rv"><img src="guide/bar.jpg" alt="음료 제조 화면" loading="lazy" width="1475" height="1025"><figcaption>굵은 테두리 = 내가 만들 메뉴가 든 주문 · 노란 표시 = 토핑</figcaption></figure>
   <ol class="steps rv">
     <li><div><b>만드는 중을 봐요</b><span>결제가 끝난 주문이 번호 순서대로 떠요. <b>굵은 테두리</b> 카드에 내 메뉴가 들어 있어요.</span></div></li>
@@ -452,6 +453,7 @@ footer .cr{font-weight:500}
   $('#findForm').addEventListener('submit',function(e){e.preventDefault();var i=$('#nm');i.blur();find(i.value)});
   $('#chips').innerHTML=['counter','bar','flower','smile','d1','d2'].map(function(k){var r=R[k];return '<a href="#'+r.sec+'" data-jump="'+r.sec+'"><span class="dot" style="background:'+r.c+'"></span>'+r.n+'</a>'}).join('');
   document.addEventListener('click',function(e){var a=e.target.closest('[data-jump]');if(!a)return;var s=document.getElementById(a.dataset.jump);if(!s)return;setTimeout(function(){var h=s.querySelector('h2');if(h){h.classList.remove('hl');void h.offsetWidth}},10)});
+  try{if(localStorage.getItem('gaon-wipe-g')!=='20261220'){localStorage.removeItem('gaon-guide-me');localStorage.setItem('gaon-wipe-g','20261220')}}catch(e){}   // 시험 기록 한 번 정리
   try{var me=localStorage.getItem('gaon-guide-me');if(me){$('#nm').value=me;find(me)}}catch(e){}
   var els=document.querySelectorAll('.rv');
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{rootMargin:'0px 0px -8% 0px'});els.forEach(function(e){io.observe(e)})}

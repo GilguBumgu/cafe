@@ -235,9 +235,12 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     }
   });
 
-  await test('버터쿠키 2봉지 → 2,000원 · 에이드·쿠키 화면이 완료 → "주문하신 쿠키 나왔어요" → 수령', async () => {
+  await test('버터쿠키(1,000원)·초코칩 쿠키(1,500원) 표시 · 메뉴 설명 다 보임 · 버터쿠키 2봉지 → 2,000원 · 에이드·쿠키 화면이 완료 → "주문하신 쿠키 나왔어요" → 수령', async () => {
     await click(K2, '[data-act=k-kind][data-kind=cafe]');
     if (!(await text(K2, '[data-k=mcookie] .pr')).includes('1,000원')) throw new Error('쿠키 가격 표시');
+    if (!(await text(K2, '[data-k=mccookie] .pr')).includes('1,500원')) throw new Error('초코칩 쿠키 가격 표시');
+    { const bad = await K2.evaluate(() => [...document.querySelectorAll('.mitem')].filter(m => { const d = m.querySelector('.ds'), r = d.getBoundingClientRect(), mr = m.getBoundingClientRect(); return !d.offsetHeight || r.bottom > mr.bottom + 1 || r.right > mr.right + 1 }).map(m => m.dataset.k));
+      if (bad.length) throw new Error('메뉴 설명이 안 보이거나 잘림: ' + bad.join(',')); }
     await click(K2, '[data-act=k-home]');
     const o = await cafeOrder(K2, 'kiosk-2', ['cookie', 'cookie']);
     if (o.total !== 2000 || o.items[0].menu !== 'cookie' || o.items[0].qty !== 2) throw new Error(`합계 ${o.total} ${JSON.stringify(o.items)}`);
