@@ -229,10 +229,25 @@ const text = (p, sel) => p.locator(sel).first().textContent();
   });
 
   await test('제조 화면 이름이 음료 이름으로 표시', async () => {
-    for (const [r, t] of [['bar-1', '아이스티·아망추 제조'], ['bar-2', '아이스초코 제조'], ['bar-3', '청포도 에이드 제조']]) {
+    for (const [r, t] of [['bar-1', '아이스티·아망추 제조'], ['bar-2', '아이스초코 제조'], ['bar-3', '청포도 에이드·쿠키 제조']]) {
       const h = await text(D[r].page, '.s-top h1');
       if (h.trim() !== t) throw new Error(`${r}: ${h}`);
     }
+  });
+
+  await test('버터쿠키 2봉지 → 2,000원 · 에이드·쿠키 화면이 완료 → "주문하신 쿠키 나왔어요" → 수령', async () => {
+    await click(K2, '[data-act=k-kind][data-kind=cafe]');
+    if (!(await text(K2, '[data-k=mcookie] .pr')).includes('1,000원')) throw new Error('쿠키 가격 표시');
+    await click(K2, '[data-act=k-home]');
+    const o = await cafeOrder(K2, 'kiosk-2', ['cookie', 'cookie']);
+    if (o.total !== 2000 || o.items[0].menu !== 'cookie' || o.items[0].qty !== 2) throw new Error(`합계 ${o.total} ${JSON.stringify(o.items)}`);
+    const p = await pay(o.id);
+    const B3 = D['bar-3'].page;
+    await B3.locator(`[data-act=b-done][data-id="${o.id}"][data-v="1"]`).click({ timeout: 6000 });
+    await B3.waitForFunction(no => document.querySelector('#call.pcall.on .pc-say')?.textContent.includes(no + '번 고객님, 주문하신 쿠키 나왔어요'), p.no, { timeout: 6000 });
+    await callOk(B3);
+    await B3.locator(`[data-act=b-pick][data-id="${o.id}"]`).click({ timeout: 6000 });
+    await until(async () => (await order(o.id)).status === 'done', 6000, '수령');
   });
 
   await test('배달 폰 오프라인 → 전달 완료 → (15초 경고 줄) → 온라인 → 반영', async () => {
