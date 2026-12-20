@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-z2PM1Qe3dor+eYY3trxHTKEv+59PxKSi1Ij3bwixTnI=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-H/mRX9Tl+Oqq23I9B/ZVK9bddYSTfmQdKjULEM/U55w=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -563,7 +563,10 @@ body.demo .s{min-height:calc(100dvh - 44px)}
 .rt-map .r.nm rect.tp,.rt-map .r.wc rect.tp{fill:#f7f7f9}
 .rt-map .r text{font:800 44px "nanum-square-round",sans-serif;fill:#1d1d1f;text-anchor:middle}
 .rt-map .r.nm text{font:700 17px "nanum-square-round",sans-serif;fill:#6e6e73}
-.rt-map .r.wc text{font:700 18px sans-serif;fill:#8e8e93}
+.rt-map .r.wc text{font:800 19px "nanum-square-round",sans-serif;text-anchor:middle}
+.rt-map .r.wc.m rect.tp{fill:#e6f0ff;stroke:#9cc0f0}.rt-map .r.wc.m text,.rt-map .r.wc.m .pic *{fill:#2a6fd6}
+.rt-map .r.wc.w rect.tp{fill:#ffe9ef;stroke:#f2a7bd}.rt-map .r.wc.w text,.rt-map .r.wc.w .pic *{fill:#d6336c}
+.rt-map .exit rect{fill:#ff3b30}.rt-map .exit text{font:800 19px "nanum-square-round",sans-serif;fill:#d70015;text-anchor:middle}
 .rt-map .r.hit rect.tp{fill:#e3eefc;stroke:#0066cc;stroke-width:6}.rt-map .r.hit rect.sd{fill:#7aa6dd}
 .rt-map .r.booth rect.tp{fill:#1d1d1f;stroke:#1d1d1f}.rt-map .r.booth text{fill:#fff;font-size:24px}
 .rt-map .stair rect{fill:#b9b4d6}.rt-map .stair rect.sd{fill:#8e86bb}
@@ -1119,6 +1122,8 @@ const TRACK=(Q.get('track')||'').replace(/[^a-z0-9]/g,'');// 손님 폰의 배�
 // 배달 확인 화면: 손님에게는 방 코드가 아니라 공개용 확인 번호(fid)만 준다. 방 코드를 알면 주문 전체를 볼 수 있기 때문
 const FIND=Q.has('find'),FIND_ID=/^[a-z0-9]{20,40}$/.test(Q.get('find')||'')?Q.get('find'):'';
 const newFid=()=>{const b=new Uint8Array(24);crypto.getRandomValues(b);return Array.from(b,x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')};
+// 손님용 고정 링크: 방이 바뀌어도 같은 주소 (서버의 '지금 방'을 따라감)
+const findFixed=()=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('find','1');if(EMU)u.searchParams.set('emu',Q.get('emu')||'1');return u.toString()};
 const findLink=()=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('find',FB.fid||'1');if(EMU)u.searchParams.set('emu',Q.get('emu')||'1');return u.toString()};
 const trackLink=t=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('track',t);if(EMU)u.searchParams.set('emu',Q.get('emu')||'1');return u.toString()};
 const linkFor=(role)=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('room',ROOM);u.searchParams.set('role',role);keepFlags(u);return u.toString()};
@@ -2108,7 +2113,9 @@ function renderCounter(){
     body=`${DEMO?'<p class="hint" style="margin:0 0 14px"><b>미리보기에서는 기기를 연결하지 않아요.</b> 실제로 쓸 때는 웹 주소로 연 계산대에서 이 링크와 QR이 만들어져요.</p>':''}<p class="hint" style="margin:0 0 14px">각 기기에서 QR을 찍거나 링크를 열면 이 계산대에 연결돼요. 방 코드 <b>${ROOM}</b> · ${FB.on?'기록은 서버에 있어서 계산대 화면을 닫아도 다른 기기는 계속 돌아가요':'계산대 화면을 닫으면 모든 기기 연결이 끊겨요'}.</p>
       <div class="grid2">${ROLES.filter(r=>r.id!=='counter'&&!r.hidden).map(r=>{const dn=FB.on?devN(r.id):0;const on=FB.on?dn>0:Date.now()-(Net.seen[r.id]||0)<15000;const url=linkFor(r.id);return `
         <div class="card dev"><div class="qr">${qrSVG(url)}</div><div><h3>${esc(r.label)}</h3><div class="meta"><span class="dot ${on?'on':''}"></span>${on?(dn>1?'연결됨 · '+dn+'대':'연결됨'+(dn?' · 1대':'')):'연결 안 됨'}</div><div class="url">${esc(url)}</div></div>
-          <button class="btn line sm" data-act="copy" data-url="${esc(url)}">링크 복사</button></div>`}).join('')}</div>`+adminCardHTML();
+          <button class="btn line sm" data-act="copy" data-url="${esc(url)}">링크 복사</button></div>`}).join('')}
+        ${(()=>{const fu=findFixed();return `<div class="card dev find"><div class="qr">${qrSVG(fu)}</div><div><h3>배달 확인 QR (손님용)</h3><div class="meta">링크가 바뀌지 않아요 · 포스터·안내문에 인쇄해도 돼요. 늘 지금 계산대 방의 배달만 보여요</div><div class="url">${esc(fu)}</div></div>
+          <button class="btn line sm" data-act="copy" data-url="${esc(fu)}">링크 복사</button></div>`})()}</div>`+adminCardHTML();
   }
   else if(C.tab==='settings'){
     body=`<div class="grid2">
@@ -2136,7 +2143,7 @@ function renderCounter(){
         <div class="setrow"><span>2학년 교실 층</span><input class="inp" type="number" min="1" data-in="map" data-k="g2" value="${st.map.g2}"></div>
         <div class="setrow"><span>부스가 있는 층</span><input class="inp" type="number" min="1" data-in="map" data-k="booth" value="${st.map.booth}"></div>
         <div class="setrow"><span>부스 자리 (반 위치)</span><select class="inp" data-in="mapsel" data-k="boothRoom" style="max-width:150px">${ROOMS.map(k=>`<option value="${k}" ${st.map.boothRoom===k?'selected':''}>${k}반 자리</option>`).join('')}</select></div>
-        <p class="hint">선생님께 가는 꽃은 위치가 정해지지 않아 경로 계산에서 빼고 따로 보여 줘요.</p>
+        <p class="hint">선생님께 가는 꽃은 <b>1층 교무실</b>을 경로에 넣어 계산해요. 담임 선생님이 교무실에 안 계시면 그 학년 학년실로 가요.</p>
         <p class="hint">반 위치와 계단 4곳은 보내 준 배치도대로 들어가 있어요. 층마다 배치가 같다고 보고 계산해요.</p></div>
       ${backupCard()}
       <div class="card"><div class="sec">축제 시작 전 정리 · 배달 확인 새로 시작</div><p class="hint" style="margin-top:0">연습으로 넣은 주문·번호·메시지와 <b>배달 확인(QR) 기록</b>을 모두 지우고, 배달 확인 QR이 <b>이 방</b>을 보게 새로 시작해요. 가격·회차·교시 설정은 남아요. 부스 열기 직전에 한 번 누르세요.</p>
@@ -2289,7 +2296,7 @@ function renderFlower(){
   const groups=list=>{const m=new Map();list.forEach(o=>{const f=o.flower,k=f.to==='teacher'?'T'+f.name:'S'+f.grade+'-'+f.cls+'-'+(f.sid||'')+f.name;if(!m.has(k))m.set(k,[]);m.get(k).push(o)});return [...m.values()].sort((a,b)=>Math.min(...a.map(o=>o.round))-Math.min(...b.map(o=>o.round))||a[0].no-b[0].no)};
   const prepL=mine.filter(o=>o.status==='prep'),goingL=mine.filter(o=>o.status==='going'),doneL=mine.filter(o=>o.status==='done');
   F.sel.forEach(id=>{if(!prepL.some(o=>o.id===id))F.sel.delete(id)});
-  const place=f=>f.to==='teacher'?'위치 미정 · 담임이면 학년실':`${f.grade}학년 ${f.cls}반`;
+  const place=f=>f.to==='teacher'?'1층 교무실':`${f.grade}학년 ${f.cls}반`;
   const line=o=>{const f=o.flower;return `<div class="gl"><img class="fth" src="${FIMG[f.opt]}" alt=""><b class="gno">${o.no}</b><span>${foptOf(f.opt).name} ${f.qty||1}송이</span>${f.opt==='f2'?'<span class="hl-pen">손편지</span>':''}<span class="gfrom">${f.anon?'보낸 사람 비밀':'보낸 사람 공개 · '+esc(f.from)}</span></div>`};
   const gcard=(g,mode)=>{const f=g[0].flower,ids=g.map(o=>o.id),sel=ids.every(id=>F.sel.has(id)),qty=g.reduce((a,o)=>a+(o.flower.qty||1),0);return `<div class="card ${sel&&mode==='prep'?'sel':''}" data-k="g${mode}${ids[0]}">
       <div class="hd">${mode==='prep'?`<button class="chk ${sel?'on':''}" data-act="f-gsel" data-ids="${ids.join(',')}" aria-label="선택">${sel?'✓':''}</button>`:''}<span class="who">${who(f)}</span><span class="meta">${place(f)}</span></div>
@@ -2332,13 +2339,16 @@ function renderFlower(){
 const PLAN={
   // 학교 배치도 (12/20 손그림 기준 · 1100×860 칸). 복도는 가운데 선, 교실 문은 복도 쪽
   cor:[[130,55,130,800],[130,385,1005,385],[920,60,920,385]],
-  stairs:{S1:{xy:[70,82],at:[130,82],name:'왼쪽 위 계단'},S2:{xy:[70,578],at:[130,578],name:'왼쪽 아래 계단 (4반 쪽)'},S3:{xy:[838,520],at:[838,385],name:'가운데 계단'},S4:{xy:[1002,68],at:[920,68],name:'오른쪽 위 계단 (8반 쪽)'}},
-  ev:[[70,512],[1002,124]],// 오른쪽: 위에서부터 계단 → 엘리베이터 → 진로실(사회교과실) 순서로 안 겹치게
-  wc:[[40,118,58,38,'여'],[40,160,58,38,'남'],[40,604,58,34,'여'],[40,642,58,34,'남'],[775,282,55,62,'남'],[835,282,55,62,'여']],
+  stairs:{S1:{xy:[70,82],at:[130,82],name:'왼쪽 위 계단'},S2:{xy:[70,548],at:[130,548],name:'왼쪽 아래 계단 (4반 쪽)'},S3:{xy:[838,520],at:[838,385],name:'가운데 계단'},S4:{xy:[1002,68],at:[920,68],name:'오른쪽 위 계단 (8반 쪽)'}},
+  ev:[[70,494],[1002,124]],// 오른쪽: 위에서부터 계단 → 엘리베이터 → 진로실(사회교과실) 순서로 안 겹치게
+  wc:[[40,118,58,38,'여'],[40,160,58,38,'남'],[40,606,58,34,'여'],[40,644,58,34,'남'],[775,282,55,62,'남'],[835,282,55,62,'여']],
   south:[[270,428,152,66],[428,428,58,66],[492,428,148,66],[646,428,134,66]],
   shell:[[30,30,240,800],[265,328,790,170],[880,30,175,470],[780,425,115,190]],
   floors:{
-    3:{L:[['6',55,70],['5',130,80],['교무실',215,70],['',290,58],['학년실',428,116],['4',549,70],['3',624,60],['2',689,60],['1',754,68]],R:[['사회교과실',148,56],['8',210,60],['7',274,58],['미술실',420,68]]},
+    3:{L:[['6',55,70],['5',130,80],['공용실',215,70],['',290,58],['학년실',428,116],['4',549,70],['3',624,60],['2',689,60],['1',754,68]],R:[['사회교과실',148,56],['8',210,60],['7',274,58],['미술실',420,68]]},
+    // 1층: 교무실(담임이 아닌 선생님 꽃은 여기로) · 빨간 점 = 출입구
+    1:{L:[['',40,80],['',160,36],['교무실',205,200],['',420,92],['',575,86],['',665,72],['',742,66]],R:[['',150,58],['',214,118],['',402,72]],
+       cor:[[130,140,268,140],[130,545,268,545]],exits:[[268,140],[268,545],[882,100],[806,612]]},
     2:{L:[['공용실',40,70],['6',115,74],['5',194,70],['학년실',269,64],['위클래스',415,110],['4',530,74],['3',609,60],['2',674,64],['1',743,66]],R:[['진로실',148,56],['8',210,60],['7',274,58],['음악실',402,70]]}
   },
   stairCost:260
@@ -2348,8 +2358,8 @@ const ROOMS=['1','2','3','4','5','6','7','8'];
 const floorDef=f=>PLAN.floors[f]||PLAN.generic;
 function floorPts(f){
   const P=[],fd=floorDef(f);
-  fd.L.forEach(([n,y,h])=>{if(/^\d+$/.test(n))P.push(['D'+n,[130,y+h/2]])});
-  fd.R.forEach(([n,y,h])=>{if(/^\d+$/.test(n))P.push(['D'+n,[920,y+h/2]])});
+  fd.L.forEach(([n,y,h])=>{if(n)P.push(['D'+n,[130,y+h/2]])});
+  fd.R.forEach(([n,y,h])=>{if(n)P.push(['D'+n,[920,y+h/2]])});
   for(const[id,st]of Object.entries(PLAN.stairs))P.push(['A'+id,st.at]);
   P.push(['X1',[130,385]],['X2',[920,385]]);
   PLAN.cor.forEach((c,i)=>P.push(['E'+i+'a',[c[0],c[1]]],['E'+i+'b',[c[2],c[3]]]));
@@ -2390,28 +2400,32 @@ function bestOrder(D,n){ // 0=출발, 1..n=들를 곳, 돌아오지 않는 경�
 // 층 지도 한 장 (입체: 건물 바닥판 옆면 + 교실 벽 옆면 + 그림자, 위에서 살짝 비스듬히)
 function floorSVG(fl,gl,maxF,o={}){
   const fd=floorDef(fl),M=S.settings.map,hit=o.hit||new Set(),used=o.used||new Set();
-  const room=(x,y,w,h,n,cls)=>{const num=/^\d+$/.test(n),bo=num&&fl===M.booth&&n===String(M.boothRoom),hi=num&&hit.has(n);
+  const room=(x,y,w,h,n,cls)=>{if(cls==='wc'){const m=n==='남';// 화장실: 사람 그림 + 남/여
+      return `<g class="r wc ${m?'m':'w'}"><rect class="sd" x="${x}" y="${y+10}" width="${w}" height="${h}" rx="8"/><rect class="tp" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><g class="pic"><circle cx="${x+15}" cy="${y+h/2-8}" r="4.5"/>${m?`<rect x="${x+10}" y="${y+h/2-2}" width="10" height="14" rx="3"/>`:`<path d="M${x+15} ${y+h/2-3} l7 15 h-14z"/>`}</g><text x="${x+w-17}" y="${y+h/2+6}">${n}</text></g>`}
+    const num=/^\d+$/.test(n),bo=num&&fl===M.booth&&n===String(M.boothRoom),hi=!!n&&hit.has(n);
     return `<g class="r ${num?'num':'nm'} ${hi?'hit':''} ${bo?'booth':''} ${cls||''}"><rect class="sd" x="${x}" y="${y+10}" width="${w}" height="${h}" rx="8"/><rect class="tp" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>${n?`<text x="${x+w/2}" y="${y+h/2+(num?15:6)}">${bo?'부스':n}</text>`:''}</g>`};
   const plates=(()=>{const n=Math.max(maxF,fl,3),x=650,base=262,st=30;let h='';for(let f=1;f<=n;f++){const y=base-(f-1)*st,on=f===fl;
     h+=`<g class="pl ${on?'on':''}"><path class="sd" d="M${x} ${y} v9 l60 19 l60 -19 v-9 l-60 19z"/><path d="M${x} ${y} l60 -19 l60 19 l-60 19z"/>${on?`<text x="${x+136}" y="${y+10}">◀ ${f}층</text>`:''}</g>`}return h})();
   return `<defs><filter id="rsh${fl}${o.k||''}" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#1d1d1f" flood-opacity=".18"/></filter></defs>
     <g class="flr"><text class="big" x="470" y="250">${fl}층</text>${gl?`<text class="sub" x="470" y="86">${gl}</text>`:''}${plates}</g>
     <g class="slab">${PLAN.shell.map(([x,y,w,h])=>`<rect class="sd" x="${x}" y="${y+22}" width="${w}" height="${h}" rx="14"/>`).join('')}${PLAN.shell.map(([x,y,w,h])=>`<rect class="tp" x="${x}" y="${y}" width="${w}" height="${h}" rx="14"/>`).join('')}</g>
-    <g class="cor">${PLAN.cor.map(([a,b,c,d])=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`).join('')}</g>
+    <g class="cor">${(fd.cor||[]).concat(PLAN.cor).map(([a,b,c,d])=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`).join('')}</g>
     <g class="rms" filter="url(#rsh${fl}${o.k||''})">${fd.L.map(([n,y,h])=>room(160,y,105,h,n)).join('')}${fd.R.map(([n,y,h])=>room(955,y,95,h,n)).join('')}${PLAN.south.map(([x,y,w,h])=>room(x,y,w,h,'')).join('')}${PLAN.wc.map(([x,y,w,h,t])=>room(x,y,w,h,t,'wc')).join('')}</g>
     <g class="stair">${Object.entries(PLAN.stairs).map(([id,v])=>{const [x,y]=v.xy;return `<g class="${used.has(fl+':'+id)?'use':''}"><rect class="sd" x="${x-26}" y="${y-18}" width="52" height="52" rx="10"/><rect x="${x-26}" y="${y-26}" width="52" height="52" rx="10"/><path d="M${x-16} ${y+14}h10v-9h10v-9h10v-9"/></g>`}).join('')}</g>
-    <g class="ev">${PLAN.ev.map(([x,y])=>`<rect x="${x-17}" y="${y-14}" width="34" height="28" rx="7"/><text x="${x}" y="${y+6}">EV</text>`).join('')}</g>`;
+    <g class="ev">${PLAN.ev.map(([x,y])=>`<rect x="${x-17}" y="${y-14}" width="34" height="28" rx="7"/><text x="${x}" y="${y+6}">EV</text>`).join('')}</g>
+    ${fd.exits?`<g class="exit">${fd.exits.map(([x,y])=>`<rect x="${x-9}" y="${y-22}" width="18" height="44" rx="9"/><text x="${x+(x>800&&y>500?-14:14)}" y="${y+(y>500?38:-28)}">출입구</text>`).join('')}</g>`:''}`;
 }
 function routeHTML(list,title){
   const M=S.settings.map,maxF=Math.max(M.g1,M.g2,M.booth,1);
-  const tlist=list.filter(o=>o.flower.to==='teacher');list=list.filter(o=>o.flower.to!=='teacher');
-  const tHTML=tlist.length?`<div class="rt-tch"><b>위치 미정 · 선생님 ${tlist.length}건</b><span>${[...new Set(tlist.map(o=>esc(o.flower.name)+' 선생님'))].join(', ')} · 번호 ${tlist.map(o=>o.no).join(', ')} · 담임 선생님은 각 학년실에 계세요</span></div>`:'';
+  // 선생님 꽃은 1층 교무실로 (담임 선생님이면 학년실에 계실 수도 있어요)
+  const tN=list.filter(o=>o.flower.to==='teacher').length;
+  const tHTML=tN?`<div class="rt-tch"><b>선생님 꽃 ${tN}건 → 1층 교무실</b><span>담임 선생님께 드리는 꽃인데 교무실에 안 계시면 그 학년 학년실로 가요</span></div>`:'';
   if(!list.length)return `<div class="card route"><div class="sec">${title}</div>${tHTML}</div>`;
   const {G,pos}=buildGraph(maxF);
   const stops=new Map();
-  list.forEach(o=>{const f=o.flower,t=false;const key=f.grade+'-'+f.cls;
-    if(!stops.has(key)){const fl=f.grade===1?M.g1:M.g2;
-      stops.set(key,{node:fl+':'+doorOf(fl,f.cls),floor:fl,cls:f.cls,label:`${f.grade}학년 ${f.cls}반`,people:new Set(),qty:0,nos:[],letter:false})}
+  list.forEach(o=>{const f=o.flower,t=f.to==='teacher';const key=t?'T':f.grade+'-'+f.cls;
+    if(!stops.has(key)){const fl=t?1:f.grade===1?M.g1:M.g2;
+      stops.set(key,t?{node:'1:D교무실',floor:1,cls:'교무실',label:'교무실 · 선생님',people:new Set(),qty:0,nos:[],letter:false}:{node:fl+':'+doorOf(fl,f.cls),floor:fl,cls:f.cls,label:`${f.grade}학년 ${f.cls}반`,people:new Set(),qty:0,nos:[],letter:false})}
     const s=stops.get(key);s.people.add(who(f));s.qty+=f.qty||1;s.nos.push(o.no);if(f.opt==='f2')s.letter=true});
   const arr=[...stops.values()],start=M.booth+':'+doorOf(M.booth,M.boothRoom),pts=[start,...arr.map(s=>s.node)];
   const DJ=pts.map(p=>dijkstra(G,p)),D=DJ.map(d=>pts.map(q=>d.dist.get(q)??1e9));
@@ -2431,7 +2445,7 @@ function routeHTML(list,title){
   const maps=floors.map(fl=>{
     const segs=legs.map(L=>{const pp=L.path.filter(p=>+p.split(':')[0]===fl).map(p=>pos[p]);return pp.length>1?`<polyline pathLength="1" points="${pp.map(q=>q.join(',')).join(' ')}"/>`:''}).join('');
     const nums=[];ord.forEach((i,k)=>{if(arr[i-1].floor===fl)nums.push([arr[i-1],k+1])});
-    const gl=fl===M.g1?'1학년':fl===M.g2?'2학년':'';
+    const gl=fl===M.g1?'1학년':fl===M.g2?'2학년':fl===1?'교무실':'';
     return `<figure class="rt-map" data-act="map-zoom" title="눌러서 크게 보기"><figcaption>${fl}층${gl?' · '+gl:''}${fl===M.booth&&!nums.length?' · 부스에서 출발':''}<span class="zm">⤢ 크게</span></figcaption><svg viewBox="0 0 1100 860" role="img" aria-label="${fl}층 배달 경로">
       ${floorSVG(fl,gl,maxF,{hit:new Set(nums.map(([st])=>String(st.cls))),used:usedStairs})}
       <g class="way">${segs}</g>
@@ -2884,7 +2898,7 @@ const TOURS={
 };
 const dSteps=g=>[
   {t:'배달 회차',d:'하루 4번, 쉬는 시간마다 배달 나가요. 파란 칸이 <b>다음 회차</b>예요.',sel:'.rc-row'},
-  {t:'준비 중 꽃',d:'받는 사람별로 묶여 있어요. <b>손편지</b> 표시가 있으면 출발 전에 <b>편지함</b>에서 그 사람 이름이 적힌 봉투를 꺼내 학년별로 모아 챙겨요.'+(g===1?' 선생님께 가는 꽃도 1학년 담당이 맡아요.':''),sel:'.stack .card'},
+  {t:'준비 중 꽃',d:'받는 사람별로 묶여 있어요. <b>손편지</b> 표시가 있으면 출발 전에 <b>편지함</b>에서 그 사람 이름이 적힌 봉투를 꺼내 학년별로 모아 챙겨요.'+(g===1?' 선생님께 가는 꽃도 1학년 담당이 맡아요. 선생님 꽃은 <b>1층 교무실</b>로 가요.':''),sel:'.stack .card'},
   {t:'이번 회차 고르기',d:'<b>N회차 모두 선택</b>을 누르세요.',sel:'[data-act="f-selround"]',done:()=>F.sel.size>0},
   {t:'경로 보기',d:'고르면 몇 층 몇 반 순서로 돌지 경로가 나와요.',sel:'.rt-wrap'},
   {t:'배달 시작',d:'꽃을 들고 나가면서 <b>배달 시작</b>. 보낸 손님의 확인 화면도 "배달 중"으로 바뀌어요.',sel:'[data-act="f-go"]',done:()=>tFl('deliver','going',g)>0},
