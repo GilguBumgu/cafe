@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-8AMceOPtdhVpKR+R3/w/lIb6t4q1c1sxhW1fScd4ZgY=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-Gdc+7z+gV8JiAufUJ/Hq+FYwUzeJXLO1YR5/3rZNtAQ=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -1501,7 +1501,8 @@ function renderTrack(){
 }
 
 /* ═════════ 손님 폰: 내가 보낸 꽃 배달 확인 (?find=방코드 또는 ?find=1) ═════════ */
-const FD={room:'',st:null,loaded:false,to:'student',sg:null,sc:null,sn:'',name:'',key:'',res:undefined,unsub:null,err:''};
+const FD={room:'',st:null,loaded:false,to:'student',// 선생님 꽃은 받지 않아요 (학생만)
+sg:null,sc:null,sn:'',name:'',key:'',res:undefined,unsub:null,err:''};
 async function startFind(){
   document.title='꽃 배달 확인 · 꽃이 가는 카페';
   render();
@@ -1542,7 +1543,6 @@ function renderFind(){
     <div class="fd-top">${clockHTML()}${c?`<div class="fstat"><span>지금까지 들어온 배달 꽃 <b>${c.n}</b>건</span><span>준비 중 <b>${c.p}</b></span><span class="go">배달 중 <b>${c.g}</b></span><span class="ok">배달 완료 <b>${c.d}</b></span></div>`:''}</div>
     <div><p>꽃이 가는 카페 · 배달 확인</p><h1>내가 보낸 꽃,<br>잘 전해졌을까요?</h1><p>받는 사람을 주문할 때와 똑같이 넣어 주세요. 보낸 사람은 화면에 나오지 않아요.</p></div>
     <div class="form">
-      <div class="field"><label>받는 사람</label><div class="toggle"><button class="${!t?'on':''}" data-act="fd-to" data-v="student">학생</button><button class="${t?'on':''}" data-act="fd-to" data-v="teacher">선생님</button></div></div>
       ${t?`<div class="field"><label for="fdname">선생님 성함</label><input class="inp" id="fdname" data-in="fdname" maxlength="6" placeholder="예) 김민수" value="${esc(FD.name)}"></div>`
       :`<div class="field"><label>학년</label><div class="toggle">${(st?st.grades:[1,2]).map(g=>`<button class="${FD.sg===g?'on':''}" data-act="fd-sg" data-v="${g}">${g}학년</button>`).join('')}</div></div>
       <div class="field"><label>반</label><div class="toggle cls">${CLASSES.map(c=>`<button class="${FD.sc===c?'on':''}" data-act="fd-sc" data-v="${c}">${c}반</button>`).join('')}</div></div>
@@ -1727,7 +1727,7 @@ ACT['d-sample']=()=>{
   pay(flower('f1','2311','한서연'));
   pay(flower('f1','2205','박도윤'));
   pay(flower('f2','1602','최유나','',1));
-  pay(teacher('f2','김민수'));pay(teacher('f1','이서준'));
+  pay(flower('f1','1405','김도현'));
   pay(fpick('f1',3));
   cafe([['choco',2,1],['ade',2]]);
   apply({type:'msg',to:'counter',text:'얼음이 부족해요. 한 봉지만 가져다주세요',aid:uid()},'bar-2');
@@ -1852,7 +1852,6 @@ function renderKiosk(){
     app.innerHTML=kFrame('누구에게 보낼까요?',`${fstep('who')}  ·  받는 사람`,`
       <div class="secret"><b>보낸 사람은 끝까지 비밀이에요</b><span>받는 사람에게는 꽃만 전해져요. 익명으로 보내면 보낸 사람 이름은 받지도 저장하지도 않아요.</span></div>
       <div class="form">
-        <div class="field"><label>받는 사람</label><div class="toggle"><button class="${!t?'on':''}" data-act="k-to" data-v="student">학생</button><button class="${t?'on':''}" data-act="k-to" data-v="teacher">선생님</button></div></div>
         ${t?`<div class="field"><label for="tname">선생님 성함</label><input class="inp" id="tname" data-in="tname" maxlength="6" placeholder="예) 김민수" value="${esc(K.tname)}"></div><div id="whoHint"><span class="zone">담당 학생이 선생님을 찾아 직접 전해 드려요</span></div>`
         :`<div class="field"><label>학년</label><div class="toggle">${(st.grades||[1,2]).map(g=>`<button class="${K.sg===g?'on':''}" data-act="k-sg" data-v="${g}">${g}학년</button>`).join('')}</div></div>
         <div class="field"><label>반</label><div class="toggle cls">${CLASSES.map(c=>`<button class="${K.sc===c?'on':''}" data-act="k-sc" data-v="${c}">${c}반</button>`).join('')}</div></div>
@@ -2000,7 +1999,7 @@ ACT['in:rname']=el=>{K.rname=el.value;whoBtn()};
 ACT['in:letter']=el=>{K.letter=el.value;$('#lcnt').textContent=K.letter.length+' / '+LETTER_MAX;$('#letNext').disabled=!K.letter.trim()};
 ACT['in:from']=el=>{K.from=el.value;const c=nameCheck(el.value);$('#fromHint').innerHTML=el.value&&!c.ok?`<span class="hint err">${c.msg}</span>`:'';$('#fromNext').disabled=!fromOk()};
 ACT['in:tname']=el=>{K.tname=el.value;whoBtn()};
-ACT['k-to']=d=>{K.to=d.v;render()};
+ACT['k-to']=()=>{K.to='student';render()};// 선생님 꽃은 받지 않아요
 ACT['in:cname']=el=>{K.cname=el.value;const c=nameCheck(el.value);$('#cnameHint').innerHTML=c.ok?'<span class="hint">한글이나 영어로 6자까지 적을 수 있어요</span>':`<span class="hint err">${c.msg}</span>`;$('#orderBtn').disabled=!c.ok};
 function whoBtn(){$('#whoNext').disabled=!whoOk()}
 ACT['k-order']=()=>{
@@ -2059,7 +2058,7 @@ function dlvInfo(now=nowD(),st=S&&S.settings){
   const R=roundDates(now,st),P=periods(now,st),min=d=>Math.max(0,Math.ceil((d-now)/60000));
   let going=null,next=null,block=null;
   R.forEach((t,i)=>{const end=new Date(+t+DLV_MIN*60000);if(now>=t&&now<end)going={i,t,end,left:min(end)};if(!next&&t>now)next={i,t,left:min(t)};
-    const from=new Date(+t-DLV_PREP*60000);const pi=P.findIndex(p=>p[0]>=t);const until=pi>=0?P[pi][0]:end;// 뒤에 교시가 없으면 배달이 끝날 때까지만
+    const from=new Date(+t-DLV_PREP*60000);const pi=P.findIndex(p=>p[0]>=t&&p[0]-t<3*36e5);/* 같은 날 바로 다음 교시만 (밤에 어제 회차가 오늘 아침까지 막지 않게) */const until=pi>=0?P[pi][0]:end;// 뒤에 교시가 없으면 배달이 끝날 때까지만
     if(now>=from&&now<until&&!block)block={i,until,left:min(until),period:pi>=0?pi+1:null}});
   if(T.on)block=null;// 체험(가이드) 중에는 시간과 상관없이 꽃 주문을 해 볼 수 있게
   return {going,next,block};
@@ -2159,7 +2158,7 @@ function renderCounter(){
         <div class="setrow"><span>2학년 교실 층</span><input class="inp" type="number" min="1" data-in="map" data-k="g2" value="${st.map.g2}"></div>
         <div class="setrow"><span>부스가 있는 층</span><input class="inp" type="number" min="1" data-in="map" data-k="booth" value="${st.map.booth}"></div>
         <div class="setrow"><span>부스 자리 (반 위치)</span><select class="inp" data-in="mapsel" data-k="boothRoom" style="max-width:150px">${ROOMS.map(k=>`<option value="${k}" ${st.map.boothRoom===k?'selected':''}>${k}반 자리</option>`).join('')}</select></div>
-        <p class="hint">선생님께 가는 꽃은 <b>1층 교무실</b>을 경로에 넣어 계산해요. 담임 선생님이 교무실에 안 계시면 그 학년 학년실로 가요.</p>
+
         <p class="hint">반 위치와 계단 4곳은 보내 준 배치도대로 들어가 있어요. 층마다 배치가 같다고 보고 계산해요.</p></div>
       ${backupCard()}
       <div class="card"><div class="sec">축제 시작 전 정리 · 배달 확인 새로 시작</div><p class="hint" style="margin-top:0">연습으로 넣은 주문·번호·메시지와 <b>배달 확인(QR) 기록</b>을 모두 지우고, 배달 확인 QR이 <b>이 방</b>을 보게 새로 시작해요. 가격·회차·교시 설정은 남아요. 부스 열기 직전에 한 번 누르세요.</p>
@@ -2920,7 +2919,7 @@ const TOURS={
 };
 const dSteps=g=>[
   {t:'배달 회차',d:'하루 4번, 쉬는 시간마다 배달 나가요. 파란 칸이 <b>다음 회차</b>예요.',sel:'.rc-row'},
-  {t:'준비 중 꽃',d:'받는 사람별로 묶여 있어요. <b>손편지</b> 표시가 있으면 출발 전에 <b>편지함</b>에서 그 사람 이름이 적힌 봉투를 꺼내 학년별로 모아 챙겨요.'+(g===1?' 선생님께 가는 꽃도 1학년 담당이 맡아요. 선생님 꽃은 <b>1층 교무실</b>로 가요.':''),sel:'.stack .card'},
+  {t:'준비 중 꽃',d:'받는 사람별로 묶여 있어요. <b>손편지</b> 표시가 있으면 출발 전에 <b>편지함</b>에서 그 사람 이름이 적힌 봉투를 꺼내 학년별로 모아 챙겨요.',sel:'.stack .card'},
   {t:'이번 회차 고르기',d:'<b>N회차 모두 선택</b>을 누르세요.',sel:'[data-act="f-selround"]',done:()=>F.sel.size>0},
   {t:'경로 보기',d:'고르면 몇 층 몇 반 순서로 돌지 경로가 나와요.',sel:'.rt-wrap'},
   {t:'배달 시작',d:'꽃을 들고 나가면서 <b>배달 시작</b>. 보낸 손님의 확인 화면도 "배달 중"으로 바뀌어요.',sel:'[data-act="f-go"]',done:()=>tFl('deliver','going',g)>0},
@@ -2942,7 +2941,7 @@ function tourSetup(key,def){
   if(key==='counter'){pay(cafe([['tea',1]]));pay(cafe([['ade',2]]));cafe([['mango',1,1],['choco',1]],'지우');dl('f2','1203','이하늘')}
   if(key.startsWith('bar')){const b=+def.role.split('-')[1],m=BARS[b].menus[0];pay(cafe([[m,1]],'민지'));pay(cafe([['mango',1,1],['choco',1,1],['ade',1],['cookie',1]]))}
   if(key==='flower'){pay(pk('f1',2));pay(pk('f2',1));pay(dl('f1','1207','정민준'))}
-  if(key==='d1'){pay(dl('f2','1203','이하늘'));pay(tch('f2','김민수'));pay(tch('f1','이서준'))}
+  if(key==='d1'){pay(dl('f2','1203','이하늘'));pay(dl('f1','1405','김도현'))}
   if(key==='d2'){pay(dl('f2','2311','한서연'));pay(dl('f1','2205','박도윤','',2))}
   save();
 }
@@ -3035,7 +3034,7 @@ if(!BLOCKED&&ROOM&&ROLES.some(r=>r.id===ROLE)){
   if(!IS_HOST)Net.open=false;
   setInterval(()=>{if((IS_HOST&&ROLE==='counter'&&(C.tab==='pay'||C.tab==='devices'))||ROLE==='admin')render();netBadge()},5000);
 }
-ACT['fd-to']=d=>{FD.to=d.v;render()};
+ACT['fd-to']=()=>{FD.to='student';render()};
 ACT['fd-sg']=d=>{FD.sg=+d.v;render()};
 ACT['fd-sc']=d=>{FD.sc=+d.v;render()};
 ACT['in:fdsn']=el=>{el.value=el.value.replace(/\D/g,'').replace(/^0+/,'');FD.sn=el.value;$('#fdGo').disabled=!fdOk()};
