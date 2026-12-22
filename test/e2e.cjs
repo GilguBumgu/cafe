@@ -197,8 +197,8 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     const p = await pay(o.id);
     if (p.no !== 301 || typeof p.round !== 'number') throw new Error(`번호 ${p.no} 회차 ${p.round}`);
     if ((await H.db(`rooms/${room}/seq/cafe`)) !== cafeSeq0) throw new Error('배달 주문이 번호표 묶음을 씀');
-    // 키오스크: 큰 번호 대신 '안전하게 배달해 드릴게요' + 회차 3개 + 확인 QR
-    await K2.waitForFunction(() => document.body.innerText.includes('안전하게 배달해 드릴게요') && !document.querySelector('.done-no') && document.querySelectorAll('.rounds span').length === 3 && document.querySelector('.rounds span.on') && document.querySelector('.trk .qr svg') && document.body.innerText.includes('궁금하다면'), null, { timeout: 6000 });
+    // 키오스크: 큰 번호 대신 '안전하게 배달해 드릴게요' + 회차 2개 + 확인 QR
+    await K2.waitForFunction(() => document.body.innerText.includes('안전하게 배달해 드릴게요') && !document.querySelector('.done-no') && document.querySelectorAll('.rounds span').length === 2 && document.querySelector('.rounds span.on') && document.querySelector('.trk .qr svg') && document.body.innerText.includes('궁금하다면'), null, { timeout: 6000 });
     fid = await H.db(`rooms/${room}/meta/fid`);
     const act = await H.db('active');
     if (!act || act.fid !== fid || JSON.stringify(act).includes(room)) throw new Error('지금 방 표시 이상 (방 코드가 보이면 안 됨) ' + JSON.stringify(act));
@@ -485,14 +485,14 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await click(d.page, '[data-act=c-khome][data-to=kiosk-1]');
     await click(d.page, '[data-act=d-role][data-r=kiosk-1]');
     await d.page.waitForSelector('[data-act=k-kind][data-kind=cafe]', { timeout: 3000 });
-    // 교시 시간표: 기본값은 학교 시간표, 미리보기는 3교시 한가운데가 50분 뒤 → ?min=46 이면 4분 뒤 → 교대 알림
-    await d.page.goto(H.BASE + '?view=counter&min=46#demo');
+    // 교시 시간표: 기본값은 학교 시간표, 미리보기는 A타임이 15분 뒤 끝남 → ?min=11 이면 4분 뒤 → 교대 알림
+    await d.page.goto(H.BASE + '?view=counter&min=11#demo');
     await d.page.waitForSelector('#demobar button');
     const ban = await d.page.innerText('.shift');
-    if (!/곧 교대해요 · \d분 뒤\(\d\d:\d\d\) 뒤 타임 팀 차례/.test(ban)) throw new Error('교대 알림: ' + ban);
+    if (!/곧 교대해요 · \d분 뒤\(\d\d:\d\d\) A타임이 끝나요/.test(ban)) throw new Error('교대 알림: ' + ban);
     const src = await (await fetch(H.BASE)).text();
-    if (!src.includes("periods:['08:45-09:35','09:45-10:35','10:45-11:35','11:45-12:35']")) throw new Error('기본 교시 시간표가 다름');
-    if (!src.includes("rounds:['10:35','11:35','12:35']")) throw new Error('기본 배달 회차가 다름');
+    if (!src.includes("periods:['08:45-09:35','09:45-10:45','11:00-12:00','12:00-12:25']")) throw new Error('기본 교시 시간표가 다름');
+    if (!src.includes("rounds:['10:45','12:00']")) throw new Error('기본 배달 회차가 다름');
     if (fbReq.length) throw new Error('미리보기에서 Firebase를 불렀음');
     await d.ctx.close();
   });
@@ -500,15 +500,19 @@ const text = (p, sel) => p.locator(sel).first().textContent();
   await test('12/20 수정: 배달 5분 전부터 키오스크 꽃 주문 막기 · 배달 중 노란 테두리 · 전광판 번호 · 쿠키 강조', async () => {
     const d = await H.device(browser, 'demo2', null);
     const p = d.page;
-    // 미리보기: 다음 배달은 15분 뒤, 3교시는 25분 뒤 시작 → 12분 앞당기면 막힘(13분 뒤 다시)
+    // 미리보기: 다음 배달은 15분 뒤, B타임은 30분 뒤 시작 → 12분 앞당기면 막힘(18분 뒤 다시)
     await p.goto(H.BASE + '?view=kiosk-1&min=12#demo');
     await p.waitForSelector('.k-start .f.blk');
     if (await p.locator('[data-act=k-kind][data-kind=flower]').count()) throw new Error('막혔는데 꽃 버튼이 남음');
     const t = await p.innerText('.k-start .f.blk');
-    if (!/지금은 배달 준비 중이라\s*1[23]분 뒤에 다시 주문할 수 있어요!/.test(t) || !/3교시 시작/.test(t)) throw new Error('막힘 안내: ' + t);
+    if (!/지금은 배달 준비 중이라\s*1[78]분 뒤에 다시 주문할 수 있어요!/.test(t) || !/B타임 시작/.test(t)) throw new Error('막힘 안내: ' + t);
     await p.goto(H.BASE + '?view=kiosk-1&min=0#demo');
     await p.waitForSelector('[data-act=k-kind][data-kind=flower]:not([disabled])');
     if (await p.locator('.k-start .f.blk').count()) throw new Error('막힐 때가 아닌데 막힘');
+    // 마지막 배달 5분 전부터는 꽃 주문 마감
+    await p.goto(H.BASE + '?view=kiosk-1&min=87#demo');
+    await p.waitForSelector('.k-start .f.blk');
+    if (!/오늘 꽃 주문은 끝났어요/.test(await p.innerText('.k-start .f.blk'))) throw new Error('마감 안내가 없음');
     // 배달 시간(15~25분 뒤): 노란 테두리 + 문구
     await p.goto(H.BASE + '?view=flower-1&min=17#demo');
     await p.waitForSelector('.dlv-glow');

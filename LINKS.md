@@ -25,7 +25,7 @@
 | 바뀐 것 | 링크 |
 |---|---|
 | 전광판 (유튜브 + 오른쪽 유리 판 번호) | https://flowercafe-gaon.web.app/?view=board#demo |
-| 키오스크 꽃 주문 쉬는 화면 (배달 5분 전~다음 교시) | https://flowercafe-gaon.web.app/?view=kiosk-1&min=12#demo |
+| 키오스크 꽃 주문 쉬는 화면 (배달 5분 전~다음 타임) | https://flowercafe-gaon.web.app/?view=kiosk-1&min=12#demo |
 | 꽃 화면 · 배달 중 노란 테두리 + 개수 | https://flowercafe-gaon.web.app/?view=flower-1&min=17#demo |
 | 꽃 화면 · 평소 (다음 배달까지 n분) | https://flowercafe-gaon.web.app/?view=flower-1#demo |
 | 디저트 분홍 형광펜 (에이드·디저트 제조) | https://flowercafe-gaon.web.app/?view=bar-3#demo |
