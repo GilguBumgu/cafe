@@ -16,7 +16,7 @@
 | 계산대 | https://flowercafe-gaon.web.app/?tour=counter#demo |
 | 음료 · 아이스티·아망추 | https://flowercafe-gaon.web.app/?tour=bar-1#demo |
 | 음료 · 아이스초코 | https://flowercafe-gaon.web.app/?tour=bar-2#demo |
-| 음료 · 청포도 에이드·쿠키 | https://flowercafe-gaon.web.app/?tour=bar-3#demo |
+| 음료 · 청포도 에이드·디저트 | https://flowercafe-gaon.web.app/?tour=bar-3#demo |
 | 꽃 안내 | https://flowercafe-gaon.web.app/?tour=flower#demo |
 | 1학년 배달 | https://flowercafe-gaon.web.app/?tour=d1#demo |
 | 2학년 배달 | https://flowercafe-gaon.web.app/?tour=d2#demo |
@@ -28,7 +28,7 @@
 | 키오스크 꽃 주문 쉬는 화면 (배달 5분 전~다음 교시) | https://flowercafe-gaon.web.app/?view=kiosk-1&min=12#demo |
 | 꽃 화면 · 배달 중 노란 테두리 + 개수 | https://flowercafe-gaon.web.app/?view=flower-1&min=17#demo |
 | 꽃 화면 · 평소 (다음 배달까지 n분) | https://flowercafe-gaon.web.app/?view=flower-1#demo |
-| 쿠키 분홍 형광펜 (에이드·쿠키 제조) | https://flowercafe-gaon.web.app/?view=bar-3#demo |
+| 디저트 분홍 형광펜 (에이드·디저트 제조) | https://flowercafe-gaon.web.app/?view=bar-3#demo |
 | 새 배달 지도 (1학년 배달 체험 → 3단계) | https://flowercafe-gaon.web.app/?tour=d1#demo |
 | 계산대 기기 연결 (몇 대인지) | https://flowercafe-gaon.web.app/?view=counter#demo → 기기 연결 탭 |
 

@@ -197,8 +197,8 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     const p = await pay(o.id);
     if (p.no !== 301 || typeof p.round !== 'number') throw new Error(`번호 ${p.no} 회차 ${p.round}`);
     if ((await H.db(`rooms/${room}/seq/cafe`)) !== cafeSeq0) throw new Error('배달 주문이 번호표 묶음을 씀');
-    // 키오스크: 큰 번호 대신 '안전하게 배달해 드릴게요' + 회차 4개 + 확인 QR
-    await K2.waitForFunction(() => document.body.innerText.includes('안전하게 배달해 드릴게요') && !document.querySelector('.done-no') && document.querySelectorAll('.rounds span').length === 4 && document.querySelector('.rounds span.on') && document.querySelector('.trk .qr svg') && document.body.innerText.includes('궁금하다면'), null, { timeout: 6000 });
+    // 키오스크: 큰 번호 대신 '안전하게 배달해 드릴게요' + 회차 3개 + 확인 QR
+    await K2.waitForFunction(() => document.body.innerText.includes('안전하게 배달해 드릴게요') && !document.querySelector('.done-no') && document.querySelectorAll('.rounds span').length === 3 && document.querySelector('.rounds span.on') && document.querySelector('.trk .qr svg') && document.body.innerText.includes('궁금하다면'), null, { timeout: 6000 });
     fid = await H.db(`rooms/${room}/meta/fid`);
     const act = await H.db('active');
     if (!act || act.fid !== fid || JSON.stringify(act).includes(room)) throw new Error('지금 방 표시 이상 (방 코드가 보이면 안 됨) ' + JSON.stringify(act));
@@ -248,16 +248,17 @@ const text = (p, sel) => p.locator(sel).first().textContent();
   });
 
   await test('제조 화면 이름이 음료 이름으로 표시', async () => {
-    for (const [r, t] of [['bar-1', '아이스티·아망추 제조'], ['bar-2', '아이스초코 제조'], ['bar-3', '청포도 에이드·쿠키 제조']]) {
+    for (const [r, t] of [['bar-1', '아이스티·아망추 제조'], ['bar-2', '아이스초코 제조'], ['bar-3', '청포도 에이드·디저트 제조']]) {
       const h = await text(D[r].page, '.s-top h1');
       if (h.trim() !== t) throw new Error(`${r}: ${h}`);
     }
   });
 
-  await test('버터쿠키(1,000원)·초코칩 쿠키(1,500원) 표시 · 메뉴 설명 다 보임 · 버터쿠키 2봉지 → 2,000원 · 에이드·쿠키 화면이 완료 → "주문하신 쿠키 나왔어요" → 수령', async () => {
+  await test('버터쿠키(1,000원)·초코칩 쿠키(1,500원)·휘낭시에(1,500원) 표시 · 메뉴 설명 다 보임 · 버터쿠키 2봉지 → 2,000원 · 에이드·디저트 화면이 완료 → "주문하신 디저트 나왔어요" → 수령', async () => {
     await click(K2, '[data-act=k-kind][data-kind=cafe]');
     if (!(await text(K2, '[data-k=mcookie] .pr')).includes('1,000원')) throw new Error('쿠키 가격 표시');
     if (!(await text(K2, '[data-k=mccookie] .pr')).includes('1,500원')) throw new Error('초코칩 쿠키 가격 표시');
+    if (!(await text(K2, '[data-k=mfinancier] .pr')).includes('1,500원')) throw new Error('휘낭시에 가격 표시');
     { const bad = await K2.evaluate(() => [...document.querySelectorAll('.mitem')].filter(m => { const d = m.querySelector('.ds'), r = d.getBoundingClientRect(), mr = m.getBoundingClientRect(); return !d.offsetHeight || r.bottom > mr.bottom + 1 || r.right > mr.right + 1 }).map(m => m.dataset.k));
       if (bad.length) throw new Error('메뉴 설명이 안 보이거나 잘림: ' + bad.join(',')); }
     await click(K2, '[data-act=k-home]');
@@ -266,7 +267,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     const p = await pay(o.id);
     const B3 = D['bar-3'].page;
     await B3.locator(`[data-act=b-done][data-id="${o.id}"][data-v="1"]`).click({ timeout: 6000 });
-    await B3.waitForFunction(no => document.querySelector('#call.pcall.on .pc-say')?.textContent.includes(no + '번 고객님, 주문하신 쿠키 나왔어요'), p.no, { timeout: 6000 });
+    await B3.waitForFunction(no => document.querySelector('#call.pcall.on .pc-say')?.textContent.includes(no + '번 고객님, 주문하신 디저트 나왔어요'), p.no, { timeout: 6000 });
     await callOk(B3);
     await B3.locator(`[data-act=b-pick][data-id="${o.id}"]`).click({ timeout: 6000 });
     await until(async () => (await order(o.id)).status === 'done', 6000, '수령');
@@ -484,14 +485,14 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await click(d.page, '[data-act=c-khome][data-to=kiosk-1]');
     await click(d.page, '[data-act=d-role][data-r=kiosk-1]');
     await d.page.waitForSelector('[data-act=k-kind][data-kind=cafe]', { timeout: 3000 });
-    // 교시 시간표: 기본값은 학교 시간표, 미리보기는 2교시가 15분 뒤 끝남 → ?min=11 이면 4분 뒤 → 교대 알림
-    await d.page.goto(H.BASE + '?view=counter&min=11#demo');
+    // 교시 시간표: 기본값은 학교 시간표, 미리보기는 3교시 한가운데가 50분 뒤 → ?min=46 이면 4분 뒤 → 교대 알림
+    await d.page.goto(H.BASE + '?view=counter&min=46#demo');
     await d.page.waitForSelector('#demobar button');
     const ban = await d.page.innerText('.shift');
-    if (!/곧 교대해요 · \d분 뒤\(\d\d:\d\d\) 2교시가 끝나면 3·4교시 팀 차례/.test(ban)) throw new Error('교대 알림: ' + ban);
+    if (!/곧 교대해요 · \d분 뒤\(\d\d:\d\d\) 뒤 타임 팀 차례/.test(ban)) throw new Error('교대 알림: ' + ban);
     const src = await (await fetch(H.BASE)).text();
     if (!src.includes("periods:['08:45-09:35','09:45-10:35','10:45-11:35','11:45-12:35']")) throw new Error('기본 교시 시간표가 다름');
-    if (!src.includes("rounds:['09:35','10:35','11:35','12:35']")) throw new Error('기본 배달 회차가 다름');
+    if (!src.includes("rounds:['10:35','11:35','12:35']")) throw new Error('기본 배달 회차가 다름');
     if (fbReq.length) throw new Error('미리보기에서 Firebase를 불렀음');
     await d.ctx.close();
   });
