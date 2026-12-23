@@ -603,7 +603,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
       await p.evaluate(() => document.querySelector('#demobar [data-r="kiosk-1"]').click()); await p.waitForTimeout(300);
       if (!(await p.locator('.card.pay').count())) throw new Error('체험 중에 다른 버튼이 눌림');
       if (!(await p.evaluate(() => document.querySelector('#tour').classList.contains('nudge')))) throw new Error('막혔다는 표시가 없음');
-      await nx(); await nx(); await tap('.calc-fab'); await nx(); if (await p.evaluate(() => !!document.querySelector('.calc'))) throw new Error('다음 단계에서 계산기가 안 닫힘'); await tap('.card.pay [data-act=c-pay]'); await nx(); await nx(); await tap('.card.pay [data-act=c-pay]'); await nx(); await nx(); await nx(); }, '12 / 12');
+      await nx(); await nx(); await tap('.calc-fab'); await nx(); if (await p.evaluate(() => !!document.querySelector('.calc'))) throw new Error('다음 단계에서 계산기가 안 닫힘'); await tap('.card.pay [data-act=c-pay]'); await nx(); await p.fill('.payer input', '김하늘'); await p.waitForFunction(() => document.querySelector('#tour .tg-n').textContent.startsWith('8')); await tap('.card.pay [data-act=c-pay]'); await nx(); await nx(); await nx(); }, '12 / 12');
     await tour('bar-2', async () => { await nx(); await nx(); await tap('.card.hl [data-act=b-done][data-v="1"]'); await p.waitForSelector('#call.pcall.on', { timeout: 3000 }); await tap('#call [data-call-ok]'); await tap('[data-act=b-pick]'); await nx(); await nx(); await nx(); }, '9 / 9');
     await tour('flower', async () => { await nx(); await tap('[data-act=f-ready]'); await p.waitForSelector('#call.pcall.on', { timeout: 3000 }); await tap('#call [data-call-ok]'); await tap('[data-act=f-pick]'); await p.waitForFunction(() => document.querySelector('#tour .tg-n').textContent.startsWith('5')); await nx(); }, '6 / 6');
     await tour('d1', async () => { await nx(); await nx(); await tap('[data-act=f-selround]'); await nx(); await tap('[data-act=f-go]'); await tap('[data-act=f-done]'); await tap('[data-act=f-done-ok]'); await nx(); }, '8 / 8');
@@ -720,7 +720,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     for (const d of [c, k, p]) await d.ctx.close();
   });
 
-  await test('계좌이체: 고르기 → 계좌번호·금액·안내 → 계산대 표시·확인 → 번호 · 방법 바꾸기 양쪽 반영 · 거절 문구 · 정산 나눠 집계 · 이체 중 3분 넘어도 주문 유지', async () => {
+  await test('계좌이체: 고르기 → 계좌번호·금액·안내 → 입금자명 적어야 확인 → 번호 · 방법 바꾸기 양쪽 반영 · 거절 문구 · 정산 나눠 집계 · 이체 중 3분 넘어도 주문 유지', async () => {
     const r = H.newRoom(), all = async () => Object.values((await H.db(`rooms/${r}/orders`)) || {});
     const c = await H.device(browser, 'tr-counter', H.link(r, 'counter')); await c.page.waitForSelector('text=기기 0대');
     const k = await H.device(browser, 'tr-kiosk', H.link(r, 'kiosk-1')), p = k.page;
@@ -734,7 +734,14 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     // 휴대폰으로 이체하는 동안(5분) 키오스크를 안 눌러도 주문이 남아 있어야 한다
     await p.evaluate(() => { const d = Date.now; window.__now = d; Date.now = () => d() + 300000; }); await sleep(2500); await p.evaluate(() => { Date.now = window.__now; });
     if ((await all())[0].status !== 'pending') throw new Error('이체 중에 주문이 취소됨');
-    await click(c.page, '[data-act=c-pay]'); await p.waitForSelector('.done-no', { timeout: 6000 });
+    // 입금자명을 적기 전에는 결제가 안 눌린다 → 적으면 켜지고, 마우스로 천천히 눌러도 클릭이 사라지지 않는다
+    const cp = c.page; if (!(await cp.isDisabled('[data-act=c-pay]'))) throw new Error('입금자명 없이 결제 버튼이 켜져 있음');
+    await cp.locator('.payer input').pressSequentially('김'); if (!(await cp.isDisabled('[data-act=c-pay]'))) throw new Error('한 글자에 켜짐');
+    await cp.locator('.payer input').pressSequentially('하늘'); await sleep(5500);
+    if ((await cp.inputValue('.payer input')) !== '김하늘') throw new Error('적던 이름이 사라짐');
+    { const b = await cp.locator('[data-act=c-pay]').boundingBox(); await cp.mouse.move(b.x + 20, b.y + 20); await cp.mouse.down(); await sleep(200); await cp.mouse.up(); }
+    await p.waitForSelector('.done-no', { timeout: 6000 });
+    if (JSON.stringify(await H.db(`rooms/${r}`)).includes('김하늘')) throw new Error('입금자명이 서버에 저장됨');
     if ((await all())[0].payWay !== 'transfer') throw new Error('방법 저장 안 됨');
     await p.waitForSelector('.k-start', { timeout: 9000 });
     await put('tea', 'transfer');
@@ -746,10 +753,20 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await p.waitForFunction(() => document.querySelector('.say')?.textContent.includes('입금이 확인되지'), null, { timeout: 6000 });
     await click(c.page, '[data-act=c-tab][data-k=sales]');
     const m = (await c.page.innerText('.paysum')).replace(/\s+/g, ' '); if (!m.includes('현금 1,000원') || !m.includes('계좌이체 1,500원')) throw new Error('정산: ' + m);
+    const py = await c.page.innerText('#payers'); if (!py.includes('김하늘') || !py.includes('1,500원') || !py.includes('합계와 같아요')) throw new Error('입금자 목록: ' + py);
+    // 되돌리면 목록에서도 빠지고, 다시 결제하면 한 번만 들어간다
+    await click(c.page, '[data-act=c-tab][data-k=orders]'); await c.page.locator('tr', { hasText: '1,500원' }).first().locator('[data-act=c-back]').click(); await sleep(500);
+    await click(c.page, '[data-act=c-tab][data-k=sales]'); if (await c.page.locator('#payers').count()) throw new Error('되돌린 입금이 남음');
+    await click(c.page, '[data-act=c-tab][data-k=pay]'); await click(c.page, '[data-act=c-pay]'); await sleep(900); await click(c.page, '[data-act=c-tab][data-k=sales]');
+    if ((await c.page.locator('.pyl li').count()) !== 1) throw new Error('다시 결제한 입금 수');
     if ((await text(c.page, '.big-num')).trim() !== '2,500원') throw new Error('합계');
     await click(c.page, '[data-act=c-closeask]'); await click(c.page, '[data-act=c-close]'); await c.page.waitForSelector('[data-act=c-copy]', { timeout: 6000 });
     await c.page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: v => { window.__copied = v; return Promise.resolve(); } } })); await click(c.page, '[data-act=c-copy]');
     const csv = await c.page.evaluate(() => window.__copied || ''); if (!/현금 합계\t+1000\n계좌이체 합계\t+1500/.test(csv)) throw new Error('정산표: ' + csv.slice(-120));
+    await click(c.page, '[data-act=py-copy]'); if (!(await c.page.evaluate(() => window.__copied)).includes('김하늘\t1500')) throw new Error('입금자 복사');
+    await click(c.page, '[data-act=c-tab][data-k=devices]'); await click(c.page, '[data-act=c-links]'); const ln = await c.page.evaluate(() => window.__copied); for (const x of ['role=counter', 'role=kiosk-1', 'role=bar-3', 'role=flower-1', 'find=1']) if (!ln.includes(x)) throw new Error('전체 링크에 없음: ' + x);
+    await click(c.page, '[data-act=c-tab][data-k=sales]'); await c.page.fill('#wpin', '0000'); await click(c.page, '[data-act=c-wipe]'); await sleep(1500);
+    if (await c.page.evaluate(() => Object.keys(localStorage).some(k => k.startsWith('gaon-payer')))) throw new Error('기록 지우기 뒤 입금자명이 남음');
     for (const d of [c, k]) await d.ctx.close();
   });
 

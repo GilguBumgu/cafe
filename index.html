@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-o+O2y98moDTYRkHF2WOkaH0LpzxTRKSsZv3gK8NcEFY=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-zr8z8e+mOMhmivb2tAXMdAvjK9lOOF/KEMpOhRhusXw=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -94,7 +94,12 @@ body.touring .calc-fab,body.touring .msg-fab{bottom:20px}
 .acct .acno{font-family:var(--font-title);font-weight:700;font-size:clamp(32px,6.2vw,64px);line-height:1.05;letter-spacing:-.01em;white-space:nowrap}
 .acbk{display:flex;align-items:center;gap:16px;text-align:left}.acbk span{font-size:20px;line-height:1.35}.acbk span>b:first-child{display:block;font-size:24px}
 .showit{display:grid;gap:2px;background:#fff8d6;border-radius:18px;padding:14px 24px;width:100%}
-.showit b{font-size:clamp(19px,2.5vw,25px)}.showit span{font-size:16px;color:#6b5400}
+.showit b.in{font-size:inherit}.showit>b{font-size:clamp(19px,2.5vw,25px)}.showit span{font-size:16px;color:#6b5400}
+.pay .acts .btn.ok:disabled{background:#d2d2d7;color:#6e6e73}.pay .acts .btn.ok:disabled em b{color:#6e6e73}
+.setrow .btn{flex:none;white-space:nowrap}
+.payer{display:grid;gap:4px;margin-top:10px}.payer b{font-size:18px}.payer span{font-size:15px;color:#6b5400}
+.payer .inp{max-width:none;text-align:left;background:#fff;font-size:20px;min-height:52px;border-color:#d6a800}
+.pyl{list-style:none;margin:10px 0 0;padding:0}.pyl li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:17px}.pyl li b{flex:1;overflow-wrap:anywhere}
 .payw{display:inline-block;border-radius:9999px;padding:4px 12px;font-size:15px;font-weight:700;white-space:nowrap;background:#e2f3e9;color:#0f6a37}
 .payw.transfer{background:#fee500;color:#1d1d1f}
 .trchk{margin-top:10px;background:#fff8d6;border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.45;word-break:keep-all}
@@ -1732,7 +1737,7 @@ async function fbWipe(){
   try{await D.onDisconnect(fbRef('devices/'+ROLE+'/'+CONN)).cancel();let act=null;try{act=(await D.get(D.ref(FB.db,'active'))).val()}catch(e){}
     await track(D.update(D.ref(FB.db),{...trackNulls(),['rooms/'+ROOM]:null,...(act&&FB.fid&&act.fid===FB.fid?{active:null}:{})}))}
   catch(e){FB.wiping=false;FB.ended=false;render();fbFail(e,'기록을 지우지 못했어요. 연결을 확인해 주세요');return}
-  [KEY,KEY+'-view',BKKEY(),'gaon-last-room'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  pyClear();[KEY,KEY+'-view',BKKEY(),'gaon-last-room'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   FB.ended=true;S=null;try{D.goOffline(FB.db)}catch(e){}
   const w=$('#fbwarn');if(w)w.remove();
   app.innerHTML=`<div class="setup"><div class="box"><h1>기록을 모두 지웠어요</h1><p>방 ${esc(ROOM)}의 주문·메시지 기록과 이 기기의 백업을 지웠어요. 내려받은 정산표와 백업 파일은 그대로 남아 있어요.</p><a class="btn" href="${esc(location.pathname)}">처음 화면으로</a></div></div>`;
@@ -1929,7 +1934,7 @@ function renderKiosk(){
   else if(K.screen==='who'){
     const info=sidInfo(),t=K.to==='teacher';
     app.innerHTML=kFrame('누구에게 보낼까요?',`${fstep('who')}  ·  받는 사람`,`
-      <div class="secret"><b>보낸 사람은 끝까지 비밀이에요</b><span>받는 사람에게는 꽃만 전해져요. 익명으로 보내면 보낸 사람 이름은 받지도 저장하지도 않아요.</span></div>
+      <div class="secret"><b>보낸 사람은 끝까지 비밀이에요</b><span>받는 사람에게는 꽃만 전해져요. 익명으로 보내면 꽃 주문에 보낸 사람 이름이 남지 않아요.</span></div>
       <div class="form">
         ${t?`<div class="field"><label for="tname">선생님 성함</label><input class="inp" id="tname" data-in="tname" maxlength="6" placeholder="예) 김민수" value="${esc(K.tname)}"></div><div id="whoHint"><span class="zone">담당 학생이 선생님을 찾아 직접 전해 드려요</span></div>`
         :`<div class="field"><label>학년</label><div class="toggle">${(st.grades||[1,2]).map(g=>`<button class="${K.sg===g?'on':''}" data-act="k-sg" data-v="${g}">${g}학년</button>`).join('')}</div></div>
@@ -1981,7 +1986,7 @@ function renderKiosk(){
       <div class="opts paysel">
         <button class="opt" data-act="k-place" data-v="cash">${PAYICO.cash}<span class="nm">현금</span><span class="ds">계산대 직원에게 내요</span></button>
         <button class="opt" data-act="k-place" data-v="transfer">${PAYICO.transfer}<span class="nm">계좌이체</span><span class="ds">내 휴대폰으로 보내요</span></button>
-      </div>`,`<button class="btn line" data-act="k-go" data-s="confirm">이전</button><span class="sp"></span>`);
+      </div>${K.kind==='flower'&&K.anon===true?'<p class="hint" style="text-align:center">계좌이체는 계산대에서 입금자명을 확인해요. 꽃 주문에는 남기지 않고, 배달 담당에게도 보이지 않아요.</p>':''}`,`<button class="btn line" data-act="k-go" data-s="confirm">이전</button><span class="sp"></span>`);
   }
   else if(K.screen==='wait'){
     const amt=o?o.total:0,tr=(o&&o.payWay||K.payWay)==='transfer';
@@ -1990,7 +1995,7 @@ function renderKiosk(){
         ${tr?`<div class="say">아래 계좌로 보내 주세요</div>
         <div class="amt">${amt?won(amt):'금액은 직원이 알려 드려요'}</div>
         <div class="acct"><div class="acbk">${KBLOGO}<span><b>${BANK.name}</b>받는 사람 <b>${BANK.owner}</b></span></div><b class="acno">${BANK.no}</b></div>
-        <div class="showit"><b>입금 확인 화면을 직원에게 보여 주세요</b><span>직원이 확인하면 다음 화면으로 넘어가요</span></div>`
+        <div class="showit"><b>입금 확인 화면을 직원에게 보여 주세요</b><span>직원이 <b class="in">입금자명</b>을 물어보면 말해 주세요</span></div>`
         :`<div class="pulse"></div>
         <div class="say">앞에 있는 결제 직원에게<br>현금을 내 주세요</div>
         <div class="amt">${amt?won(amt):'금액은 직원이 알려 드려요'}</div>
@@ -2218,10 +2223,11 @@ function renderCounter(){
         <div class="card pay" data-k="pay${o.id}"><div class="hd"><span class="kind ${o.kind}">${o.kind==='cafe'?'카페':'꽃배달'}</span><span class="meta">${esc(ROLES.find(r=>r.id===o.kiosk)?.label||o.kiosk)} · ${hhmm(new Date(o.createdAt))}</span></div>
           ${o.kind==='cafe'?itemsHTML(o):`<div class="it"><span style="word-break:keep-all">${flowerLine(o)}</span></div>`}
           <div class="hd" style="margin:12px 0 0"><span class="amt">${o.total?won(o.total):'가격 미정'}</span><span class="payw ${wayOf(o)}">${PAYW[wayOf(o)]}</span></div>
-          ${wayOf(o)==='transfer'?`<div class="trchk">손님 휴대폰에서 <b>${o.total?won(o.total):'금액'}</b> · 받는 사람 <b>${BANK.owner}</b> · <b>이체 완료</b>를 확인하세요</div>`:''}
+          ${wayOf(o)==='transfer'?`<div class="trchk">손님 휴대폰에서 <b>${o.total?won(o.total):'금액'}</b> · 받는 사람 <b>${BANK.owner}</b> · <b>이체 완료</b>를 확인하세요
+            <label class="payer"><b>입금자명을 물어보고 적어 주세요</b><span>"입금하신 분 성함이 어떻게 되세요?"</span><input class="inp" data-in="payer" data-id="${o.id}" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="입금자명" value="${esc(pyDraft(o.id))}"></label></div>`:''}
           ${o.kind==='cafe'&&o.cname?`<div class="meta" style="margin-top:6px">부를 이름 · ${esc(o.cname)}</div>`:''}
           ${C.rej===o.id?`<div class="rej"><div class="sec">거절 이유 (손님 화면에 떠요)</div><div class="acts" style="margin-top:4px">${REJ(o).map(w=>`<button class="btn line sm" data-act="c-reject" data-id="${o.id}" data-w="${w}">${w}</button>`).join('')}<button class="btn sm" style="background:var(--ink)" data-act="c-rejx">닫기</button></div></div>`:
-          `<div class="acts"><button class="btn ok" data-act="c-pay" data-id="${o.id}" ${o.status==='paying'?'disabled':''}><span>${payLabel(o)}</span></button><button class="btn line" data-act="c-rej" data-id="${o.id}" ${o.status==='paying'?'disabled':''}>주문 거절</button><button class="waysw" data-act="c-way" data-id="${o.id}" data-v="${wayOf(o)==='transfer'?'cash':'transfer'}" ${o.status==='paying'?'disabled':''}>${wayOf(o)==='transfer'?'현금으로 받았으면 여기를 눌러 바꾸기':'계좌이체로 받았으면 여기를 눌러 바꾸기'}</button></div>`}
+          `<div class="acts"><button class="btn ok" data-act="c-pay" data-id="${o.id}" ${o.status==='paying'||pyNeed(o)?'disabled':''}><span>${payLabel(o)}</span></button><button class="btn line" data-act="c-rej" data-id="${o.id}" ${o.status==='paying'?'disabled':''}>주문 거절</button><button class="waysw" data-act="c-way" data-id="${o.id}" data-v="${wayOf(o)==='transfer'?'cash':'transfer'}" ${o.status==='paying'?'disabled':''}>${wayOf(o)==='transfer'?'현금으로 받았으면 여기를 눌러 바꾸기':'계좌이체로 받았으면 여기를 눌러 바꾸기'}</button></div>`}
         </div>`).join(''):'<div class="empty">결제를 기다리는 주문이 없어요</div>'}</div></div>
     </div>`;
   }
@@ -2229,7 +2235,7 @@ function renderCounter(){
     body=historyHTML(null);
   }
   else if(C.tab==='devices'){
-    body=`${DEMO?'<p class="hint" style="margin:0 0 14px"><b>미리보기에서는 기기를 연결하지 않아요.</b> 실제로 쓸 때는 웹 주소로 연 계산대에서 이 링크와 QR이 만들어져요.</p>':''}<p class="hint" style="margin:0 0 14px">각 기기에서 QR을 찍거나 링크를 열면 이 계산대에 연결돼요. 방 코드 <b>${ROOM}</b> · ${FB.on?'기록은 서버에 있어서 계산대 화면을 닫아도 다른 기기는 계속 돌아가요':'계산대 화면을 닫으면 모든 기기 연결이 끊겨요'}.</p>
+    body=`${DEMO?'<p class="hint" style="margin:0 0 14px"><b>미리보기에서는 기기를 연결하지 않아요.</b> 실제로 쓸 때는 웹 주소로 연 계산대에서 이 링크와 QR이 만들어져요.</p>':''}<p class="hint" style="margin:0 0 14px">각 기기에서 QR을 찍거나 링크를 열면 이 계산대에 연결돼요. 방 코드 <b>${ROOM}</b> · ${FB.on?'기록은 서버에 있어서 계산대 화면을 닫아도 다른 기기는 계속 돌아가요':'계산대 화면을 닫으면 모든 기기 연결이 끊겨요'}. <button class="btn line sm" data-act="c-links">전체 링크 복사</button></p>
       <div class="grid2">${ROLES.filter(r=>r.id!=='counter'&&!r.hidden).map(r=>{const dn=FB.on?devN(r.id):0;const on=FB.on?dn>0:Date.now()-(Net.seen[r.id]||0)<15000;const url=linkFor(r.id);return `
         <div class="card dev"><div class="qr">${qrSVG(url)}</div><div><h3>${esc(r.label)}</h3><div class="meta"><span class="dot ${on?'on':''}"></span>${on?(dn>1?'연결됨 · '+dn+'대':'연결됨'+(dn?' · 1대':'')):'연결 안 됨'}</div><div class="url">${esc(url)}</div></div>
           <button class="btn line sm" data-act="copy" data-url="${esc(url)}">링크 복사</button></div>`}).join('')}
@@ -2279,7 +2285,7 @@ function renderCounter(){
       ${closed?`<p class="hint">${hhmm(new Date(st.closedAt))}에 마감했어요.</p>`:''}</div>
       <div class="scroll"><table class="tbl"><thead><tr><th>구분</th><th>메뉴</th><th>수량</th><th>단가</th><th>금액</th></tr></thead><tbody>
       ${t.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]?r[3].toLocaleString('ko-KR')+'원':'미정'}</td><td>${r[4]?r[4].toLocaleString('ko-KR')+'원':'-'}</td></tr>`).join('')}
-      <tr><td colspan="4"><b>남은 꽃</b></td><td>${flowerLeft()}송이</td></tr></tbody></table></div>
+      <tr><td colspan="4"><b>남은 꽃</b></td><td>${flowerLeft()}송이</td></tr></tbody></table></div>${payersHTML(t.xfer)}
       ${closed?`<div class="card" style="margin-top:18px;max-width:560px"><div class="sec">기록 지우기</div><p class="hint" style="margin-top:0">정산표를 받은 뒤에 눌러 주세요. ${FB.on?'서버에 남은':'이 기기에 남은'} 주문·메시지 기록을 통째로 지워요. 받는 사람 학번·이름도 함께 지워지고, 되돌릴 수 없어요.</p>
         <div class="setrow"><input class="inp" id="wpin" type="password" inputmode="numeric" placeholder="비밀번호" style="max-width:none;text-align:left"><button class="btn sm" style="background:#c9341c" data-act="c-wipe">기록 지우기</button></div></div>`:''}`;
   }
@@ -2333,7 +2339,28 @@ ACT['c-copy']=()=>{navigator.clipboard?.writeText(salesText('\t')).then(()=>toas
 function qrSVG(text){if(typeof qrcode==='undefined')return '<span class="meta">QR 준비 중</span>';try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:3,margin:0,scalable:true})}catch(e){return '<span class="meta">QR 없음</span>'}}
 ACT['c-tab']=d=>{C.tab=d.k;render()};
 ACT['c-filter']=d=>{C.filter=d.k;render()};
-ACT['c-pay']=d=>{CALC.total=0;CALC.recv=0;const done=()=>{const o=S.orders.find(x=>x.id===d.id);const f2=o&&o.kind==='flower'&&o.flower.opt==='f2';if(o&&o.no&&isDeliver(o)){toast(f2?'편지지와 봉투를 건네 주세요 · 다 쓰면 꽃 판매 구역 편지함에 넣어 달라고 말해요':'배달을 접수했어요 · 번호표는 건네지 않아요');return}if(o&&o.no){C.handed={no:o.no,kind:o.kind,letter:f2,at:Date.now()};clearTimeout(C.ht);C.ht=setTimeout(()=>{C.handed=null;render()},9000);render()}};
+// 입금자명: 계좌이체는 이름을 적어야 결제할 수 있다. 익명 꽃을 지키려고 이름은 주문·서버에 넣지 않고
+// 이 계산대 기기에만 이름·금액만 가나다순으로 둔다 (어느 주문인지는 저장하지 않음. 되돌리기용 짝은 화면이 켜져 있는 동안만 기억)
+const PYR={d:{},ids:{},demo:[]};
+const PYKEY=()=>'gaon-payer-'+ROOM;
+const pyOk=s=>(String(s||'').match(/[가-힣A-Za-z]/g)||[]).length>=2;
+function pyDraft(id){return PYR.d[id]??(T.on&&T.key==='kiosk'?'체험 손님':'')}
+function pyNeed(o){return wayOf(o)==='transfer'&&!pyOk(pyDraft(o.id))}
+function pyList(){return DEMO?PYR.demo:asArr(store.get(PYKEY())).filter(e=>isObj(e)&&typeof e.n==='string').map(e=>({k:String(e.k),n:e.n.slice(0,12),a:+e.a||0}))}
+function pySave(l){l.sort((a,b)=>a.n.localeCompare(b.n,'ko')||a.a-b.a);if(DEMO)PYR.demo=l;else store.set(PYKEY(),l)}
+function pyDrop(id){const k=PYR.ids[id];if(!k)return false;delete PYR.ids[id];pySave(pyList().filter(e=>e.k!==k));return true}
+function pyAdd(id,n,a){pyDrop(id);const k=uid();PYR.ids[id]=k;pySave(pyList().concat({k,n:n.trim().slice(0,12),a}))}
+function pyClear(){PYR.d={};PYR.ids={};PYR.demo=[];try{localStorage.removeItem(PYKEY())}catch(e){}}
+function payersHTML(xfer){const l=pyList(),sum=l.reduce((a,e)=>a+e.a,0);if(!l.length&&!xfer)return '';
+  return `<div class="card" style="margin-top:18px;max-width:560px" id="payers"><div class="hd"><div class="sec">입금자 목록 ${l.length}건 · ${sum.toLocaleString('ko-KR')}원</div>${l.length?'<button class="btn line sm" data-act="py-copy">목록 복사</button>':''}</div>
+    <p class="hint" style="margin-top:0">${sum===xfer?'계좌이체 합계와 같아요.':`<b style="color:#c9341c">계좌이체 합계와 ${Math.abs(sum-xfer).toLocaleString('ko-KR')}원 달라요.</b> 계산대를 두 대 썼거나 되돌린 결제가 있는지 보세요.`} 통장 입금 내역과 이름·금액을 맞춰 보세요. 이 목록은 이 기기에만 있고, 기록 지우기를 누르면 같이 지워져요.</p>
+    <ul class="pyl">${l.map(e=>`<li><b>${esc(e.n)}</b><span>${e.a.toLocaleString('ko-KR')}원</span><button class="btn line sm" data-act="py-del" data-k="${esc(e.k)}">지우기</button></li>`).join('')}</ul></div>`}
+ACT['in:payer']=el=>{PYR.d[el.dataset.id]=el.value;const b=el.closest('.card').querySelector('[data-act="c-pay"]'),o=S.orders.find(x=>x.id===el.dataset.id);if(b&&o)b.disabled=o.status==='paying'||pyNeed(o)};
+ACT['py-del']=d=>{pySave(pyList().filter(e=>e.k!==d.k));render()};
+ACT['py-copy']=()=>{navigator.clipboard?.writeText(['입금자명\t금액',...pyList().map(e=>e.n+'\t'+e.a)].join('\n')).then(()=>toast('입금자 목록을 복사했어요'),()=>toast('복사가 안 돼요'))};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.dataset&&e.target.dataset.in==='payer'){e.preventDefault();const b=e.target.closest('.card').querySelector('[data-act="c-pay"]');if(b&&!b.disabled)b.click()}});
+ACT['c-pay']=d=>{const po=S.orders.find(x=>x.id===d.id);if(!po)return;if(pyNeed(po))return toast('입금자명을 먼저 적어 주세요');const pn=pyDraft(d.id);
+  CALC.total=0;CALC.recv=0;const done=()=>{const o=S.orders.find(x=>x.id===d.id);if(wayOf(po)==='transfer')pyAdd(d.id,pn,po.total||0);const f2=o&&o.kind==='flower'&&o.flower.opt==='f2';if(o&&o.no&&isDeliver(o)){toast(f2?'편지지와 봉투를 건네 주세요 · 다 쓰면 꽃 판매 구역 편지함에 넣어 달라고 말해요':'배달을 접수했어요 · 번호표는 건네지 않아요');return}if(o&&o.no){C.handed={no:o.no,kind:o.kind,letter:f2,at:Date.now()};clearTimeout(C.ht);C.ht=setTimeout(()=>{C.handed=null;render()},9000);render()}};
   const p=send({type:'pay',id:d.id});if(p&&p.then)p.then(r=>{if(r)done()});else done()};
 // 결제 버튼: 윗줄 '현금 받음'·'계좌이체 확인함', 아랫줄 '할 일'을 크게 두 줄로
 function payLabel(o){const f2=o.kind==='flower'&&o.flower.opt==='f2';const two=(a,b)=>`<strong>${wayOf(o)==='transfer'?'계좌이체 확인함':'현금 받음'}</strong><em>${a}</em>${b?`<i>${b}</i>`:''}`;
@@ -2347,12 +2374,13 @@ function nextTicketHTML(){
     <div class="nk"><small>다음 번호표 (음료·꽃 같이 써요)</small><b data-pop="nkc=${S.seq.cafe+1}">${S.seq.cafe+1}</b></div>
   </div>`;
 }
+ACT['c-links']=()=>{const t=['꽃이 가는 카페 직원 링크 (방 '+ROOM+') · 단체방에 올리지 마세요',...ROLES.filter(r=>!r.hidden).map(r=>r.label+'\n'+linkFor(r.id)),'배달 확인 (손님용)\n'+findFixed()].join('\n\n');navigator.clipboard?.writeText(t).then(()=>toast('전체 링크를 복사했어요 · 단체방에는 올리지 마세요'),()=>toast('복사가 안 돼요'))};
 ACT['c-cancel']=d=>send({type:'cancel',id:d.id});
 ACT['c-way']=d=>send({type:'payWay',id:d.id,way:d.v});
 ACT['c-rej']=d=>{C.rej=d.id;render()};
 ACT['c-rejx']=()=>{C.rej=null;render()};
 ACT['c-reject']=d=>{C.rej=null;send({type:'reject',id:d.id,why:d.w});toast('주문을 거절했어요')};
-ACT['c-back']=d=>send({type:'back',id:d.id});
+ACT['c-back']=d=>{const o=S.orders.find(x=>x.id===d.id);if(o&&NEXT_BACK[o.kind][o.status]==='pending'&&wayOf(o)==='transfer'&&!pyDrop(o.id))toast('정산의 입금자 목록에서 이 입금을 직접 지워 주세요');send({type:'back',id:d.id})};
 ACT['c-sold']=d=>{const so={...S.settings.soldout,[d.id]:!S.settings.soldout[d.id]};send({type:'settings',patch:{soldout:so}})};
 ACT['in:price']=el=>{const p={...S.settings.prices,[el.dataset.id]:Math.max(0,+el.value||0)};send({type:'settings',patch:{prices:p}})};
 ACT['in:stock']=el=>send({type:'settings',patch:{flowerStock:Math.max(0,+el.value||0)}});
@@ -2361,8 +2389,8 @@ ACT['in:yt']=el=>{const v=el.value.trim();if(v&&!ytEmbed(v))return;send({type:'s
 ACT['in:map']=el=>send({type:'settings',patch:{map:{...S.settings.map,[el.dataset.k]:Math.max(1,+el.value||1)}}});
 ACT['in:mapsel']=el=>send({type:'settings',patch:{map:{...S.settings.map,[el.dataset.k]:el.value}}});
 ACT['in:round']=el=>{const r=S.settings.rounds.slice();r[+el.dataset.i]=el.value;send({type:'settings',patch:{rounds:r}})};
-ACT['c-reset']=()=>{if($('#pin').value!==S.settings.pin)return toast('비밀번호가 달라요');send({type:'reset'});toast('주문을 모두 지웠어요 · 배달 확인을 새로 시작했어요')};
-ACT['c-wipe']=()=>{const el=$('#wpin');if(!el||el.value!==S.settings.pin)return toast('비밀번호가 달라요');if(!S.settings.closed)return;el.blur();send({type:'wipe'});if(!FB.on)toast('기록을 모두 지웠어요')};
+ACT['c-reset']=()=>{if($('#pin').value!==S.settings.pin)return toast('비밀번호가 달라요');pyClear();send({type:'reset'});toast('주문을 모두 지웠어요 · 배달 확인을 새로 시작했어요')};
+ACT['c-wipe']=()=>{const el=$('#wpin');if(!el||el.value!==S.settings.pin)return toast('비밀번호가 달라요');if(!S.settings.closed)return;el.blur();if(!FB.on)pyClear();send({type:'wipe'});if(!FB.on)toast('기록을 모두 지웠어요')};
 ACT['copy']=d=>{navigator.clipboard?.writeText(d.url).then(()=>toast('링크를 복사했어요'),()=>toast('복사가 안 돼요. 링크를 길게 눌러 복사하세요'))};
 ACT['c-pk']=d=>{C.printKind=d.k;if(d.k==='cafe'){C.printFrom=1;C.printTo=48}else{C.printFrom=101;C.printTo=170}render()};
 ACT['in:pf']=el=>C.printFrom=Math.max(1,+el.value||1);
@@ -2956,7 +2984,11 @@ function renderBoard(){
     <section class="bg-sec rd"><h2>준비 완료</h2><div class="bg-nums">${ready.map(n=>`<b class="rdy ${was.has(String(n))||!was.size&&!side.dataset.once?'':'new'}">${n}</b>`).join('')}${done.map(n=>`<b class="got">${n}</b>`).join('')}${ready.length||done.length?'':'<i>없어요</i>'}</div></section>`;
   side.dataset.once='1';
 }
-document.addEventListener('focusout',()=>setTimeout(()=>{if(dirty&&!(document.activeElement&&app.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render()},0));
+let PDOWN=false;// 이름을 적고 바로 버튼을 누를 때, 누르는 도중에 화면이 다시 그려져 클릭이 사라지지 않게
+const drawDirty=()=>{if(!PDOWN&&dirty&&!(document.activeElement&&app.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render()};
+document.addEventListener('focusout',()=>setTimeout(drawDirty,0));
+document.addEventListener('pointerdown',()=>{PDOWN=true},{capture:true,passive:true});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{PDOWN=false;setTimeout(drawDirty,60)},{capture:true,passive:true}));
 document.addEventListener('change',e=>{if(e.target.tagName==='SELECT')setTimeout(()=>{e.target.blur()},0)});
 
 /* ═════════ 가이드 체험 (?tour=역할#demo) ═════════
@@ -2999,12 +3031,12 @@ const TOURS={
     {t:'계산기 써 보기',d:'손님이 낸 돈 버튼(예: <b>5,000원</b>)을 눌러 보세요. 거스름돈이 바로 나와요. 다음 단계로 가면 계산기는 저절로 닫혀요.',sel:'.calc',done:()=>CALC.recv>0&&(T.calcAt=T.calcAt||Date.now())&&Date.now()-T.calcAt>2500},
     {t:'현금 받음',d:'돈을 받았으면 <b>현금 받음</b>을 눌러요. 버튼에 적힌 번호의 번호표를 손님에게 건네요.',sel:'.card.pay [data-act="c-pay"]',done:()=>tPend()<2},
     {t:'번호표 확인',d:'<b>지금 건넬 번호표</b>와 <b>다음 번호표</b>가 커다랗게 보여요. 손에 든 번호표 맨 위 숫자와 같은지 확인해요. 음료와 꽃(직접 가져가기)이 번호를 같이 써요.',sel:'.nextk'},
-    {t:'계좌이체 손님',d:'손님 휴대폰의 <b>입금 확인 화면</b>에서 <b>금액 · 받는 사람 · 이체 완료</b>를 꼭 확인해요. 보내기 전 화면이나 예약 이체는 안 돼요.',sel:'.trchk'},
-    {t:'편지 꽃 결제',d:'확인했으면 <b>계좌이체 확인함</b>을 눌러요. 그 뒤는 현금과 똑같아요. 장미 + 손편지 <b>배달</b> 주문은 번호표가 없어요. 대신 <b>편지지·봉투</b>를 건네고 "편지 쓰는 곳에서 쓰고, 봉투에 받는 사람 이름을 적어 꽃 쪽 편지함에 넣어 주세요"라고 말해요. 눌러 보세요.',sel:'.card.pay [data-act="c-pay"]',done:()=>tPend()===0},
+    {t:'계좌이체 손님',d:'손님 휴대폰의 <b>입금 확인 화면</b>에서 <b>금액 · 받는 사람 · 이체 완료</b>를 꼭 확인해요. 보내기 전 화면이나 예약 이체는 안 돼요. 그다음 <b>입금자명</b>을 물어보고 노란 칸에 적어요. 아무 이름이나 적어 보세요.',sel:'.trchk',done:()=>{const o=S.orders.find(x=>x.status==='pending'&&wayOf(x)==='transfer');if(!o)return true;if(pyNeed(o)){T.pyAt=0;return false}T.pyAt=T.pyAt||Date.now();return Date.now()-T.pyAt>2000}},
+    {t:'편지 꽃 결제',d:'입금자명을 적으면 <b>계좌이체 확인함</b> 버튼이 켜져요. 그 뒤는 현금과 똑같아요. 장미 + 손편지 <b>배달</b> 주문은 번호표가 없어요. 대신 <b>편지지·봉투</b>를 건네고 "편지 쓰는 곳에서 쓰고, 봉투에 받는 사람 이름을 적어 꽃 쪽 편지함에 넣어 주세요"라고 말해요. 눌러 보세요.',sel:'.card.pay [data-act="c-pay"]',done:()=>tPend()===0},
     {t:'키오스크 실시간',d:'손님이 키오스크 어디쯤인지 보여요. 키오스크가 멈춘 것 같으면 여기서 처음 화면으로 돌려요.',sel:'.live'},
     {t:'메시지',d:'제조·꽃 자리와 짧은 메시지를 주고받아요. 숫자가 뜨면 눌러서 확인해요. 열어 봐도 <b>다음</b>을 누르면 저절로 닫혀요.',sel:'.msg-fab'},
     {t:'위쪽 탭',d:'축제 날엔 <b>결제</b> 탭만 쓰면 돼요. 전체 주문(찾기·취소), 기기 연결(QR), 설정(가격·품절), 정산(매출), 번호표(인쇄)는 필요할 때만.',sel:'.tabs'},
-    {t:'끝! 계산이 할 일',d:'① 현금은 돈을 받고, 계좌이체는 입금 확인 화면 보기 ② 결제 버튼 → 번호표 건네기 ③ 편지 꽃은 편지지·봉투 ④ 메시지 확인',end:1}]},
+    {t:'끝! 계산이 할 일',d:'① 현금은 돈을 받고, 계좌이체는 입금 확인 화면을 보고 입금자명 적기 ② 결제 버튼 → 번호표 건네기 ③ 편지 꽃은 편지지·봉투 ④ 메시지 확인',end:1}]},
   bar:{role:'bar-1',name:'음료',steps:[
     {t:'만드는 중',d:'결제된 주문이 번호 순서대로 떠요. <b>굵은 테두리</b> 카드에 내가 만들 메뉴가 들어 있어요.',sel:'.card.hl'},
     {t:'토핑 확인',d:'메뉴 옆 <b>노란 표시</b>(+ 망고 추가, + 휘핑+초코시럽 추가)가 있으면 꼭 넣어요.',sel:'.card.hl'},
