@@ -688,6 +688,30 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await ctxD.ctx.close();
   });
 
+  await test('12/23 수정: 결제 도중 꺼져 잠긴 주문 자동 풀림 · 되돌린 주문은 매출에서 빠지고 같은 번호로 재결제 · 쿠키 봉지 표시 · 연습 방이 열려도 배달 확인 QR 되찾기', async () => {
+    const r = H.newRoom(), get = p => H.db(`rooms/${r}/${p}`);
+    const c = await H.device(browser, 'fix-counter', H.link(r, 'counter')); await c.page.waitForSelector('text=기기 0대');
+    const put = (id, o) => fetch(`http://127.0.0.1:9000/rooms/${r}/orders/${id}.json?ns=demo-gaon-kiosk-default-rtdb`, { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: JSON.stringify({ id, createdAt: Date.now(), kiosk: 'kiosk-1', ...o }) });
+    await put('stuck1', { kind: 'cafe', status: 'paying', payBy: 'counter', total: 1000, items: [{ menu: 'tea', qty: 1 }] });
+    await until(async () => (await get('orders/stuck1/status')) === 'pending', 12000, '잠금 풀림');
+    const payIt = async () => { await c.page.locator('[data-act=c-pay][data-id=stuck1]').click({ timeout: 6000 }); await until(async () => (await get('orders/stuck1/status')) === 'making', 6000, '결제'); return get('orders/stuck1/no'); };
+    if ((await payIt()) !== 1) throw new Error('첫 번호');
+    await click(c.page, '[data-act=c-tab][data-k=orders]'); await click(c.page, '[data-act=c-back][data-id=stuck1]');
+    await until(async () => (await get('orders/stuck1/status')) === 'pending', 6000, '되돌리기');
+    await click(c.page, '[data-act=c-tab][data-k=sales]');
+    if ((await text(c.page, '.big-num')).trim() !== '0원') throw new Error('되돌린 주문이 매출에 남음');
+    await click(c.page, '[data-act=c-tab][data-k=pay]');
+    if ((await payIt()) !== 1 || (await get('seq/cafe')) !== 1) throw new Error('재결제 번호가 바뀜');
+    const k = await H.device(browser, 'fix-kiosk', H.link(r, 'kiosk-1'));
+    await click(k.page, '[data-act=k-kind][data-kind=cafe]'); await click(k.page, '[data-act=k-add][data-id=cookie]'); await click(k.page, '[data-act=k-go][data-s=confirm]');
+    if (!(await text(k.page, '.sum')).includes('1봉지')) throw new Error('쿠키 단위');
+    await put('dlv1', { kind: 'flower', status: 'prep', no: 301, paidAt: Date.now(), round: 0, total: 1500, flower: { opt: 'f1', qty: 1, way: 'deliver', to: 'student', name: '김하늘', grade: 1, cls: 2, anon: true } });
+    const p = await H.device(browser, 'fix-practice', H.link(H.newRoom(), 'counter')); await p.page.waitForSelector('text=기기 0대');
+    const fid = await get('meta/fid');
+    await until(async () => (await H.db('active/fid')) === fid, 20000, 'QR 되찾기');
+    for (const d of [c, k, p]) await d.ctx.close();
+  });
+
   results.push(['콘솔 오류 없음 (모든 기기)', H.errors.length ? '실패' : '통과', H.errors.length ? H.errors.slice(0, 5).join(' | ') : '0건']);
   await browser.close();
   const w = Math.max(...results.map(r => r[0].length));

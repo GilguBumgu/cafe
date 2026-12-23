@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-D1Rayhf9H1pSPPAV1DNH/wZT27ghHfZ1R2h7kMolSes=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-XVroTLMnWGBOlLG6v9EKAS7DC7KoA3BA2MJmgFOcuGg=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -1119,6 +1119,7 @@ function totalOf(lines,prices){let sum=0,unknown=false;for(const l of lines){con
 // 번호 묶음: 음료와 직접 가져가는 꽃은 1번부터 이어서 (번호표 한 묶음), 배달 꽃 301~ (번호표 없음 · 직원용)
 const SEQ_BASE={cafe:0,flower:100,deliver:300};
 const seqKey=o=>o.kind==='flower'&&o.flower&&o.flower.way!=='pickup'?'deliver':'cafe';
+const isPaid=o=>!!(o&&o.no)&&!['pending','paying','cancel'].includes(o.status);// 번호가 있어도 결제 대기로 되돌린 주문은 매출에서 뺀다
 const isDeliver=o=>!!o&&seqKey(o)==='deliver';
 function orderLabel(o){return o.no?o.no+'번':'(번호 전)'}
 function roundIndexFor(rounds,now=nowD()){const t=hhmm(now);const i=rounds.findIndex(r=>r>=t);return i<0?rounds.length-1:i}
@@ -1207,8 +1208,8 @@ function apply(a,from){
     case 'pay':{
       const o=find(a.id);if(!o||o.status!=='pending')return;
       const sk=seqKey(o);
-      if(!swap(a.id,x=>reduceOrder(x,a,{...ctx,no:SEQ_BASE[sk]+(S.seq[sk]||0)+1})))return;
-      S.seq[sk]=(S.seq[sk]||0)+1;
+      if(!swap(a.id,x=>reduceOrder(x,a,{...ctx,no:o.no||SEQ_BASE[sk]+(S.seq[sk]||0)+1})))return;
+      if(!o.no)S.seq[sk]=(S.seq[sk]||0)+1;
       break}
     case 'deliverStart':{let ch=0;for(const id of a.ids)if(swap(id,o=>reduceOrder(o,{type:'deliverStart',id},ctx)))ch++;if(!ch)return;break}
     case 'settings':{Object.assign(S.settings,a.patch);break}
@@ -1612,16 +1613,56 @@ async function fbCancel(a){
   }catch(e){fbFail(e,'처리하지 못했어요. 다시 눌러 주세요')}
 }
 // 결제: paying 으로 잡기 → seq 트랜잭션으로 번호 받기 → 확정
+// 축제 기기(키오스크·계산대·제조·꽃·전광판) 화면이 저절로 꺼지지 않게. 안 되는 기기는 조용히 넘어간다
+let WL=null,wlBusy=false;
+async function keepAwake(){
+  if(!FB.on||WL||wlBusy||document.visibilityState!=='visible'||!navigator.wakeLock)return;
+  wlBusy=true;try{WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}catch(e){}finally{wlBusy=false}
+}
+document.addEventListener('visibilitychange',keepAwake);document.addEventListener('pointerdown',keepAwake,{passive:true});setTimeout(keepAwake,1500);
+// 배달 확인 QR은 '지금 방' 하나를 가리킨다. 누가 연습으로 새 방을 열면 그쪽으로 바뀌므로,
+// 아직 안 끝난 배달 꽃이 있는 계산대가 15초마다 확인해서 자기 방으로 되돌린다
+let actBusy=false;
+async function holdActive(){
+  if(!IS_HOST||!FB.on||!FB.api||!FB.fid||!S||S.settings.closed||FB.ended||FB.wiping||!Net.open||actBusy)return;
+  const t=Date.now()-6*36e5;
+  if(!Object.values(FB.orders).some(o=>isDeliver(o)&&['prep','going'].includes(o.status)&&(o.paidAt||0)>t))return;
+  actBusy=true;
+  try{const D=FB.api,r=D.ref(FB.db,'active'),v=(await D.get(r)).val();
+    if((!v||v.fid!==FB.fid)&&!FB.ended&&!FB.wiping)await D.set(r,{fid:FB.fid,at:D.serverTimestamp()})}
+  catch(e){console.warn('[active]',e&&e.message||e)}finally{actBusy=false}
+}
+setInterval(holdActive,15000);
+const PAYING=new Set(),STUCK=new Map(),STUCK_MS=6000;
 async function fbPay(id){
+  if(PAYING.has(id))return;
+  PAYING.add(id);try{return await fbPayRun(id)}finally{PAYING.delete(id)}
+}
+// 결제 도중 계산대가 꺼지거나 새로고침되면 주문이 '결제 중'으로 잠긴다 → 잠시 뒤 다시 누를 수 있게 푼다
+setInterval(()=>{
+  if(!IS_HOST||!FB.on||!FB.api||!S||FB.ended||!Net.open)return;
+  const live=new Set();
+  Object.values(FB.orders).forEach(o=>{
+    if(o.status!=='paying'||PAYING.has(o.id))return;
+    live.add(o.id);const t=STUCK.get(o.id);
+    if(!t)STUCK.set(o.id,Date.now());
+    else if(Date.now()-t>STUCK_MS){STUCK.delete(o.id);fbOrderTx(o.id,{type:'payUnlock',id:o.id}).catch(fbFail)}
+  });
+  STUCK.forEach((_,id)=>{if(!live.has(id))STUCK.delete(id)});
+},1000);
+async function fbPayRun(id){
   const D=FB.api;let lock;
   try{lock=await fbOrderTx(id,{type:'payLock',id})}catch(e){fbFail(e,'결제 처리 중 문제가 생겼어요. 다시 눌러 주세요');return}
   const v=lock.committed&&lock.snapshot.val();
   if(!v||v.status!=='paying'||v.payBy!==ROLE)return;// 이미 누른 주문
   let n=null;const kind=seqKey(normOrder(v));
   try{
-    const r=await track(D.runTransaction(fbRef('seq/'+kind),c=>(c||0)+1));
-    if(!r.committed)throw new Error('seq');
-    n=r.snapshot.val();const no=SEQ_BASE[kind]+n;
+    let no=int(v.no,0,99999,0);// 되돌렸다가 다시 결제하는 주문은 이미 건넨 번호를 그대로 쓴다
+    if(!no){
+      const r=await track(D.runTransaction(fbRef('seq/'+kind),c=>(c||0)+1));
+      if(!r.committed)throw new Error('seq');
+      n=r.snapshot.val();no=SEQ_BASE[kind]+n;
+    }
     const fin=await fbOrderTx(id,{type:'pay',id},{no});
     const fv=fin.committed&&fin.snapshot.val();
     if(!fv||fv.no!==no)throw new Error('pay');
@@ -1882,7 +1923,7 @@ function renderKiosk(){
     if(K.kind==='cafe'){
       const lines=cartLines(),tot=totalOf(lines,st.prices),nc=nameCheck(K.cname);
       app.innerHTML=kFrame('주문을 확인해 주세요','2 / 2  ·  확인',`
-        <div class="sum">${lines.map(l=>`<div class="ln"><span>${lineName(l)}</span><span>${l.qty}잔</span></div>`).join('')}
+        <div class="sum">${lines.map(l=>`<div class="ln"><span>${lineName(l)}</span><span>${l.qty}${isCookie(l.menu)?(l.menu==='financier'?'개':'봉지'):'잔'}</span></div>`).join('')}
           <div class="ln tot"><span>합계</span><span>${tot?won(tot):'가격 미정'}</span></div></div>
         <div class="form" style="margin-top:20px"><div class="field"><label for="cname">부를 때 쓸 이름 (안 적어도 돼요)</label><input class="inp" id="cname" data-in="cname" maxlength="6" placeholder="예) 지우" value="${esc(K.cname)}"><div id="cnameHint">${nc.ok?'<span class="hint">한글이나 영어로 6자까지 적을 수 있어요</span>':`<span class="hint err">${nc.msg}</span>`}</div></div></div>`,
         `<button class="btn line" data-act="k-go" data-s="menu">이전</button><span class="sp"></span><button class="btn big cafe" id="orderBtn" data-act="k-order" ${nc.ok?'':'disabled'}>주문하기</button>`);
@@ -2219,7 +2260,7 @@ ACT['calc-t']=d=>{CALC.total=+d.v;render()};
 ACT['calc-r']=d=>{CALC.recv=+d.v?CALC.recv+(+d.v):0;render()};
 ACT['in:calct']=el=>{CALC.total=Math.max(0,+el.value||0);const o=document.querySelector('.calc-out');if(o){const diff=CALC.recv-CALC.total;o.className='calc-out'+(diff<0?' less':'');o.innerHTML=!CALC.total?'받을 금액을 골라 주세요':!CALC.recv?'받은 돈을 눌러 주세요':diff<0?`${(-diff).toLocaleString('ko-KR')}원 더 받아야 해요`:`거스름돈 <b>${diff.toLocaleString('ko-KR')}원</b>`}};
 function salesTable(){
-  const paid=S.orders.filter(o=>o.no&&o.status!=='cancel'),P=S.settings.prices,rows=[];
+  const paid=S.orders.filter(isPaid),P=S.settings.prices,rows=[];
   const cnt=f=>paid.filter(o=>o.kind==='cafe').reduce((a,o)=>a+o.items.filter(f).reduce((x,l)=>x+l.qty,0),0);
   MENU.forEach(m=>{const q=cnt(l=>l.menu===m.id);rows.push([m.cat==='drink'?'음료':'디저트',m.name,q,P[m.id]||0,q*(P[m.id]||0)]);
     const ad=ADDON[m.id];if(ad){const qa=cnt(l=>l.menu===m.id&&l.add);rows.push(['토핑',ad.name,qa,P[ad.id]||0,qa*(P[ad.id]||0)])}});
@@ -2242,6 +2283,7 @@ ACT['c-pay']=d=>{CALC.total=0;CALC.recv=0;const done=()=>{const o=S.orders.find(
 // 결제 버튼: 윗줄 '현금 받음', 아랫줄 '할 일'을 크게 두 줄로
 function payLabel(o){const f2=o.kind==='flower'&&o.flower.opt==='f2';const two=(a,b)=>`<strong>현금 받음</strong><em>${a}</em>${b?`<i>${b}</i>`:''}`;
   if(isDeliver(o))return f2?two('편지지·봉투 건네기','번호표 없음'):two('배달 접수','번호표 없음');
+  if(o.no)return two(`<b>${o.no}번</b> 번호표 그대로`,'새 번호표 없음');
   return two(`<b>${S.seq.cafe+1}번</b> 번호표${f2?' + 편지지·봉투':''} 건네기`)}
 function nextTicketHTML(){
   const h=C.handed;
@@ -2312,7 +2354,7 @@ function dlvHTML(st=S.settings){
 function renderFlower(){
   if(F.grade===null)F.grade=+ROLE.split('-')[1];
   const st=S.settings,now=roundIndexFor(st.rounds);
-  const all=S.orders.filter(o=>o.kind==='flower'&&o.no&&o.status!=='cancel');
+  const all=S.orders.filter(o=>o.kind==='flower'&&isPaid(o));
   const pk=all.filter(o=>o.flower.way==='pickup');
   const pPrep=pk.filter(o=>o.status==='prep').sort((a,b)=>a.no-b.no),pReady=pk.filter(o=>o.status==='ready').sort((a,b)=>a.readyAt-b.readyAt);
   const mine=all.filter(o=>o.flower.way!=='pickup'&&inGrade(o,F.grade));
@@ -2697,9 +2739,9 @@ function renderAdmin(){
   const pend=O.filter(o=>o.status==='pending'||o.status==='paying').sort((a,b)=>a.createdAt-b.createdAt);
   const making=O.filter(o=>o.kind==='cafe'&&o.status==='making').sort((a,b)=>a.paidAt-b.paidAt);
   const ready=O.filter(o=>o.no&&o.status==='ready').sort((a,b)=>(a.callAt||a.readyAt)-(b.callAt||b.readyAt));
-  const fl=O.filter(o=>o.kind==='flower'&&o.no&&o.status!=='cancel');
+  const fl=O.filter(o=>o.kind==='flower'&&isPaid(o));
   const t=salesTable();
-  const cups=O.filter(o=>o.kind==='cafe'&&o.no&&o.status!=='cancel').reduce((a,o)=>a+o.items.reduce((x,l)=>x+l.qty,0),0);
+  const cups=O.filter(o=>o.kind==='cafe'&&isPaid(o)).reduce((a,o)=>a+o.items.reduce((x,l)=>x+l.qty,0),0);
   const roses=fl.reduce((a,o)=>a+(o.flower.qty||1),0);
   const late=(t0,min)=>t0&&now-t0>min*60000;
   const kpi=(n,l,warn)=>`<div class="ak ${warn?'warn':''}"><b>${n}</b><span>${l}</span></div>`;

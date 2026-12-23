@@ -5,6 +5,8 @@ const BASE = process.env.BASE || 'http://127.0.0.1:8080/index.html';
 const SDK_DIR = process.env.SDK_DIR || '';   // 인터넷(gstatic)이 막힌 곳에서만: 로컬로 묶은 SDK 폴더
 const QR_JS = process.env.QR_JS || '';
 const NS = 'demo-gaon-kiosk-default-rtdb';
+// 꽃 주문 쉬는 시간(10:40~11:00, 11:55~)에 돌려도 결과가 같게, 시험 시계를 저녁 8시쯤으로 맞춘다
+{ let d = 20 - new Date().getUTCHours(); if (d > 14) d -= 24; process.env.TZ = `Etc/GMT${d > 0 ? '-' : '+'}${Math.abs(d)}`; }
 const errors = [], offline = new Set();
 async function launch() { return chromium.launch(); }
 async function device(browser, name, url, opts = {}) {
