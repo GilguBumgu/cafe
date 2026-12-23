@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-TIZZLQKoyw/oduOBo0oxuaUJV3O9QuVMmi0crfFwNlc='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-18JCb26UdsifOD+bHAuyK4UiQd6eSl/5mhBEQx87CtA='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -218,7 +218,7 @@ footer .cr{font-weight:500}
   <div style="height:26px"></div>
   <ol class="flow rv">
     <li><b>키오스크에서 주문</b><span>카페 음료 또는 꽃을 골라요. 미소지기가 옆에서 도와줘요.</span></li>
-    <li><b>계산대에서 현금</b><span>계산이 돈을 받고 번호표를 건네요. 편지 꽃은 편지지·봉투를 줘요.</span></li>
+    <li><b>계산대에서 결제</b><span>현금을 받거나 계좌이체 화면을 확인하고 번호표를 건네요. 편지 꽃은 편지지·봉투를 줘요.</span></li>
     <li><b>만들고 포장</b><span>음료·꽃 자리 화면에 주문이 바로 떠요. 다 되면 완료를 눌러요.</span></li>
     <li><b>번호 부르면 받기</b><span>다 되면 완료를 누른 친구 화면에 번호표와 할 말이 떠요. 그걸 보고 큰 소리로 번호를 불러요. 배달 꽃은 타임이 끝나면 교실로 전해요.</span></li>
   </ol>
@@ -275,7 +275,7 @@ footer .cr{font-weight:500}
 </div></section>
 
 <section id="menu"><div class="wrap">
-  <div class="sh rv"><span class="no">04</span><h2>메뉴와 가격</h2><p>손님이 물어보면 바로 답할 수 있게 외워 두면 좋아요. 모두 현금이에요.</p></div>
+  <div class="sh rv"><span class="no">04</span><h2>메뉴와 가격</h2><p>손님이 물어보면 바로 답할 수 있게 외워 두면 좋아요. 현금과 계좌이체를 받아요.</p></div>
   <div class="menu rv">
     <div class="mi"><b>아이스티</b><span class="p">1,000원</span><small>복숭아 향 아이스티</small></div>
     <div class="mi"><b>아망추</b><span class="p">1,500원</span><small>+ 망고 추가 500원</small></div>
@@ -291,21 +291,23 @@ footer .cr{font-weight:500}
 
 <!-- 역할별 -->
 <section id="counter" class="role"><div class="wrap">
-  <div class="sh rv"><span class="tag"><span class="dot" style="background:var(--c-counter)"></span>계산</span><h2>현금 받고, 번호표 건네기</h2><p>계산대 화면 하나만 보면 돼요. 손님이 키오스크에서 주문을 마치면 내 화면에 바로 떠요.</p></div>
+  <div class="sh rv"><span class="tag"><span class="dot" style="background:var(--c-counter)"></span>계산</span><h2>결제 확인하고, 번호표 건네기</h2><p>계산대 화면 하나만 보면 돼요. 손님이 키오스크에서 주문을 마치면 내 화면에 바로 떠요.</p></div>
   <div class="shots2 rv">
-    <figure class="shot"><img src="guide/c-pay.jpg" alt="계산대 결제 대기 화면" loading="lazy" width="1475" height="1025"><figcaption>결제 대기 카드 · 금액과 메뉴가 보여요</figcaption></figure>
-    <figure class="shot"><img src="guide/c-paid.jpg" alt="현금 받음을 누른 뒤 화면" loading="lazy" width="1475" height="1025"><figcaption>현금 받음을 누르면 건넬 번호표가 크게 떠요</figcaption></figure>
+    <figure class="shot"><img src="guide/c-pay.jpg" alt="계산대 결제 대기 화면" loading="lazy" width="1475" height="1025"><figcaption>결제 대기 카드 · 금액과 현금·계좌이체가 보여요</figcaption></figure>
+    <figure class="shot"><img src="guide/c-paid.jpg" alt="결제 버튼을 누른 뒤 화면" loading="lazy" width="1475" height="1025"><figcaption>결제 버튼을 누르면 건넬 번호표가 크게 떠요</figcaption></figure>
   </div>
   <ol class="steps rv">
     <li><div><b>결제 대기 카드를 봐요</b><span>카드에 적힌 금액을 손님에게 말해요. "3,500원이에요."</span></div></li>
-    <li><div><b>현금을 받아요</b><span>거스름돈이 헷갈리면 오른쪽 아래 <span class="k">거스름돈</span>을 눌러 받은 돈을 넣으면 계산해 줘요.</span></div></li>
-    <li><div><b>현금 받음을 눌러요</b><span>버튼에 다음 번호가 적혀 있어요. 누르면 화면 위에 <span class="k">지금 건넬 번호표</span>가 크게 떠요.</span></div></li>
+    <li><div><b>현금이면 돈을 받아요</b><span>거스름돈이 헷갈리면 오른쪽 아래 <span class="k">거스름돈</span>을 눌러 받은 돈을 넣으면 계산해 줘요.</span></div></li>
+    <li><div><b>계좌이체면 화면을 확인해요</b><span>손님 휴대폰에서 <b>금액</b>, <b>받는 사람(김윤주)</b>, <b>이체 완료</b>를 꼭 봐요. 보내기 전 화면이나 예약 이체는 안 돼요.</span></div></li>
+    <li><div><b>결제 버튼을 눌러요</b><span>현금은 <span class="k">현금 받음</span>, 계좌이체는 <span class="k">계좌이체 확인함</span>이에요. 버튼에 다음 번호가 적혀 있어요. 누르면 화면 위에 <span class="k">지금 건넬 번호표</span>가 크게 떠요.</span></div></li>
     <li><div><b>번호표를 건네요</b><span>번호표 묶음 맨 위 숫자가 화면 숫자와 같은지 꼭 확인해요. 음료와 꽃(직접 가져가기)은 번호를 같이 써요.</span></div></li>
     <li><div><b>편지 꽃은 편지지·봉투</b><span>꽃 <b>배달</b>은 번호표가 없어요. <span class="k y">장미 + 손편지</span>면 편지지와 봉투를 건네고 이렇게 말해요.</span></div></li>
   </ol>
   <p class="say rv">"왼쪽 아래 편지 쓰는 곳에서 써서, 봉투에 받는 사람 학년·반·이름을 적고 꽃 쪽 편지함에 넣어 주세요!"</p>
   <div class="tips rv"><h3>이럴 땐</h3><dl>
     <dt>돈이 모자라거나 손님이 마음을 바꿨어요</dt><dd>카드의 <span class="k">주문 거절</span>을 누르고 이유를 골라요. 키오스크에 그 이유가 떠요.</dd>
+    <dt>손님이 결제 방법을 바꿨어요</dt><dd>결제 버튼 아래 <span class="k">현금으로 받았으면 여기를 눌러 바꾸기</span>를 먼저 눌러요. 그래야 정산할 때 현금과 계좌이체가 맞아요.</dd>
     <dt>키오스크가 멈춘 것 같아요</dt><dd><span class="k">손님 키오스크 실시간</span>에서 그 키오스크를 처음 화면으로 돌려요.</dd>
     <dt>결제를 잘못 눌렀어요</dt><dd>위쪽 <span class="k">전체 주문</span> 탭에서 그 주문을 찾아 취소해요.</dd>
     <dt>음료 자리에서 연락이 와요</dt><dd>왼쪽 아래 <span class="k">메시지</span>에 숫자가 떠요. 눌러서 확인하고 답장해요.</dd>
@@ -360,10 +362,11 @@ footer .cr{font-weight:500}
     <figure class="shot"><img src="guide/k-menu.jpg" alt="키오스크 메뉴 화면" loading="lazy" width="1475" height="1025"><figcaption>사진을 누르면 담기고, 오른쪽에서 수량을 바꿔요</figcaption></figure>
     <figure class="shot"><img src="guide/k-topping.jpg" alt="토핑 고르기 창" loading="lazy" width="1475" height="1025"><figcaption>아망추·아이스초코는 토핑을 물어봐요</figcaption></figure>
     <figure class="shot"><img src="guide/k-who.jpg" alt="꽃 받는 사람 고르기" loading="lazy" width="1475" height="1025"><figcaption>꽃 배달은 학년·반을 누르고 이름을 적어요</figcaption></figure>
+    <figure class="shot"><img src="guide/k-transfer.jpg" alt="계좌이체를 고른 키오스크 화면" loading="lazy" width="1475" height="1025"><figcaption>계좌이체를 고르면 계좌번호가 떠요. 입금 확인 화면은 계산대에 보여 줘요</figcaption></figure>
   </div>
-  <p class="say rv">"어서 오세요! 키오스크에서 카페나 꽃을 골라 주문해 주세요. 돈은 계산대에서 현금으로 내요."</p>
+  <p class="say rv">"어서 오세요! 키오스크에서 카페나 꽃을 골라 주문해 주세요. 결제는 현금이나 계좌이체로 해요."</p>
   <ol class="steps rv">
-    <li><div><b>카페 손님</b><span>메뉴 사진 누르기 → <span class="k">주문 확인</span> → 이름은 안 적어도 돼요 → <span class="k">주문하기</span> → 계산대로 안내.</span></div></li>
+    <li><div><b>카페 손님</b><span>메뉴 사진 누르기 → <span class="k">주문 확인</span> → 이름은 안 적어도 돼요 → <span class="k">결제하기</span> → <span class="k">현금</span>이나 <span class="k">계좌이체</span> 고르기 → 계산대로 안내.</span></div></li>
     <li><div><b>꽃 손님</b><span>꽃 종류와 송이 수 고르기 → <span class="k">직접 가져가기</span>나 <span class="k">대신 전해 주기</span> → 받는 사람 학년·반·이름(번호는 몰라도 돼요) → 익명인지 고르기.</span></div></li>
     <li><div><b>편지 손님</b><span>결제 뒤 편지지·봉투를 받으면 <b>편지 쓰는 곳</b>으로 안내해요. 봉투에 받는 사람 학년·반·이름을 적고, 다 쓰면 꽃 쪽 <b>편지함</b>에 넣어요. 보내는 사람은 자유예요.</span></div></li>
     <li><div><b>대기 손님</b><span>대기 매장으로 안내하고, 번호가 불리면 받는 곳을 알려 줘요.</span></div></li>
@@ -429,7 +432,7 @@ footer .cr{font-weight:500}
 (function(){
   var ROSTER={"8a9e894a98eed6b9":["rest","bar"],"6804e1f7ab6bf73c":["rest","bar"],"f3664dd056945fb1":["counter","rest"],"94360c8844aa0955":["flower","rest"],"d0447ec959703317":["flower","rest"],"00deda9811dfbc5e":["bar","rest"],"dcd1f9d0a7499bdf":["bar","rest"],"77e4b966a337a808":["bar+d1","rest"],"343b3080568fb2d5":["counter","rest"],"414e4b3bfb08da6d":["bar+d2","rest"],"60f78d7c43326f07":["bar","rest"],"d187d881c88aa10b":["rest","counter"],"896527f8630b9c37":["rest","smile+d1"],"066788f83025fe36":["bar","rest"],"2b7c2dfd3fd861f5":["smile","rest"],"3053405f668d4e56":["rest","bar"],"e9bb701613c39b11":["rest","smile"],"aaece8e00655b2f3":["rest","bar"],"dee7a34a41625d72":["smile","rest"],"48dee811bd97ec6d":["rest","flower+d2"],"e6a823a1fc09ce25":["rest","bar"],"4129ebd2b72d4137":["rest","counter"],"b6b2fb0beac08562":["absent","absent"],"7d3dcf9087815435":["absent","absent"]};
   var R={
-    counter:{n:'계산',c:'var(--c-counter)',one:'현금 받고 번호표 건네기',sec:'counter',tour:'counter'},
+    counter:{n:'계산',c:'var(--c-counter)',one:'결제 확인하고 번호표 건네기',sec:'counter',tour:'counter'},
     bar:{n:'음료',c:'var(--c-bar)',one:'들어온 순서대로 만들고 완료 누르기',sec:'bar',tour:'bar-1'},
     flower:{n:'꽃 안내',c:'var(--c-flower)',one:'꽃 포장하고 건네기, 편지함 지키기',sec:'flower',tour:'flower'},
     smile:{n:'미소지기',c:'var(--c-smile)',one:'손님 맞이하고 키오스크 도와주기',sec:'smile',tour:'kiosk'},

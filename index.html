@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-XVroTLMnWGBOlLG6v9EKAS7DC7KoA3BA2MJmgFOcuGg=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-o+O2y98moDTYRkHF2WOkaH0LpzxTRKSsZv3gK8NcEFY=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -78,6 +78,30 @@ textarea.inp{padding:14px 16px;min-height:140px;resize:none;line-height:1.5}
 @keyframes tgPulse{50%{box-shadow:0 0 0 6px var(--blue),0 0 0 9999px rgba(0,0,0,.22)}}
 body.touring .calc-fab,body.touring .msg-fab{bottom:20px}
 @media (max-width:600px){#tour{padding:12px 14px 0;font-size:14px;bottom:10px;border-radius:16px}#tour .tg-t{font-size:17px;margin:6px 0 2px}#tour .tg-b{margin:10px 0}#tour .tg-bar{margin:0 -14px}}
+
+/* 12/23 결제 방법 · 계좌이체 · 첫 화면 정리 */
+.k-start .thumbs.trio{gap:clamp(6px,1.4vw,20px);align-items:flex-end}
+.k-start .thumbs.trio img{max-width:12vw}
+.payamt{display:flex;align-items:baseline;gap:14px;margin:-6px 0 20px;font-size:20px;color:var(--mute)}
+.payamt b{font-family:var(--font-title);font-size:34px;color:var(--ink)}
+.paysel .opt{padding:clamp(20px,4.4vh,44px) 20px;gap:8px}
+.paysel .opt svg{width:clamp(96px,14vw,150px);height:auto;margin-bottom:8px}
+.paysel .opt .nm{font-size:clamp(26px,3.2vw,34px)}
+.paysel .opt .ds{font-size:18px}
+.kblogo{width:clamp(52px,8vh,76px);height:auto;display:block}
+.pay-box.tr{gap:clamp(10px,2vh,18px);width:100%;max-width:720px}
+.acct{display:grid;gap:12px;justify-items:center;width:100%;background:var(--paper);border-radius:22px;padding:clamp(16px,3vh,28px) 18px}
+.acct .acno{font-family:var(--font-title);font-weight:700;font-size:clamp(32px,6.2vw,64px);line-height:1.05;letter-spacing:-.01em;white-space:nowrap}
+.acbk{display:flex;align-items:center;gap:16px;text-align:left}.acbk span{font-size:20px;line-height:1.35}.acbk span>b:first-child{display:block;font-size:24px}
+.showit{display:grid;gap:2px;background:#fff8d6;border-radius:18px;padding:14px 24px;width:100%}
+.showit b{font-size:clamp(19px,2.5vw,25px)}.showit span{font-size:16px;color:#6b5400}
+.payw{display:inline-block;border-radius:9999px;padding:4px 12px;font-size:15px;font-weight:700;white-space:nowrap;background:#e2f3e9;color:#0f6a37}
+.payw.transfer{background:#fee500;color:#1d1d1f}
+.trchk{margin-top:10px;background:#fff8d6;border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.45;word-break:keep-all}
+.pay .acts{flex-wrap:wrap}
+.waysw{flex:1 0 100%;min-height:44px;background:none;border:0;color:var(--mute);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-align:center}
+.paysum{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 2px;font-size:19px}.paysum b{margin-right:12px}
+@media(max-width:700px){.k-start .thumbs.trio img{max-width:24vw}.paysel{gap:10px}.paysel .opt{padding:20px 8px}}
 </style>
 </head>
 <body>
@@ -1083,6 +1107,13 @@ const STATUS={
   cafe:  {pending:'결제 대기',paying:'결제 대기',making:'제조 중',ready:'호출 대기',done:'수령 완료',cancel:'취소'},
   flower:{pending:'결제 대기',paying:'결제 대기',prep:'준비 중',ready:'수령 대기',going:'배달 중',done:'완료',cancel:'취소'}
 };
+// 계좌이체: 키오스크 화면·계산대 확인 문구가 모두 이 값을 쓴다
+const BANK={name:'카카오뱅크',no:'3333-38-4930087',owner:'김윤주'};
+const PAYW={cash:'현금',transfer:'계좌이체'};
+const wayOf=o=>o&&o.payWay==='transfer'?'transfer':'cash';
+const PAYICO={cash:'<svg viewBox="0 0 96 72" aria-hidden="true"><rect x="6" y="10" width="72" height="42" rx="7" fill="#d9f0e2" stroke="#1f8a52" stroke-width="4"/><circle cx="42" cy="31" r="10" fill="#fff" stroke="#1f8a52" stroke-width="4"/><path d="M17 31h4M63 31h4" stroke="#1f8a52" stroke-width="4" stroke-linecap="round"/><circle cx="74" cy="50" r="17" fill="#ffd25a" stroke="#b67a00" stroke-width="4"/><path d="M74 42v16" stroke="#b67a00" stroke-width="4" stroke-linecap="round"/></svg>',
+  transfer:'<svg viewBox="0 0 96 72" aria-hidden="true"><rect x="12" y="4" width="38" height="64" rx="8" fill="#fff" stroke="#1d1d1f" stroke-width="4"/><path d="M26 59h10" stroke="#1d1d1f" stroke-width="4" stroke-linecap="round"/><rect x="20" y="14" width="22" height="14" rx="4" fill="#fee500"/><path d="M40 42h40M68 29l13 13-13 13" fill="none" stroke="#1473e6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+const KBLOGO='<svg class="kblogo" viewBox="0 0 560 560" role="img" aria-label="카카오뱅크"><rect width="560" height="560" rx="124" fill="#fee500"/><path fill="#1e1e1e" fill-rule="evenodd" d="M166 117H317A89.500 89.500 0 0 1 366 282A89.500 89.500 0 0 1 317 446H166Q162 446 162 442V121Q162 117 166 117ZM264 207V357H292V207Z"/></svg>';
 const NEXT_BACK={cafe:{making:'pending',ready:'making',done:'ready'},flower:{prep:'pending',ready:'prep',going:'prep',done:'going'}};
 const FMAX=5;
 const DEFAULT_STATE=()=>({
@@ -1161,6 +1192,7 @@ function reduceOrder(order,a,ctx){
     case 'fready':if(o.kind!=='flower'||o.status!=='prep')return null;o.status='ready';o.readyAt=now;break;
     case 'fpick':if(o.kind!=='flower'||o.status!=='ready')return null;o.status='done';o.doneAt=now;break;
     case 'recall':if(o.status!=='ready')return null;o.calls=(o.calls||0)+1;o.callAt=now;break;
+    case 'payWay':if(o.status!=='pending')return null;o.payWay=a.way==='transfer'?'transfer':'cash';break;
     case 'payLock':if(o.status!=='pending')return null;o.status='paying';o.payBy=ctx.from;break;// Firebase: 결제 잡기
     case 'payUnlock':if(o.status!=='paying')return null;o.status='pending';delete o.payBy;break;
     case 'pay':
@@ -1201,7 +1233,7 @@ function apply(a,from){
       }
       S.orders.push({...o,status:'pending',createdAt:Date.now(),kiosk:from});
       break}
-    case 'reject':case 'fready':case 'fpick':case 'recall':case 'cancel':case 'itemDone':case 'pickup':case 'delivered':case 'setRound':case 'back':{
+    case 'reject':case 'fready':case 'fpick':case 'recall':case 'cancel':case 'payWay':case 'itemDone':case 'pickup':case 'delivered':case 'setRound':case 'back':{
       if(!swap(a.id,o=>reduceOrder(o,a,ctx)))return;
       break}
     case 'msg':{if(!a.text||!String(a.text).trim())return;S.msgs=(S.msgs||[]).concat({id:a.aid||uid(),from,to:a.to||'all',text:String(a.text).slice(0,80),at:Date.now()}).slice(-80);break}
@@ -1271,7 +1303,7 @@ function offerStash(m,prev){
 }
 function handleMsg(m){
   if(m.t==='state'){offerStash(m,S);S=m.s;store.set(KEY+'-view',S);Net.open=true;
-    if(ROLE.startsWith('kiosk')){const o=myOrder();const fp=JSON.stringify([S.settings,flowerLeft(),o&&o.status,o&&o.no]);if(fp===lastFp){netBadge();return}lastFp=fp}
+    if(ROLE.startsWith('kiosk')){const o=myOrder();const fp=JSON.stringify([S.settings,flowerLeft(),o&&o.status,o&&o.no,o&&o.payWay]);if(fp===lastFp){netBadge();return}lastFp=fp}
     render()}
   else if(m.t==='reject'){K.rejected={id:m.id,why:m.why};render()}
   else if(m.t==='home'&&ROLE.startsWith('kiosk'))kHomeRemote();
@@ -1317,7 +1349,7 @@ function clean(v){
 const asArr=x=>Array.isArray(x)?x.filter(v=>v!=null):x&&typeof x==='object'?Object.keys(x).sort((a,b)=>a-b).map(k=>x[k]):[];
 /* 서버에서 받은 값은 믿지 않는다: 아는 칸만, 정해진 모양으로 걸러서 쓴다 (방 코드를 안 누군가 이상한 값을 넣어도 화면에 코드가 들어가지 않게) */
 const ROLE_IDS=ROLES.map(r=>r.id),ST_ALL=['pending','paying','making','ready','prep','going','done','cancel'];
-const KSCR=['start','menu','fopt','who','from','letter','confirm','wait','done','rejected'];
+const KSCR=['start','menu','fopt','who','from','letter','confirm','payway','wait','done','rejected'];
 const int=(v,min,max,d)=>{v=Math.floor(Number(v));return Number.isFinite(v)?Math.min(max,Math.max(min,v)):d};
 const tnum=v=>{v=Number(v);return Number.isFinite(v)&&v>0?v:undefined};
 const nmv=(v,n=6)=>String(v??'').replace(/[^가-힣a-zA-Z]/g,'').slice(0,n);
@@ -1338,6 +1370,7 @@ function normOrder(v,key){
   if(v.calls!=null)o.calls=int(v.calls,0,999,0);
   if(v.rejectWhy)o.rejectWhy=plain(v.rejectWhy,40);
   if(v.payBy)o.payBy=roleOr(v.payBy);
+  if(PAYW[v.payWay])o.payWay=v.payWay;
   if(v.by)o.by=roleOr(v.by);
   if(v.track)o.track=String(v.track).replace(/[^a-z0-9]/g,'').slice(0,40);
   if(o.kind==='flower'){const f=isObj(v.flower)?v.flower:{};
@@ -1375,7 +1408,7 @@ function fbChanged(){
   if(!S)return;
   if(fbRT)return;
   const go=()=>{cancelAnimationFrame(fbRT);clearTimeout(fbTT);fbRT=0;
-    if(ROLE.startsWith('kiosk')){const o=myOrder();const fp=JSON.stringify([S.settings,flowerLeft(),o&&o.status,o&&o.no]);if(fp===lastFp){netBadge();return}lastFp=fp}
+    if(ROLE.startsWith('kiosk')){const o=myOrder();const fp=JSON.stringify([S.settings,flowerLeft(),o&&o.status,o&&o.no,o&&o.payWay]);if(fp===lastFp){netBadge();return}lastFp=fp}
     render()};
   fbRT=requestAnimationFrame(go);fbTT=setTimeout(go,120);// 화면이 숨어 있어도 늦지 않게
 }
@@ -1806,8 +1839,8 @@ ACT.join=d=>{const r=($('#roomIn').value||'').toUpperCase().trim();if(!/^[A-Z0-9
 function go(room,role){const u=new URL(location.href);u.search='';u.searchParams.set('room',room);u.searchParams.set('role',role);keepFlags(u);location.href=u.toString()}
 
 /* ═════════ 2. 손님 키오스크 ═════════ */
-const K={addFor:null,screen:'start',kind:null,cart:{},fopt:null,fqty:1,fway:null,rejWhy:'',to:'student',tname:'',sid:'',sg:null,sc:null,sn:'',rname:'',letter:'',from:'',anon:null,cname:'',orderId:null,rejected:null,touch:Date.now(),doneAt:0};
-function kReset(){Object.assign(K,{addFor:null,screen:'start',kind:null,cart:{},fopt:null,fqty:1,fway:null,rejWhy:'',to:'student',tname:'',sid:'',sg:null,sc:null,sn:'',rname:'',letter:'',from:'',anon:null,cname:'',orderId:null,rejected:null,doneAt:0});render()}
+const K={addFor:null,payWay:null,screen:'start',kind:null,cart:{},fopt:null,fqty:1,fway:null,rejWhy:'',to:'student',tname:'',sid:'',sg:null,sc:null,sn:'',rname:'',letter:'',from:'',anon:null,cname:'',orderId:null,rejected:null,touch:Date.now(),doneAt:0};
+function kReset(){Object.assign(K,{addFor:null,payWay:null,screen:'start',kind:null,cart:{},fopt:null,fqty:1,fway:null,rejWhy:'',to:'student',tname:'',sid:'',sg:null,sc:null,sn:'',rname:'',letter:'',from:'',anon:null,cname:'',orderId:null,rejected:null,doneAt:0});render()}
 function kGo(s){K.screen=s;render()}
 function flowerLeft(){if(!S)return 0;return S.settings.flowerStock-S.orders.filter(o=>o.kind==='flower'&&o.status!=='cancel').reduce((a,o)=>a+(o.flower.qty||1),0)}
 function cartLines(){return Object.entries(K.cart).filter(([,q])=>q>0).map(([key,qty])=>{const add=key.endsWith('+');return {key,menu:add?key.slice(0,-1):key,qty,...(add?{add:true}:{})}})}
@@ -1860,7 +1893,7 @@ function renderKiosk(){
     const left=flowerLeft(),blk=dlvInfo().block;
     app.innerHTML=`<div class="k-start">
       
-      <button class="c" data-act="k-kind" data-kind="cafe"><span class="thumbs">${MENU.filter(m=>IMG[m.id]).map(m=>`<img src="${IMG[m.id]}" alt="">`).join('')}</span><strong>카페</strong><small>아이스 음료 4종 · 디저트 3종</small><span>아이스티 · 아망추 · 아이스초코 · 청포도 에이드 · 초코칩 쿠키 · 휘낭시에 · 버터쿠키</span><span class="go">음료·디저트 주문하기</span></button>
+      <button class="c" data-act="k-kind" data-kind="cafe"><span class="thumbs trio">${['tea','ade','ccookie'].map(id=>`<img src="${IMG[id]}" alt="">`).join('')}</span><strong>카페</strong><small>시원한 음료와 디저트</small><span>아이스 음료 4종 · 디저트 3종</span><span class="go">음료·디저트 주문하기</span></button>
       ${blk&&left>0?`<button class="f blk" disabled aria-disabled="true"><span class="thumbs"><img src="${FIMG.rose}" alt=""></span><strong>꽃</strong><small>${blk.until?`지금은 배달 준비 중이라<br><b>${blk.left}분 뒤</b>에 다시 주문할 수 있어요!`:'마지막 배달 준비 중이라<br>오늘 꽃 주문은 끝났어요'}</small><span>${blk.until?`다시 주문: <b>${hhmm(blk.until)}</b>${blk.period?` · ${blk.period} 시작`:''} · ${blk.left}분 남음`:'찾아와 주셔서 고마워요'}</span><span class="go">잠깐 쉬어요</span></button>`:''}
       ${blk&&left>0?'':`<button class="f" data-act="k-kind" data-kind="flower" ${left<=0?'disabled':''}><span class="thumbs"><img src="${FIMG.rose}" alt=""></span><strong>꽃</strong><small>${left>0?'마음을 익명으로 전해 드려요':'오늘 준비한 꽃이 모두 나갔어요'}</small><span>${left>0?`보낸 사람은 끝까지 비밀이에요 · 남은 꽃 ${left}송이`:'다음에 또 만나요'}</span><span class="go">${left>0?'꽃 보내기':'품절'}</span></button>`}
     </div>`;
@@ -1926,7 +1959,7 @@ function renderKiosk(){
         <div class="sum">${lines.map(l=>`<div class="ln"><span>${lineName(l)}</span><span>${l.qty}${isCookie(l.menu)?(l.menu==='financier'?'개':'봉지'):'잔'}</span></div>`).join('')}
           <div class="ln tot"><span>합계</span><span>${tot?won(tot):'가격 미정'}</span></div></div>
         <div class="form" style="margin-top:20px"><div class="field"><label for="cname">부를 때 쓸 이름 (안 적어도 돼요)</label><input class="inp" id="cname" data-in="cname" maxlength="6" placeholder="예) 지우" value="${esc(K.cname)}"><div id="cnameHint">${nc.ok?'<span class="hint">한글이나 영어로 6자까지 적을 수 있어요</span>':`<span class="hint err">${nc.msg}</span>`}</div></div></div>`,
-        `<button class="btn line" data-act="k-go" data-s="menu">이전</button><span class="sp"></span><button class="btn big cafe" id="orderBtn" data-act="k-order" ${nc.ok?'':'disabled'}>주문하기</button>`);
+        `<button class="btn line" data-act="k-go" data-s="menu">이전</button><span class="sp"></span><button class="btn big cafe" id="orderBtn" data-act="k-order" ${nc.ok?'':'disabled'}>결제하기</button>`);
     }else{
       const f=foptOf(K.fopt),info=sidInfo(),price=st.prices[K.fopt]||0,dl=K.fway==='deliver',t=K.to==='teacher';
       app.innerHTML=kFrame('주문을 확인해 주세요',`${fstep('confirm')}  ·  확인`,`
@@ -1938,20 +1971,33 @@ function renderKiosk(){
           <div class="ln tot"><span>금액</span><span>${price?won(price*K.fqty):'가격 미정'}</span></div>
         </div>
         ${K.fopt==='f2'?`<div class="guide">결제가 끝나면 ${letterGuide(K.fway==='pickup')}</div>`:''}`,
-        `<button class="btn line" data-act="k-prev" data-from="confirm">이전</button><span class="sp"></span><button class="btn big flower" data-act="k-order">주문하기</button>`);
+        `<button class="btn line" data-act="k-prev" data-from="confirm">이전</button><span class="sp"></span><button class="btn big flower" data-act="k-order">결제하기</button>`);
     }
   }
+  else if(K.screen==='payway'){
+    const tot=K.kind==='cafe'?totalOf(cartLines(),st.prices):(st.prices[K.fopt]||0)*K.fqty;
+    app.innerHTML=kFrame('어떻게 결제할까요?','마지막  ·  결제 방법',`
+      <div class="payamt"><span>결제할 금액</span><b>${tot?won(tot):'직원이 알려 드려요'}</b></div>
+      <div class="opts paysel">
+        <button class="opt" data-act="k-place" data-v="cash">${PAYICO.cash}<span class="nm">현금</span><span class="ds">계산대 직원에게 내요</span></button>
+        <button class="opt" data-act="k-place" data-v="transfer">${PAYICO.transfer}<span class="nm">계좌이체</span><span class="ds">내 휴대폰으로 보내요</span></button>
+      </div>`,`<button class="btn line" data-act="k-go" data-s="confirm">이전</button><span class="sp"></span>`);
+  }
   else if(K.screen==='wait'){
-    const amt=o?o.total:0;
-    app.innerHTML=`<div class="k"><div class="k-top"><b>결제</b>${clockHTML()}<span class="tag" id="net"></span></div>
-      <div class="k-main center"><div class="pay-box">
-        <div class="pulse"></div>
+    const amt=o?o.total:0,tr=(o&&o.payWay||K.payWay)==='transfer';
+    app.innerHTML=`<div class="k"><div class="k-top"><b>${tr?'계좌이체':'현금 결제'}</b>${clockHTML()}<span class="tag" id="net"></span></div>
+      <div class="k-main center"><div class="pay-box ${tr?'tr':''}">
+        ${tr?`<div class="say">아래 계좌로 보내 주세요</div>
+        <div class="amt">${amt?won(amt):'금액은 직원이 알려 드려요'}</div>
+        <div class="acct"><div class="acbk">${KBLOGO}<span><b>${BANK.name}</b>받는 사람 <b>${BANK.owner}</b></span></div><b class="acno">${BANK.no}</b></div>
+        <div class="showit"><b>입금 확인 화면을 직원에게 보여 주세요</b><span>직원이 확인하면 다음 화면으로 넘어가요</span></div>`
+        :`<div class="pulse"></div>
         <div class="say">앞에 있는 결제 직원에게<br>현금을 내 주세요</div>
         <div class="amt">${amt?won(amt):'금액은 직원이 알려 드려요'}</div>
-        <div class="pay-arrow">직원이 결제를 확인하면 주문 번호가 나와요</div>
+        <div class="pay-arrow">직원이 결제를 확인하면 다음 화면으로 넘어가요</div>`}
         ${DEMO?'<button class="btn demo-go" data-act="d-role" data-r="counter">계산대 화면에서 결제하기</button>':''}
       </div></div>
-      <div class="k-bot"><span class="sp"></span><button class="btn line" data-act="k-cancel">주문 취소</button></div></div>`;
+      <div class="k-bot"><button class="btn line" data-act="k-way" data-v="${tr?'cash':'transfer'}">${tr?'현금으로 바꾸기':'계좌이체로 바꾸기'}</button><span class="sp"></span><button class="btn line" data-act="k-cancel">주문 취소</button></div></div>`;
   }
   else if(K.screen==='rejected'){
     app.innerHTML=`<div class="k"><div class="k-top"><b>주문을 받을 수 없어요</b>${clockHTML()}<span class="tag" id="net"></span></div>
@@ -2048,15 +2094,22 @@ ACT['in:tname']=el=>{K.tname=el.value;whoBtn()};
 ACT['k-to']=()=>{K.to='student';render()};// 선생님 꽃은 받지 않아요
 ACT['in:cname']=el=>{K.cname=el.value;const c=nameCheck(el.value);$('#cnameHint').innerHTML=c.ok?'<span class="hint">한글이나 영어로 6자까지 적을 수 있어요</span>':`<span class="hint err">${c.msg}</span>`;$('#orderBtn').disabled=!c.ok};
 function whoBtn(){$('#whoNext').disabled=!whoOk()}
-ACT['k-order']=()=>{
+ACT['k-order']=()=>kPlace();
+ACT['k-place']=d=>kPlace(d.v);
+ACT['k-way']=d=>{K.payWay=d.v==='transfer'?'transfer':'cash';if(K.orderId)send({type:'payWay',id:K.orderId,way:K.payWay});render()};
+function kPlace(way){
   const st=S.settings,id=uid();let order;
   if(K.kind==='flower'){const b=dlvInfo().block;if(b){toast(b.until?`지금은 배달 준비 중이라 ${b.left}분 뒤(${hhmm(b.until)})에 다시 주문할 수 있어요!`:'마지막 배달 준비 중이라 오늘 꽃 주문은 끝났어요');kReset();return}}
-  if(K.kind==='cafe'){if(!nameCheck(K.cname).ok)return;const lines=cartLines().map(l=>({menu:l.menu,qty:l.qty,...(l.add?{add:true}:{}),done:false}));order={id,kind:'cafe',items:lines,total:totalOf(lines,st.prices),cname:K.cname.trim()}}
+  if(K.kind==='cafe'&&!nameCheck(K.cname).ok)return;
+  if(way!=='cash'&&way!=='transfer')return kGo('payway');// 주문 확인 → 결제 방법 고르기
+  if(K.screen!=='payway')return;// 빠르게 두 번 눌러도 주문은 한 건
+  if(K.kind==='cafe'){const lines=cartLines().map(l=>({menu:l.menu,qty:l.qty,...(l.add?{add:true}:{}),done:false}));order={id,kind:'cafe',items:lines,total:totalOf(lines,st.prices),cname:K.cname.trim()}}
   else{const dl=K.fway==='deliver',t=dl&&K.to==='teacher',i=dl&&!t?sidInfo():null;
     order={id,kind:'flower',items:[],total:(st.prices[K.fopt]||0)*K.fqty,flower:{opt:K.fopt,qty:K.fqty,way:K.fway,to:t?'teacher':'student',sid:sidOf(i),name:!dl?'':t?K.tname.trim():K.rname.trim(),grade:i?i.g:0,cls:i?i.c:0,anon:dl?K.anon!==false:true,from:dl&&K.anon===false?K.from.trim():''}}}
+  order.payWay=K.payWay=way;
   K.orderId=id;K.screen='wait';send({type:'place',order});render();
   if(DEMO)setTimeout(()=>toast('주문이 계산대로 넘어갔어요'),300);
-};
+}
 ACT['k-cancel']=()=>{if(K.orderId)send({type:'cancel',id:K.orderId});kReset()};
 // 손님이 자리를 뜨면 처음 화면으로
 ['pointerdown','keydown','input'].forEach(ev=>document.addEventListener(ev,()=>{K.touch=Date.now();idleBox(0)},{passive:true}));
@@ -2076,7 +2129,8 @@ setInterval(()=>{
     if(left<=0){idleBox(0);return kReset()}
     idleBox(left);
   }else idleBox(0);
-  if(K.screen==='wait'&&idle>180000){ACT['k-cancel']()}
+  // 계좌이체는 은행 앱을 여는 동안 화면을 안 누르므로 넉넉히 기다린다 (돈을 보낸 뒤 주문이 사라지지 않게)
+  if(K.screen==='wait'&&idle>((myOrder()?.payWay||K.payWay)==='transfer'?900000:180000)){ACT['k-cancel']()}
 },1000);
 
 /* ═════════ 3. 계산대 ═════════ */
@@ -2136,14 +2190,14 @@ function letterBoxHTML(mine,now,st){
 }
 function flowerLine(o){const f=o.flower;return `${f.opt==='f2'?'장미 + <span class="hl-pen">손편지</span>':foptOf(f.opt).name} ${f.qty||1}송이 · ${f.way==='pickup'?'직접 가져가기':'전해 주기 → '+who(f)}`}
 function inGrade(o,g){const f=o.flower;if(f.way==='pickup')return true;if(!g)return true;if(f.to==='teacher')return g===1;return f.grade===g}
-const REJ=['품절된 메뉴가 있어요','남은 꽃이 모자라요','현금이 부족해요','다시 주문해 주세요'];
+const REJ=o=>['품절된 메뉴가 있어요','남은 꽃이 모자라요',wayOf(o)==='transfer'?'입금이 확인되지 않아요':'현금이 부족해요','다시 주문해 주세요'];
 // 계산대에서 손님 키오스크를 처음 화면으로 돌린다 (결제 대기 중이면 그 주문은 취소)
 function kHomeRemote(){if(K.screen==='wait'&&K.orderId)send({type:'cancel',id:K.orderId});idleBox(0);kReset()}
 ACT['c-khome']=d=>{send({type:'kioskHome',to:d.to});toast(SHORT[d.to]+'를 처음 화면으로 돌렸어요')};
 function liveCard(id){
   const k=S.kiosks[id],on=k&&Date.now()-k.ts<15000,lab=ROLES.find(r=>r.id===id).label;
   if(!on)return `<div class="card"><div class="meta">${lab}</div><div class="scr idle">연결 안 됨</div></div>`;
-  const SCR={start:'시작 화면',menu:'메뉴 고르는 중',fopt:'꽃 옵션 고르는 중',who:'받는 사람 입력 중',letter:'편지 쓰는 중',confirm:'주문 확인 중',wait:'결제 기다리는 중',done:'번호 확인 중'};
+  const SCR={start:'시작 화면',menu:'메뉴 고르는 중',fopt:'꽃 옵션 고르는 중',who:'받는 사람 입력 중',letter:'편지 쓰는 중',confirm:'주문 확인 중',payway:'결제 방법 고르는 중',wait:'결제 기다리는 중',done:'번호 확인 중'};
   let body='';
   if(k.kind==='cafe'&&k.lines?.length)body=k.lines.map(l=>`${lineName(l)} ${l.qty}`).join(', ');
   if(k.kind==='flower'&&k.fopt)body=foptOf(k.fopt).name;
@@ -2163,10 +2217,11 @@ function renderCounter(){
       <div class="col"><h2>결제 대기 <span class="c">${pend.length}건</span></h2><div class="stack">${pend.length?pend.sort((a,b)=>a.createdAt-b.createdAt).map(o=>`
         <div class="card pay" data-k="pay${o.id}"><div class="hd"><span class="kind ${o.kind}">${o.kind==='cafe'?'카페':'꽃배달'}</span><span class="meta">${esc(ROLES.find(r=>r.id===o.kiosk)?.label||o.kiosk)} · ${hhmm(new Date(o.createdAt))}</span></div>
           ${o.kind==='cafe'?itemsHTML(o):`<div class="it"><span style="word-break:keep-all">${flowerLine(o)}</span></div>`}
-          <div class="hd" style="margin:12px 0 0"><span class="amt">${o.total?won(o.total):'가격 미정'}</span></div>
+          <div class="hd" style="margin:12px 0 0"><span class="amt">${o.total?won(o.total):'가격 미정'}</span><span class="payw ${wayOf(o)}">${PAYW[wayOf(o)]}</span></div>
+          ${wayOf(o)==='transfer'?`<div class="trchk">손님 휴대폰에서 <b>${o.total?won(o.total):'금액'}</b> · 받는 사람 <b>${BANK.owner}</b> · <b>이체 완료</b>를 확인하세요</div>`:''}
           ${o.kind==='cafe'&&o.cname?`<div class="meta" style="margin-top:6px">부를 이름 · ${esc(o.cname)}</div>`:''}
-          ${C.rej===o.id?`<div class="rej"><div class="sec">거절 이유 (손님 화면에 떠요)</div><div class="acts" style="margin-top:4px">${REJ.map(w=>`<button class="btn line sm" data-act="c-reject" data-id="${o.id}" data-w="${w}">${w}</button>`).join('')}<button class="btn sm" style="background:var(--ink)" data-act="c-rejx">닫기</button></div></div>`:
-          `<div class="acts"><button class="btn ok" data-act="c-pay" data-id="${o.id}" ${o.status==='paying'?'disabled':''}><span>${payLabel(o)}</span></button><button class="btn line" data-act="c-rej" data-id="${o.id}" ${o.status==='paying'?'disabled':''}>주문 거절</button></div>`}
+          ${C.rej===o.id?`<div class="rej"><div class="sec">거절 이유 (손님 화면에 떠요)</div><div class="acts" style="margin-top:4px">${REJ(o).map(w=>`<button class="btn line sm" data-act="c-reject" data-id="${o.id}" data-w="${w}">${w}</button>`).join('')}<button class="btn sm" style="background:var(--ink)" data-act="c-rejx">닫기</button></div></div>`:
+          `<div class="acts"><button class="btn ok" data-act="c-pay" data-id="${o.id}" ${o.status==='paying'?'disabled':''}><span>${payLabel(o)}</span></button><button class="btn line" data-act="c-rej" data-id="${o.id}" ${o.status==='paying'?'disabled':''}>주문 거절</button><button class="waysw" data-act="c-way" data-id="${o.id}" data-v="${wayOf(o)==='transfer'?'cash':'transfer'}" ${o.status==='paying'?'disabled':''}>${wayOf(o)==='transfer'?'현금으로 받았으면 여기를 눌러 바꾸기':'계좌이체로 받았으면 여기를 눌러 바꾸기'}</button></div>`}
         </div>`).join(''):'<div class="empty">결제를 기다리는 주문이 없어요</div>'}</div></div>
     </div>`;
   }
@@ -2217,7 +2272,7 @@ function renderCounter(){
   }
   else if(C.tab==='sales'){
     const t=salesTable(),closed=st.closed;
-    body=`<div class="card" style="margin-bottom:18px"><div class="hd" style="flex-wrap:wrap;gap:12px"><div><div class="sec">오늘 현금 합계</div><div class="big-num">${t.money.toLocaleString('ko-KR')}원</div><p class="hint">결제 완료 ${t.count}건${t.unk?` · 가격 미정으로 받은 ${t.unk}건은 빠져 있어요`:''}</p></div><span class="sp" style="flex:1"></span>
+    body=`<div class="card" style="margin-bottom:18px"><div class="hd" style="flex-wrap:wrap;gap:12px"><div><div class="sec">오늘 매출 합계</div><div class="big-num">${t.money.toLocaleString('ko-KR')}원</div><div class="paysum"><span class="payw cash">현금</span><b>${t.cash.toLocaleString('ko-KR')}원</b><span class="payw transfer">계좌이체</span><b>${t.xfer.toLocaleString('ko-KR')}원</b></div><p class="hint">결제 완료 ${t.count}건${t.unk?` · 가격 미정으로 받은 ${t.unk}건은 빠져 있어요`:''}</p></div><span class="sp" style="flex:1"></span>
       ${closed?`<div class="acts"><button class="btn" data-act="c-csv">정산표 내려받기 (CSV)</button><button class="btn line" data-act="c-copy">표 복사</button><button class="btn line" data-act="c-open">주문 다시 받기</button></div>`
       :C.closeAsk?`<div class="acts"><span class="hint" style="align-self:center">마감하면 키오스크에서 새 주문을 받지 않아요.</span><button class="btn" style="background:#c9341c" data-act="c-close">마감하기</button><button class="btn line" data-act="c-closex">취소</button></div>`
       :`<button class="btn" data-act="c-closeask">마감하기</button>`}</div>
@@ -2243,7 +2298,7 @@ function renderCounter(){
 }
 const CALC={open:false,total:0,recv:0};
 function calcHTML(){
-  const pend=S.orders.filter(o=>o.status==='pending'&&o.total);
+  const pend=S.orders.filter(o=>o.status==='pending'&&o.total&&wayOf(o)==='cash');
   const diff=CALC.recv-CALC.total;
   if(!CALC.open)return `<button class="calc-fab" data-act="calc">거스름돈</button>`;
   return `<button class="calc-fab on" data-act="calc">닫기</button><div class="calc">
@@ -2265,9 +2320,9 @@ function salesTable(){
   MENU.forEach(m=>{const q=cnt(l=>l.menu===m.id);rows.push([m.cat==='drink'?'음료':'디저트',m.name,q,P[m.id]||0,q*(P[m.id]||0)]);
     const ad=ADDON[m.id];if(ad){const qa=cnt(l=>l.menu===m.id&&l.add);rows.push(['토핑',ad.name,qa,P[ad.id]||0,qa*(P[ad.id]||0)])}});
   FOPT.forEach(f=>{const q=paid.filter(o=>o.kind==='flower'&&o.flower.opt===f.id).reduce((a,o)=>a+(o.flower.qty||1),0);rows.push(['꽃',f.name,q,P[f.id]||0,q*(P[f.id]||0)])});
-  return {rows,money:paid.reduce((a,o)=>a+(o.total||0),0),count:paid.length,unk:paid.filter(o=>!o.total).length};
+  return {rows,money:paid.reduce((a,o)=>a+(o.total||0),0),cash:paid.reduce((a,o)=>a+(wayOf(o)==='cash'?o.total||0:0),0),xfer:paid.reduce((a,o)=>a+(wayOf(o)==='transfer'?o.total||0:0),0),count:paid.length,unk:paid.filter(o=>!o.total).length};
 }
-function salesText(sep){const t=salesTable();const L=[['구분','메뉴','수량','단가','금액'],...t.rows,['합계','','','',t.money],['결제 건수','','','',t.count],['남은 꽃','','','',flowerLeft()],['마감 시각','','','',S.settings.closedAt?hhmm(new Date(S.settings.closedAt)):'']];
+function salesText(sep){const t=salesTable();const L=[['구분','메뉴','수량','단가','금액'],...t.rows,['합계','','','',t.money],['현금 합계','','','',t.cash],['계좌이체 합계','','','',t.xfer],['결제 건수','','','',t.count],['남은 꽃','','','',flowerLeft()],['마감 시각','','','',S.settings.closedAt?hhmm(new Date(S.settings.closedAt)):'']];
   return L.map(r=>r.map(v=>{v=String(v);return sep===','&&/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(sep)).join('\n')}
 ACT['c-closeask']=()=>{C.closeAsk=true;render()};
 ACT['c-closex']=()=>{C.closeAsk=false;render()};
@@ -2280,8 +2335,8 @@ ACT['c-tab']=d=>{C.tab=d.k;render()};
 ACT['c-filter']=d=>{C.filter=d.k;render()};
 ACT['c-pay']=d=>{CALC.total=0;CALC.recv=0;const done=()=>{const o=S.orders.find(x=>x.id===d.id);const f2=o&&o.kind==='flower'&&o.flower.opt==='f2';if(o&&o.no&&isDeliver(o)){toast(f2?'편지지와 봉투를 건네 주세요 · 다 쓰면 꽃 판매 구역 편지함에 넣어 달라고 말해요':'배달을 접수했어요 · 번호표는 건네지 않아요');return}if(o&&o.no){C.handed={no:o.no,kind:o.kind,letter:f2,at:Date.now()};clearTimeout(C.ht);C.ht=setTimeout(()=>{C.handed=null;render()},9000);render()}};
   const p=send({type:'pay',id:d.id});if(p&&p.then)p.then(r=>{if(r)done()});else done()};
-// 결제 버튼: 윗줄 '현금 받음', 아랫줄 '할 일'을 크게 두 줄로
-function payLabel(o){const f2=o.kind==='flower'&&o.flower.opt==='f2';const two=(a,b)=>`<strong>현금 받음</strong><em>${a}</em>${b?`<i>${b}</i>`:''}`;
+// 결제 버튼: 윗줄 '현금 받음'·'계좌이체 확인함', 아랫줄 '할 일'을 크게 두 줄로
+function payLabel(o){const f2=o.kind==='flower'&&o.flower.opt==='f2';const two=(a,b)=>`<strong>${wayOf(o)==='transfer'?'계좌이체 확인함':'현금 받음'}</strong><em>${a}</em>${b?`<i>${b}</i>`:''}`;
   if(isDeliver(o))return f2?two('편지지·봉투 건네기','번호표 없음'):two('배달 접수','번호표 없음');
   if(o.no)return two(`<b>${o.no}번</b> 번호표 그대로`,'새 번호표 없음');
   return two(`<b>${S.seq.cafe+1}번</b> 번호표${f2?' + 편지지·봉투':''} 건네기`)}
@@ -2293,6 +2348,7 @@ function nextTicketHTML(){
   </div>`;
 }
 ACT['c-cancel']=d=>send({type:'cancel',id:d.id});
+ACT['c-way']=d=>send({type:'payWay',id:d.id,way:d.v});
 ACT['c-rej']=d=>{C.rej=d.id;render()};
 ACT['c-rejx']=()=>{C.rej=null;render()};
 ACT['c-reject']=d=>{C.rej=null;send({type:'reject',id:d.id,why:d.w});toast('주문을 거절했어요')};
@@ -2590,7 +2646,7 @@ function historyHTML(fixedKind){
       <input class="inp hist-q" data-in="hq" placeholder="번호, 이름, 메뉴로 찾기" value="${esc(H.q)}">
     </div>
     <div class="scroll"><table class="tbl"><thead><tr><th>번호</th><th>내용</th><th>금액</th><th>상태</th><th>주문</th><th>끝남</th>${ROLE==='counter'?'<th></th>':''}</tr></thead><tbody>
-    ${list.map(o=>`<tr data-k="h${o.id}${o.status}"><td><span class="kind ${o.kind}">${o.kind==='cafe'?'카페':'꽃'}</span> <b>${o.no??'-'}</b></td><td>${orderText(o)}</td><td>${o.total?won(o.total):'미정'}</td>
+    ${list.map(o=>`<tr data-k="h${o.id}${o.status}"><td><span class="kind ${o.kind}">${o.kind==='cafe'?'카페':'꽃'}</span> <b>${o.no??'-'}</b></td><td>${orderText(o)}</td><td>${o.total?won(o.total):'미정'}${o.payWay?`<div class="meta">${PAYW[wayOf(o)]}</div>`:''}</td>
       <td><span class="stp ${o.status}">${STATUS[o.kind][o.status]}</span>${o.rejectWhy?`<div class="meta">거절 · ${esc(o.rejectWhy)}</div>`:''}</td><td>${tm(o.createdAt)}</td><td>${tm(o.doneAt)}</td>
       ${ROLE==='counter'?`<td>${NEXT_BACK[o.kind][o.status]?`<button class="btn line sm" data-act="c-back" data-id="${o.id}">이전 단계로</button>`:''}</td>`:''}</tr>`).join('')||`<tr><td colspan="7" class="meta">조건에 맞는 주문이 없어요</td></tr>`}
     </tbody></table></div></div>`;
@@ -2762,7 +2818,7 @@ function renderAdmin(){
   const msgs=(S.msgs||[]).slice(-8).reverse();
   const recent=O.filter(o=>o.status!=='pending').sort((a,b)=>(b.paidAt||b.createdAt)-(a.paidAt||a.createdAt)).slice(0,10);
   app.innerHTML=`<div class="s adm">${staffTop('관리자','실시간 · 보기 전용'+(teamNow()?' · 지금 '+teamNow():''),DEMO?'':'<button class="btn line sm" data-act="adm-logout">잠그기</button>')}
-    <div class="ak-row">${kpi(won(t.money),'매출 (결제된 것)')}${kpi(t.count,'주문')}${kpi(cups,'음료 잔')}${kpi(roses+' / '+S.settings.flowerStock,'꽃 송이')}${kpi(pend.length,'결제 대기',pend.some(o=>late(o.createdAt,3)))}${kpi(making.length,'제조 중',making.some(o=>late(o.paidAt,8)))}${kpi(ready.length,'호출 대기',ready.some(o=>late(o.callAt||o.readyAt,5)))}</div>
+    <div class="ak-row">${kpi(won(t.money),'매출 (결제된 것)')}${kpi(won(t.cash).replace('가격 미정','0원'),'현금')}${kpi(won(t.xfer).replace('가격 미정','0원'),'계좌이체')}${kpi(t.count,'주문')}${kpi(cups,'음료 잔')}${kpi(roses+' / '+S.settings.flowerStock,'꽃 송이')}${kpi(pend.length,'결제 대기',pend.some(o=>late(o.createdAt,3)))}${kpi(making.length,'제조 중',making.some(o=>late(o.paidAt,8)))}${kpi(ready.length,'호출 대기',ready.some(o=>late(o.callAt||o.readyAt,5)))}</div>
     <div class="ad-row">${devs}</div>
     <p class="hint adm-h">빨간 칸은 오래 기다리는 주문이에요 (결제 3분 · 제조 8분 · 부른 뒤 5분 넘음, 5분마다 직원 화면에 다시 불러 달라고 떠요). 이 화면은 보기만 해요. 서버에 아무것도 쓰지 않아요.</p>
     <div class="as-grid">
@@ -2918,9 +2974,10 @@ const TOURS={
     {t:'메뉴 담기',d:'사진을 누르면 담겨요. <b>아망추</b>를 눌러 보세요.',sel:'[data-k="mmango"]',done:()=>!!K.addFor||tCart()>0},
     {t:'토핑 고르기',d:'아망추와 아이스초코는 토핑을 더할지 한 번 더 물어봐요. 둘 중 하나를 고르세요.',sel:'.addsheet .as-box',done:()=>!K.addFor&&tCart()>0},
     {t:'담은 메뉴 확인',d:'오른쪽에 담은 메뉴와 합계가 보여요. <b>+ −</b>로 수량을 바꿔요. 이제 <b>주문 확인</b>을 누르세요.',sel:'[data-act="k-go"][data-s="confirm"]',done:()=>K.screen==='confirm'},
-    {t:'이름은 안 적어도 돼요',d:'적으면 부를 때 그 이름으로 불러요. <b>주문하기</b>를 누르세요.',sel:'#orderBtn',done:()=>K.screen==='wait'},
+    {t:'이름은 안 적어도 돼요',d:'적으면 부를 때 그 이름으로 불러요. <b>결제하기</b>를 누르세요.',sel:'#orderBtn',done:()=>K.screen==='payway'},
+    {t:'결제 방법 고르기',d:'손님이 <b>현금</b>이나 <b>계좌이체</b>를 골라요. 이번엔 <b>현금</b>을 눌러 보세요.',sel:'.paysel',done:()=>K.screen==='wait'},
     {t:'계산대로 가서 돈 내기',d:'손님에게 "앞 계산대에 현금을 내 주세요"라고 알려 줘요. 체험에서는 파란 버튼을 눌러 <b>계산대 화면</b>으로 가 볼게요.',sel:'.demo-go',done:()=>ROLE==='counter'},
-    {t:'계산대가 결제를 확인해요',d:'방금 주문이 <b>결제 대기</b>에 떴어요. <b>현금 받음</b>을 눌러 보세요.',sel:'.card.pay [data-act="c-pay"]',done:tPaid},
+    {t:'계산대가 결제를 확인해요',d:'방금 주문이 <b>결제 대기</b>에 떴어요. 파란 결제 버튼(<b>현금 받음</b>)을 눌러 보세요.',sel:'.card.pay [data-act="c-pay"]',done:tPaid},
     {t:'다시 키오스크로',d:'<b>다음</b>을 누르면 키오스크로 돌아가요. 주문 번호가 떠 있을 거예요.',go:'kiosk-1'},
     {t:'주문 완료',d:'번호가 나오고 5초 뒤 처음 화면으로 돌아가요. 음료가 다 되면 <b>음료 담당이 번호를 직접 불러요</b>. 손님은 번호표를 들고 음료 받는 곳에서 받아요.',sel:'.k-main'},
     {t:'이번엔 꽃 + 손편지',d:'처음 화면에서 <b>꽃</b>을 눌러 보세요.',sel:'.k-start .f',done:()=>K.screen==='fopt'},
@@ -2929,23 +2986,25 @@ const TOURS={
     {t:'다음으로',d:'다 골랐으면 아래 <b>다음</b>을 누르세요.',sel:'[data-act="k-next"][data-from="fopt"]',done:()=>K.screen==='who'},
     {t:'받는 사람 적기',d:'학년·반을 누르고 이름을 적어요. 번호는 몰라도 괜찮아요. 다 적으면 <b>다음</b>.',sel:'.form',done:()=>K.screen==='from',also:'#whoNext'},
     {t:'익명일까, 이름 공개일까',d:'익명이면 보낸 사람을 아무도 몰라요. 하나 고르고 <b>다음</b>.',sel:'.opts',done:()=>K.screen==='confirm',also:'.k-main,#fromNext'},
-    {t:'확인하고 주문',d:'편지 꽃은 "결제 후 편지지·봉투를 받아요"라는 안내가 나와요. <b>주문하기</b>를 누르세요.',sel:'[data-act="k-order"]',done:()=>K.screen==='wait'},
-    {t:'계산대에서 결제',d:'파란 버튼으로 계산대에 가서 <b>현금 받음</b>을 눌러 보세요.',sel:()=>ROLE==='counter'?'.card.pay [data-act="c-pay"]':'.demo-go',done:tPaid},
+    {t:'확인하고 주문',d:'편지 꽃은 "결제 후 편지지·봉투를 받아요"라는 안내가 나와요. <b>결제하기</b>를 누르세요.',sel:'[data-act="k-order"]',done:()=>K.screen==='payway'},
+    {t:'이번엔 계좌이체',d:'<b>계좌이체</b>를 누르면 계좌번호와 금액이 떠요. 손님은 휴대폰으로 보낸 뒤 <b>입금 확인 화면</b>을 계산대 직원에게 보여 줘요.',sel:'.paysel',done:()=>K.screen==='wait'},
+    {t:'계산대에서 결제',d:'파란 버튼으로 계산대에 가서 결제 버튼(<b>계좌이체 확인함</b>)을 눌러 보세요.',sel:()=>ROLE==='counter'?'.card.pay [data-act="c-pay"]':'.demo-go',done:tPaid},
     {t:'다시 키오스크로',d:'<b>다음</b>을 누르면 배달 접수 화면을 볼 수 있어요.',go:'kiosk-1'},
     {t:'배달 접수 화면',d:'번호표 대신 <b>배달 시각 2번</b>과 배달 확인 QR이 10초 동안 떠요. 편지 손님은 계산대에서 편지지·봉투를 받아 <b>편지 쓰는 곳</b>에서 쓰고, <b>꽃 판매 구역 편지함</b>에 넣어요.',sel:'.k-main'},
     {t:'끝! 미소지기가 할 일',d:'① 손님이 헤매면 한 단계씩 알려 주기 ② 편지 손님은 편지 쓰는 곳 → 다 쓰면 <b>편지함</b>으로 안내 ③ 키오스크가 멈추면 계산대에 "처음으로" 부탁하기',end:1}]},
   counter:{role:'counter',name:'계산',steps:[
-    {t:'계산대 화면이에요',d:'손님이 키오스크에서 주문하면 <b>결제 대기</b>에 카드가 떠요. 카드에 적힌 금액을 말하고 현금을 받아요.',sel:'.card.pay'},
+    {t:'계산대 화면이에요',d:'손님이 키오스크에서 주문하면 <b>결제 대기</b>에 카드가 떠요. 카드에 금액과 <b>현금·계좌이체</b> 중 무엇인지 적혀 있어요.',sel:'.card.pay'},
     {t:'주문 거절',d:'돈이 모자라거나 잘못 누른 주문은 <b>주문 거절</b>을 눌러 이유를 골라요. 키오스크에 그 이유가 떠요. 지금은 누르지 말고 <b>다음</b>.',sel:'.card.pay [data-act="c-rej"]'},
     {t:'거스름돈 계산기',d:'오른쪽 아래 <b>거스름돈</b>을 누르면 받은 돈을 넣어 거스름돈을 계산해 줘요. 눌러 보세요.',sel:'.calc-fab',done:()=>CALC.open},
     {t:'계산기 써 보기',d:'손님이 낸 돈 버튼(예: <b>5,000원</b>)을 눌러 보세요. 거스름돈이 바로 나와요. 다음 단계로 가면 계산기는 저절로 닫혀요.',sel:'.calc',done:()=>CALC.recv>0&&(T.calcAt=T.calcAt||Date.now())&&Date.now()-T.calcAt>2500},
     {t:'현금 받음',d:'돈을 받았으면 <b>현금 받음</b>을 눌러요. 버튼에 적힌 번호의 번호표를 손님에게 건네요.',sel:'.card.pay [data-act="c-pay"]',done:()=>tPend()<2},
     {t:'번호표 확인',d:'<b>지금 건넬 번호표</b>와 <b>다음 번호표</b>가 커다랗게 보여요. 손에 든 번호표 맨 위 숫자와 같은지 확인해요. 음료와 꽃(직접 가져가기)이 번호를 같이 써요.',sel:'.nextk'},
-    {t:'편지 꽃 결제',d:'장미 + 손편지 <b>배달</b> 주문은 번호표가 없어요. 대신 <b>편지지·봉투</b>를 건네고 "편지 쓰는 곳에서 쓰고, 봉투에 받는 사람 이름을 적어 꽃 쪽 편지함에 넣어 주세요"라고 말해요. 눌러 보세요.',sel:'.card.pay [data-act="c-pay"]',done:()=>tPend()===0},
+    {t:'계좌이체 손님',d:'손님 휴대폰의 <b>입금 확인 화면</b>에서 <b>금액 · 받는 사람 · 이체 완료</b>를 꼭 확인해요. 보내기 전 화면이나 예약 이체는 안 돼요.',sel:'.trchk'},
+    {t:'편지 꽃 결제',d:'확인했으면 <b>계좌이체 확인함</b>을 눌러요. 그 뒤는 현금과 똑같아요. 장미 + 손편지 <b>배달</b> 주문은 번호표가 없어요. 대신 <b>편지지·봉투</b>를 건네고 "편지 쓰는 곳에서 쓰고, 봉투에 받는 사람 이름을 적어 꽃 쪽 편지함에 넣어 주세요"라고 말해요. 눌러 보세요.',sel:'.card.pay [data-act="c-pay"]',done:()=>tPend()===0},
     {t:'키오스크 실시간',d:'손님이 키오스크 어디쯤인지 보여요. 키오스크가 멈춘 것 같으면 여기서 처음 화면으로 돌려요.',sel:'.live'},
     {t:'메시지',d:'제조·꽃 자리와 짧은 메시지를 주고받아요. 숫자가 뜨면 눌러서 확인해요. 열어 봐도 <b>다음</b>을 누르면 저절로 닫혀요.',sel:'.msg-fab'},
     {t:'위쪽 탭',d:'축제 날엔 <b>결제</b> 탭만 쓰면 돼요. 전체 주문(찾기·취소), 기기 연결(QR), 설정(가격·품절), 정산(매출), 번호표(인쇄)는 필요할 때만.',sel:'.tabs'},
-    {t:'끝! 계산이 할 일',d:'① 금액 말하고 현금 받기 ② 현금 받음 → 번호표 건네기 ③ 편지 꽃은 편지지·봉투 ④ 메시지 확인',end:1}]},
+    {t:'끝! 계산이 할 일',d:'① 현금은 돈을 받고, 계좌이체는 입금 확인 화면 보기 ② 결제 버튼 → 번호표 건네기 ③ 편지 꽃은 편지지·봉투 ④ 메시지 확인',end:1}]},
   bar:{role:'bar-1',name:'음료',steps:[
     {t:'만드는 중',d:'결제된 주문이 번호 순서대로 떠요. <b>굵은 테두리</b> 카드에 내가 만들 메뉴가 들어 있어요.',sel:'.card.hl'},
     {t:'토핑 확인',d:'메뉴 옆 <b>노란 표시</b>(+ 망고 추가, + 휘핑+초코시럽 추가)가 있으면 꼭 넣어요.',sel:'.card.hl'},
@@ -2988,7 +3047,7 @@ function tourSetup(key,def){
   const tch=(opt,name)=>mk({kind:'flower',total:P[opt],flower:{opt,qty:1,way:'deliver',to:'teacher',sid:'',name,grade:0,cls:0,anon:true,from:''}});
   const pk=(opt,qty)=>mk({kind:'flower',total:P[opt]*qty,flower:{opt,qty,way:'pickup',to:'student',sid:'',name:'',grade:0,cls:0,anon:true,from:''}});
   const pay=id=>apply({type:'pay',id},'counter');
-  if(key==='counter'){pay(cafe([['tea',1]]));pay(cafe([['ade',2]]));cafe([['mango',1,1],['choco',1]],'지우');dl('f2','1203','이하늘')}
+  if(key==='counter'){pay(cafe([['tea',1]]));pay(cafe([['ade',2]]));cafe([['mango',1,1],['choco',1]],'지우');apply({type:'payWay',id:dl('f2','1203','이하늘'),way:'transfer'},'counter')}
   if(key.startsWith('bar')){const b=+def.role.split('-')[1],m=BARS[b].menus[0];pay(cafe([[m,1]],'민지'));pay(cafe([['mango',1,1],['choco',1,1],['ade',1],['cookie',1]]))}
   if(key==='flower'){pay(pk('f1',2));pay(pk('f2',1));pay(dl('f1','1207','정민준'))}
   if(key==='d1'){pay(dl('f2','1203','이하늘'));pay(dl('f1','1405','김도현'))}

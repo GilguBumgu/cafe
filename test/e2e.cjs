@@ -10,6 +10,7 @@ async function until(fn, ms = 10000, what = '') {
   throw new Error('시간 초과: ' + what + (last instanceof Error ? ' · ' + last.message : ''));
 }
 async function test(name, fn) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) return;   // 하나만 돌리기: ONLY=계좌이체 node test/e2e.cjs
   const t = Date.now();
   try { await fn(); results.push([name, '통과', ((Date.now() - t) / 1000).toFixed(1) + 's']); }
   catch (e) { results.push([name, '실패', e.message.split('\n')[0]]); }
@@ -50,7 +51,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await D['bar-1'].page.waitForFunction(() => !document.querySelector('#net').textContent.includes('2대'), null, { timeout: 15000 });
   });
 
-  async function cafeOrder(k, kid, ids) {
+  async function cafeOrder(k, kid, ids, way = 'cash') {
     await click(k, '[data-act=k-kind][data-kind=cafe]');
     for (const id of ids) {   // 'mango+' = 토핑 추가, 아망추·아이스초코는 토핑 창에서 고른다
       const base = id.replace('+', '');
@@ -61,6 +62,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     }
     await click(k, '[data-act=k-go][data-s=confirm]');
     await click(k, '[data-act=k-order]');
+    await click(k, `[data-act=k-place][data-v=${way}]`);
     await k.waitForSelector('.pay-box .say');
     return until(async () => { const o = await latest(kid); return o && o.status === 'pending' && Date.now() - o.createdAt < 8000 && o; }, 8000, '주문 저장');
   }
@@ -81,8 +83,10 @@ const text = (p, sel) => p.locator(sel).first().textContent();
       await click(k, '#fromNext');
     }
     await k.waitForSelector('[data-act=k-order]');
-    if (!submit) return;
     await click(k, '[data-act=k-order]');
+    await k.waitForSelector('[data-act=k-place]');
+    if (!submit) return;
+    await click(k, '[data-act=k-place][data-v=cash]');
     return until(async () => { const o = await latest(kid); return o && o.status === 'pending' && o; }, 8000, '꽃 주문 저장');
   }
   async function pay(id) {
@@ -103,7 +107,7 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await K2.waitForFunction(() => document.body.innerText.includes('남은 꽃 3송이'));
     await flowerOrder(K1, 'kiosk-1', { qty: 2, submit: false });
     await flowerOrder(K2, 'kiosk-2', { qty: 2, submit: false });
-    await Promise.all([click(K1, '[data-act=k-order]'), click(K2, '[data-act=k-order]')]);
+    await Promise.all([click(K1, '[data-act=k-place][data-v=cash]'), click(K2, '[data-act=k-place][data-v=cash]')]);
     await sleep(2500);
     const fl = (await orders()).filter(o => o.kind === 'flower');
     if (fl.length !== 1) throw new Error('꽃 주문 ' + fl.length + '건 저장됨');
@@ -587,19 +591,19 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     const nx = () => tap('#tour [data-act=tour-n]');
     await tour('kiosk', async () => {
       await tap('.k-start .c'); await tap('[data-k=mmango]'); await tap('[data-act=k-addpick][data-add="1"]');
-      await tap('[data-act=k-go][data-s=confirm]'); await tap('#orderBtn'); await tap('.demo-go'); await tap('.card.pay [data-act=c-pay]');
+      await tap('[data-act=k-go][data-s=confirm]'); await tap('#orderBtn'); await tap('[data-act=k-place][data-v=cash]'); await tap('.demo-go'); await tap('.card.pay [data-act=c-pay]');
       await nx(); await nx(); await p.waitForTimeout(5500);
       await tap('.k-start .f'); await tap('[data-k=of2]'); await tap('[data-act=k-fway][data-v=deliver]'); await tap('[data-act=k-next][data-from=fopt]');
       await tap('[data-act=k-sg][data-v="1"]'); await tap('[data-act=k-sc][data-v="2"]'); await p.fill('#rname', '김하늘'); await p.waitForTimeout(300); await tap('#whoNext');
-      await tap('[data-act=k-anon][data-v="1"]'); await tap('#fromNext'); await tap('[data-act=k-order]'); await tap('.demo-go'); await tap('.card.pay [data-act=c-pay]');
+      await tap('[data-act=k-anon][data-v="1"]'); await tap('#fromNext'); await tap('[data-act=k-order]'); await tap('[data-act=k-place][data-v=transfer]'); await tap('.demo-go'); await tap('.card.pay [data-act=c-pay]');
       await nx(); await p.waitForSelector('.dl-done'); await nx();
-    }, '20 / 20');
+    }, '22 / 22');
     await tour('counter', async () => {
       // 체험 중에는 안내하는 곳 밖(맨 위 검은 바·다른 버튼)은 안 눌림
       await p.evaluate(() => document.querySelector('#demobar [data-r="kiosk-1"]').click()); await p.waitForTimeout(300);
       if (!(await p.locator('.card.pay').count())) throw new Error('체험 중에 다른 버튼이 눌림');
       if (!(await p.evaluate(() => document.querySelector('#tour').classList.contains('nudge')))) throw new Error('막혔다는 표시가 없음');
-      await nx(); await nx(); await tap('.calc-fab'); await nx(); if (await p.evaluate(() => !!document.querySelector('.calc'))) throw new Error('다음 단계에서 계산기가 안 닫힘'); await tap('.card.pay [data-act=c-pay]'); await nx(); await tap('.card.pay [data-act=c-pay]'); await nx(); await nx(); await nx(); }, '11 / 11');
+      await nx(); await nx(); await tap('.calc-fab'); await nx(); if (await p.evaluate(() => !!document.querySelector('.calc'))) throw new Error('다음 단계에서 계산기가 안 닫힘'); await tap('.card.pay [data-act=c-pay]'); await nx(); await nx(); await tap('.card.pay [data-act=c-pay]'); await nx(); await nx(); await nx(); }, '12 / 12');
     await tour('bar-2', async () => { await nx(); await nx(); await tap('.card.hl [data-act=b-done][data-v="1"]'); await p.waitForSelector('#call.pcall.on', { timeout: 3000 }); await tap('#call [data-call-ok]'); await tap('[data-act=b-pick]'); await nx(); await nx(); await nx(); }, '9 / 9');
     await tour('flower', async () => { await nx(); await tap('[data-act=f-ready]'); await p.waitForSelector('#call.pcall.on', { timeout: 3000 }); await tap('#call [data-call-ok]'); await tap('[data-act=f-pick]'); await p.waitForFunction(() => document.querySelector('#tour .tg-n').textContent.startsWith('5')); await nx(); }, '6 / 6');
     await tour('d1', async () => { await nx(); await nx(); await tap('[data-act=f-selround]'); await nx(); await tap('[data-act=f-go]'); await tap('[data-act=f-done]'); await tap('[data-act=f-done-ok]'); await nx(); }, '8 / 8');
@@ -682,6 +686,10 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     await click(kp, '[data-act=k-add][data-id=ade]');
     await click(kp, '[data-act=k-go][data-s=confirm]');
     await click(kp, '[data-act=k-order]');
+    await click(kp, '[data-act=k-place][data-v=transfer]');
+    await kp.waitForSelector('.acno');
+    await click(kp, '[data-act=k-way][data-v=cash]');
+    await ctxD.page.waitForSelector('.card.pay .payw.cash');
     await click(ctxD.page, '[data-act=c-pay]');
     await kp.waitForFunction(() => document.querySelector('.done-no')?.textContent.trim() === '1', null, { timeout: 6000 });
     if (fbReq.length) throw new Error('연습 모드에서 Firebase를 불렀음');
@@ -710,6 +718,39 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     const fid = await get('meta/fid');
     await until(async () => (await H.db('active/fid')) === fid, 20000, 'QR 되찾기');
     for (const d of [c, k, p]) await d.ctx.close();
+  });
+
+  await test('계좌이체: 고르기 → 계좌번호·금액·안내 → 계산대 표시·확인 → 번호 · 방법 바꾸기 양쪽 반영 · 거절 문구 · 정산 나눠 집계 · 이체 중 3분 넘어도 주문 유지', async () => {
+    const r = H.newRoom(), all = async () => Object.values((await H.db(`rooms/${r}/orders`)) || {});
+    const c = await H.device(browser, 'tr-counter', H.link(r, 'counter')); await c.page.waitForSelector('text=기기 0대');
+    const k = await H.device(browser, 'tr-kiosk', H.link(r, 'kiosk-1')), p = k.page;
+    const put = async (id, way) => { await click(p, '[data-act=k-kind][data-kind=cafe]'); await click(p, `[data-act=k-add][data-id=${id}]`); await click(p, '[data-act=k-go][data-s=confirm]'); await click(p, '[data-act=k-order]'); await p.waitForSelector('.paysel'); if ((await all()).some(o => o.status === 'pending')) throw new Error('방법을 고르기 전에 주문이 들어감'); await click(p, `[data-act=k-place][data-v=${way}]`); await c.page.waitForSelector('.card.pay', { timeout: 6000 }); };
+    await put('ade', 'transfer');
+    const t = await p.innerText('.pay-box');
+    for (const w of ['1,500원', '카카오뱅크', '직원에게 보여 주세요']) if (!t.includes(w)) throw new Error('안내에 없음: ' + w);
+    if ((await p.innerText('.acno')).replace(/\D/g, '').length !== 13) throw new Error('계좌번호 자릿수');
+    if (!(await c.page.innerText('.card.pay')).includes('계좌이체 확인함')) throw new Error('계산대 버튼 문구');
+    await click(c.page, '[data-act=calc]'); if (await c.page.locator('.calc [data-act=calc-t]').count()) throw new Error('거스름돈에 계좌이체 주문이 나옴'); await click(c.page, '[data-act=calc]');
+    // 휴대폰으로 이체하는 동안(5분) 키오스크를 안 눌러도 주문이 남아 있어야 한다
+    await p.evaluate(() => { const d = Date.now; window.__now = d; Date.now = () => d() + 300000; }); await sleep(2500); await p.evaluate(() => { Date.now = window.__now; });
+    if ((await all())[0].status !== 'pending') throw new Error('이체 중에 주문이 취소됨');
+    await click(c.page, '[data-act=c-pay]'); await p.waitForSelector('.done-no', { timeout: 6000 });
+    if ((await all())[0].payWay !== 'transfer') throw new Error('방법 저장 안 됨');
+    await p.waitForSelector('.k-start', { timeout: 9000 });
+    await put('tea', 'transfer');
+    await click(c.page, '[data-act=c-way][data-v=cash]'); await p.waitForFunction(() => document.querySelector('.say')?.textContent.includes('현금을'), null, { timeout: 6000 });
+    await click(p, '[data-act=k-way][data-v=transfer]'); await c.page.waitForSelector('.card.pay .payw.transfer', { timeout: 6000 });
+    await click(p, '[data-act=k-way][data-v=cash]'); await c.page.waitForSelector('.card.pay .payw.cash', { timeout: 6000 });
+    await click(c.page, '[data-act=c-pay]'); await p.waitForSelector('.done-no', { timeout: 6000 }); await p.waitForSelector('.k-start', { timeout: 9000 });
+    await put('cookie', 'transfer'); await click(c.page, '[data-act=c-rej]'); await click(c.page, '[data-act=c-reject][data-w="입금이 확인되지 않아요"]');
+    await p.waitForFunction(() => document.querySelector('.say')?.textContent.includes('입금이 확인되지'), null, { timeout: 6000 });
+    await click(c.page, '[data-act=c-tab][data-k=sales]');
+    const m = (await c.page.innerText('.paysum')).replace(/\s+/g, ' '); if (!m.includes('현금 1,000원') || !m.includes('계좌이체 1,500원')) throw new Error('정산: ' + m);
+    if ((await text(c.page, '.big-num')).trim() !== '2,500원') throw new Error('합계');
+    await click(c.page, '[data-act=c-closeask]'); await click(c.page, '[data-act=c-close]'); await c.page.waitForSelector('[data-act=c-copy]', { timeout: 6000 });
+    await c.page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: v => { window.__copied = v; return Promise.resolve(); } } })); await click(c.page, '[data-act=c-copy]');
+    const csv = await c.page.evaluate(() => window.__copied || ''); if (!/현금 합계\t+1000\n계좌이체 합계\t+1500/.test(csv)) throw new Error('정산표: ' + csv.slice(-120));
+    for (const d of [c, k]) await d.ctx.close();
   });
 
   results.push(['콘솔 오류 없음 (모든 기기)', H.errors.length ? '실패' : '통과', H.errors.length ? H.errors.slice(0, 5).join(' | ') : '0건']);
