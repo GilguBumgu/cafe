@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-zr8z8e+mOMhmivb2tAXMdAvjK9lOOF/KEMpOhRhusXw=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EbW39+7r9CHJJbwhi3feRN9wEr01X4VRD6xE+BcuKlY=' 'sha256-zhCSHQwbxMB2qchf+c9WLpY1mpETxJLKba/qTrM7msQ=' 'sha256-JEq2oertvQNTXg6XvvPcnMYPAJiRR2ox6eHp+SdFSN4=' https://www.gstatic.com/firebasejs/13.5.1/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https:; img-src 'self' data: blob:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://127.0.0.1:9000 ws://127.0.0.1:9000 http://127.0.0.1:9099; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -1449,7 +1449,7 @@ async function startFirebase(){
       const fid=mr.snapshot.val().fid;FB.fid=fid;
       // 확인 번호 → 방 (아무도 못 읽는 칸) · 지금 방 표시에는 확인 번호만
       const fx=await get(ref(db,'fidx/'+fid)).catch(()=>null);
-      if(!fx||!fx.exists())await D.set(ref(db,'fidx/'+fid),ROOM).catch(e=>fbFail(e));
+      if(!fx||!fx.exists())await D.set(ref(db,'fidx/'+fid),ROOM).catch(()=>{});/* 이미 등록된 방이면 규칙이 다시 쓰기를 막는 게 정상. 진짜 문제는 바로 아래 active 쓰기가 막히는 것으로 안다 */
       D.set(ref(db,'active'),{fid,at:serverTimestamp()}).catch(e=>fbFail(e));// 규칙을 아직 안 바꿨어도 계산대는 돌아가게
     }catch(e){fbFail(e);return fatal('방을 만들지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.')}
   }

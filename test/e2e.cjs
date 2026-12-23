@@ -770,6 +770,12 @@ const text = (p, sel) => p.locator(sel).first().textContent();
     for (const d of [c, k]) await d.ctx.close();
   });
 
+  await test('새 규칙이면 계산대를 새로고침하거나 다른 기기로 열어도 "규칙이 옛날 버전" 안내가 안 뜸', async () => {
+    const r = H.newRoom(), a = await H.device(browser, 'rule-1', H.link(r, 'counter')); await a.page.waitForSelector('text=기기 0대');
+    await a.page.reload(); await a.page.waitForSelector('text=계산대 '); const b = await H.device(browser, 'rule-2', H.link(r, 'counter')); await sleep(2500);
+    for (const d of [a, b]) { if (await d.page.locator('.rule-err').count()) throw new Error('안내가 잘못 뜸'); await d.ctx.close(); }
+  });
+
   results.push(['콘솔 오류 없음 (모든 기기)', H.errors.length ? '실패' : '통과', H.errors.length ? H.errors.slice(0, 5).join(' | ') : '0건']);
   await browser.close();
   const w = Math.max(...results.map(r => r[0].length));
